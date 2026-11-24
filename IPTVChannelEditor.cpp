@@ -63,7 +63,7 @@ std::wstring CIPTVChannelEditorApp::PACK_DLL_PATH;
 
 static LPCTSTR g_sz_Run_GUID = _T("Global\\IPTVChannelEditor.{E4DC62B5-45AD-47AA-A016-512BA5995352}");
 static HANDLE g_hAppRunningMutex = nullptr;
-std::string g_szServerPath = "http://iptv.esalecrm.net";
+std::string g_szServerPath = "http://iptv.proiptv.info";
 
 static void SetupExceptionHandler()
 {

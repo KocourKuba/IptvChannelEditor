@@ -2526,7 +2526,7 @@ std::wstring CIPTVChannelEditorDlg::GetEpgId(const uri_stream* uri, const int ep
 	std::wstring channel_info_url;
 	utils::CrackedUrl cracked;
 	CrackUrl(epg_url, &cracked);
-	if (cracked.host == L"epg.esalecrm.com" || cracked.host == L"epg.esalecrm.net")
+	if (cracked.host == L"epg.proiptv.info" || cracked.host == L"epg.esalecrm.com" || cracked.host == L"epg.esalecrm.net")
 	{
 		bool need_load = false;
 		{
