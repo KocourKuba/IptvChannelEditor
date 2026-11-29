@@ -301,6 +301,7 @@ fake_epg_program = Телепрограмма
 epg_indexing = Идет обработка...
 epg_not_set = Источники XMLTV не заданы!
 epg_not_capable = Провайдер не поддерживает Интернет источник EPG!
+epg_not_on_server = На сервере EPG нет программы передач для этого канала
 
 err_too_old_player = Эта DUNE HD слишком старая и не поддерживается плагином
 err_load_playlist = Ошибка загрузки плейлиста!

@@ -299,6 +299,7 @@ fake_epg_program = Program
 epg_indexing = Processing...
 epg_not_set = XMTLV sources not set!
 epg_not_capable = Internet source EPG not supported by provider!
+epg_not_on_server = EPG server has no TV guide for this channel
 
 err_too_old_player = This DUNE HD player is too old and not supported
 err_load_playlist = Playlist loading error!

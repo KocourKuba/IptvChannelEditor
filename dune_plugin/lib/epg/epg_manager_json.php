@@ -41,6 +41,14 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
     const /* (char *) */ EPG_USE_DURATION = 'epg_use_duration';
     const /* (char *) */ EPG_TIMEZONE = 'epg_timezone';
 
+    // channels_info.json of the proiptv EPG server
+    const INFO_EPG_ID = 'epg_id';
+    const INFO_EPG_ALIASES = 'epg_aliases';
+    const CHANNELS_INFO_TTL = 14400; // 4 hours
+    const INFO_NOT_AVAILABLE = 'not_available';
+    const CHANNELS_INFO_RETRY = 600; // retry failed download after 10 minutes
+    const CHANNELS_INFO_NOT_AVAILABLE_TTL = 86400; // server without channels info is checked again after 24 hours
+
     /**
      * contains current dune IP
      * @var string
@@ -52,6 +60,12 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
      * @var array
      */
     protected $ch_info_cache = array();
+
+    /**
+     * channels info url by EPG url folder template
+     * @var array
+     */
+    protected $ch_info_url_cache = array();
 
     /**
      * @inheritDoc
@@ -74,6 +88,8 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
         }
 
         $day_epg = array();
+        $unknown_on_server = 0;
+        $requested = 0;
         $first = reset($epg_ids);
         foreach (array(Plugin_Constants::EPG_FIRST, Plugin_Constants::EPG_SECOND) as $key => $epg_source) {
             $channel_id = $channel->get_id();
@@ -88,37 +104,24 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
             }
 
             $epg_template_url = $this->plugin->config->get_epg_parameter($epg_source, self::EPG_URL);
-            $template_hash = Hashed_Array::hash($epg_template_url);
-            $host = parse_url($epg_template_url, PHP_URL_HOST);
-            if ($host === "epg.esalecrm.com" || $host === "epg.esalecrm.net") {
-                if (empty($this->ch_info_cache[$template_hash])) {
-                    $this->ch_info_cache[$template_hash] = self::get_channels_info($epg_template_url);
-                }
+            if (empty($epg_template_url)) continue;
 
-                $all_info = $this->ch_info_cache[$template_hash];
-                if (empty($all_info)) {
-                    hd_debug_print("Known list empty! No matching performed.", true);
-                } else if (in_array($epg_id, $all_info['epg_id'])) {
-                    hd_debug_print("EPG ID: $epg_id is known. Continue fetching.", true);
-                } else {
-                    // this epg id is not known, try to find it in aliases (lower case)
-                    // channel info array contains alias as key and mapped epg id as value
-                    hd_debug_print("EPG ID '$epg_id' not found in known list", true);
-                    $alias = mb_convert_case($channel_title, MB_CASE_LOWER, "UTF-8");
-                    if (!array_key_exists($alias, $all_info['epg_aliases'])) {
-                        // EPG not found by EPG ID and channel name
-                        hd_debug_print("No EPG id found in known aliases list", true);
-                        continue;
-                    }
+            // proiptv type EPG server knows which channels it has EPG for: do not request unknown ones
+            $known_id = $this->resolve_known_epg_id($epg_source, $epg_id, $channel_title);
+            if ($known_id === '') {
+                hd_debug_print("EPG ID '$epg_id' ($channel_title) is absent on EPG server, request skipped");
+                $unknown_on_server++;
+                continue;
+            }
 
-                    $epg_id_subst = $all_info['epg_aliases'][$alias];
-                    hd_debug_print("EPG ID for '$alias' found in known list: $epg_id_subst", true);
-                    $epg_id = $epg_id_subst;
-                }
+            if ($known_id !== null) {
+                $epg_id = $known_id;
             }
 
             $epg_url = $this->get_egp_url($epg_source, $epg_id, $channel_id, $day_start_ts);
             if (empty($epg_url)) continue;
+
+            $requested++;
 
             $epg_cache_file = get_data_path('/epg_cache/' . Hashed_Array::hash($epg_url) . ".cache");
             $from_cache = false;
@@ -182,6 +185,14 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
             $day_epg = $this->getFakeEpg($channel, $day_start_ts);
         }
 
+        if (empty($day_epg) && $unknown_on_server !== 0 && $requested === 0) {
+            $day_epg = array($day_start_ts => array(
+                PluginTvEpgProgram::end_tm_sec => $day_start_ts + 86400,
+                PluginTvEpgProgram::name => TR::load('epg_not_exist'),
+                PluginTvEpgProgram::description => TR::load('epg_not_on_server'),
+            ));
+        }
+
         return $day_epg;
     }
 
@@ -229,6 +240,7 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
     public function clear_epg_cache()
     {
         $this->ch_info_cache = array();
+        $this->ch_info_url_cache = array();
         $mask = get_data_path(EPG_CACHE_SUBDIR . '/*.cache');
         hd_debug_print("clear cache files: $mask");
         $files = glob($mask);
@@ -346,36 +358,182 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
     }
 
     /**
-     * @param string $epg_url
-     * @return array|false
+     * Download channels_info.json. Its presence is what makes the server a proiptv type EPG server
+     * (created by proiptv-epg-converter), the domain does not matter.
+     *
+     * @param string $channels_info_url
+     * @return array|false|null channels info,
+     *                          false if server has no valid channels info (not a proiptv type server),
+     *                          null if server is not reachable (result unknown)
      */
-    protected static function get_channels_info($epg_url)
+    protected static function get_channels_info($channels_info_url)
     {
-        $channels_info_url = substr($epg_url, 0, strlen($epg_url) - strlen(basename($epg_url))) . 'channels_info.json';
-        try {
-            $ch_info_cache_file = get_data_path('/epg_cache/' . Hashed_Array::hash($epg_url) . ".cache");
-            if (file_exists($ch_info_cache_file)) {
-                $mtime = filemtime($ch_info_cache_file);
-                $diff = time() - $mtime;
-                if ($diff <= 3600 * 4) {
-                    return parse_json_file($ch_info_cache_file);
+        $ch_info_cache_file = get_data_path(EPG_CACHE_SUBDIR . '/' . Hashed_Array::hash($channels_info_url) . ".cache");
+        if (file_exists($ch_info_cache_file)) {
+            $ch_data = parse_json_file($ch_info_cache_file);
+            $mtime = filemtime($ch_info_cache_file);
+            if (!empty($ch_data[self::INFO_EPG_ID]) && $mtime + self::CHANNELS_INFO_TTL > time()) {
+                hd_debug_print("Channels info loaded from cache: $ch_info_cache_file", true);
+                return $ch_data;
+            }
+
+            if (isset($ch_data[self::INFO_NOT_AVAILABLE]) && $mtime + self::CHANNELS_INFO_NOT_AVAILABLE_TTL > time()) {
+                hd_debug_print("EPG server has no channels info (cached): $channels_info_url", true);
+                return false;
+            }
+        }
+
+        hd_debug_print("Fetching channels info from server: $channels_info_url");
+        $curl_wrapper = Curl_Wrapper::getInstance();
+        $doc = $curl_wrapper->download_content($channels_info_url);
+        $http_code = (int)$curl_wrapper->get_http_code();
+        if (empty($doc) && ($http_code === 0 || $http_code >= 500)) {
+            // server not reachable or temporary failed, try again later
+            hd_debug_print("Channels info is not available now (HTTP code: $http_code): $channels_info_url");
+            return null;
+        }
+
+        $ch_data = empty($doc) ? null : json_decode($doc, true);
+        $valid = !empty($ch_data[self::INFO_EPG_ID]) && is_array($ch_data[self::INFO_EPG_ID]);
+        if (!$valid) {
+            // the server answered but has no channels info: it is not a proiptv type server
+            hd_debug_print("EPG server has no channels info (HTTP code: $http_code): $channels_info_url");
+            $doc = json_encode(array(self::INFO_NOT_AVAILABLE => true));
+        }
+
+        if (create_path(dirname($ch_info_cache_file))) {
+            file_put_contents($ch_info_cache_file, $doc);
+        }
+
+        return $valid ? $ch_data : false;
+    }
+
+    /**
+     * channels_info.json is located in the same folder as per channel EPG files: '<folder>/{EPG_ID}...'
+     *
+     * @param string $epg_source
+     * @return string empty if EPG url has no such layout
+     */
+    protected function get_channels_info_url($epg_source)
+    {
+        $epg_url = $this->plugin->config->get_epg_parameter($epg_source, self::EPG_URL);
+        $pos = strpos($epg_url, Plugin_Macros::EPG_ID);
+        if ($pos === false) {
+            return '';
+        }
+
+        $folder = substr($epg_url, 0, $pos);
+        if (substr($folder, -1) !== '/' || strpos($folder, '?') !== false) {
+            return '';
+        }
+
+        if (isset($this->ch_info_url_cache[$folder])) {
+            return $this->ch_info_url_cache[$folder];
+        }
+
+        $url = str_replace(
+            array(Plugin_Macros::EPG_DOMAIN, Plugin_Macros::DUNE_IP),
+            array($this->plugin->config->get_epg_parameter($epg_source, self::EPG_DOMAIN), $this->dune_ip),
+            $this->plugin->config->replace_account_vars($folder));
+
+        // all macros must be resolved
+        if (strpos($url, '{') !== false || !preg_match('#^https?://[^/]+/#', $url)) {
+            $url = '';
+        } else {
+            $url .= 'channels_info.json';
+        }
+
+        $this->ch_info_url_cache[$folder] = $url;
+        return $url;
+    }
+
+    /**
+     * Load channels info into the memory cache.
+     * Unreachable server is retried after CHANNELS_INFO_RETRY seconds to not repeat the request for every channel.
+     *
+     * @param string $epg_source
+     * @return array|null channels info: 'ids' (lower case id => id), 'aliases' (lower case alias => id) or null if not available
+     */
+    protected function load_channels_info($epg_source)
+    {
+        $channels_info_url = $this->get_channels_info_url($epg_source);
+        if (empty($channels_info_url)) {
+            return null;
+        }
+
+        if (isset($this->ch_info_cache[$channels_info_url])
+            && $this->ch_info_cache[$channels_info_url]['expired'] > time()) {
+            return $this->ch_info_cache[$channels_info_url]['valid'] ? $this->ch_info_cache[$channels_info_url] : null;
+        }
+
+        $info = array('valid' => false, 'expired' => time() + self::CHANNELS_INFO_RETRY, 'ids' => array(), 'aliases' => array());
+        $ch_data = self::get_channels_info($channels_info_url);
+        if ($ch_data === false) {
+            $info['expired'] = time() + self::CHANNELS_INFO_NOT_AVAILABLE_TTL;
+        }
+
+        if (!empty($ch_data[self::INFO_EPG_ID])) {
+            foreach ($ch_data[self::INFO_EPG_ID] as $id) {
+                $id = (string)$id;
+                $info['ids'][mb_convert_case($id, MB_CASE_LOWER, "UTF-8")] = $id;
+            }
+
+            if (!empty($ch_data[self::INFO_EPG_ALIASES]) && is_array($ch_data[self::INFO_EPG_ALIASES])) {
+                foreach ($ch_data[self::INFO_EPG_ALIASES] as $alias => $id) {
+                    $info['aliases'][mb_convert_case((string)$alias, MB_CASE_LOWER, "UTF-8")] = (string)$id;
                 }
             }
 
-            hd_debug_print("Fetching channels info from server: $channels_info_url");
-            $ch_data = Curl_Wrapper::getInstance()->download_content($channels_info_url);
-            if ($ch_data !== false && create_path(dirname($ch_info_cache_file))) {
-                file_put_contents($ch_info_cache_file, $ch_data);
-            }
-
-            if (empty($ch_data)) {
-                throw new Exception('Empty document returned.');
-            }
-
-            return json_decode($ch_data, true);
-        } catch (Exception $ex) {
-            print_backtrace_exception($ex);
+            $info['valid'] = true;
+            $info['expired'] = time() + self::CHANNELS_INFO_TTL;
+            hd_debug_print("Channels info: " . count($info['ids']) . " epg id's, " . count($info['aliases']) . " aliases");
+        } else {
+            hd_debug_print("No channels info for EPG server, EPG is requested without check", true);
         }
-        return array();
+
+        $this->ch_info_cache[$channels_info_url] = $info;
+        return $info['valid'] ? $info : null;
+    }
+
+    /**
+     * Find EPG id known to the EPG server: by EPG id itself or by aliases of EPG id and channel title.
+     *
+     * @param string $epg_source
+     * @param string $epg_id
+     * @param string $channel_title
+     * @return string|null id known to the server, empty string if server has no EPG for channel,
+     *                     null if channels info not available (no check possible)
+     */
+    protected function resolve_known_epg_id($epg_source, $epg_id, $channel_title)
+    {
+        $info = $this->load_channels_info($epg_source);
+        if ($info === null) {
+            return null;
+        }
+
+        $lower_id = mb_convert_case((string)$epg_id, MB_CASE_LOWER, "UTF-8");
+        if (isset($info['ids'][$lower_id])) {
+            return $info['ids'][$lower_id];
+        }
+
+        // this epg id is not known, try to find it in aliases (lower case)
+        // channel info array contains alias as key and mapped epg id as value
+        hd_debug_print("EPG ID '$epg_id' not found in known list", true);
+        foreach (array($lower_id, mb_convert_case((string)$channel_title, MB_CASE_LOWER, "UTF-8")) as $alias) {
+            if (empty($alias) || !isset($info['aliases'][$alias])) continue;
+
+            $mapped_id = mb_convert_case($info['aliases'][$alias], MB_CASE_LOWER, "UTF-8");
+            if (isset($info['ids'][$mapped_id])) {
+                hd_debug_print("EPG ID for '$alias' found in known list: {$info['ids'][$mapped_id]}", true);
+                return $info['ids'][$mapped_id];
+            }
+
+            // alias is known but the server has no EPG program for it
+            hd_debug_print("EPG ID '{$info['aliases'][$alias]}' has no EPG program on server", true);
+            return '';
+        }
+
+        hd_debug_print("No EPG id found in known aliases list", true);
+        return '';
     }
 }
