@@ -138,7 +138,7 @@ class Epg_Indexer_Classic extends Epg_Indexer
      */
     public function index_xmltv_channels($hash)
     {
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("File is indexing or downloading, skipped");
             return;
         }
@@ -225,7 +225,7 @@ class Epg_Indexer_Classic extends Epg_Indexer
     public function index_xmltv_positions($hash)
     {
         hd_debug_print("Indexing positions for: $hash", true);
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("File is indexing now, skipped");
             return;
         }

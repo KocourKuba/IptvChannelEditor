@@ -108,6 +108,12 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
     protected $pid = 0;
 
     /**
+     * Nesting depth of set_index_locked() per source hash for the current process
+     * @var array
+     */
+    protected $lock_depth = array();
+
+    /**
      * @var Perf_Collector
      */
     protected $perf;
@@ -210,34 +216,52 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
 
         hd_debug_print("Processing source: " . json_format_unescaped($source), true);
 
-        $res = $this->is_xmltv_cache_valid($hash, $source);
-        hd_debug_print("cache valid status: $res", true);
-        switch ($res) {
-            case 1:
-                // downloaded xmltv file not exists or expired
-                hd_debug_print("Download and indexing xmltv source: $source->url", true);
-                $this->remove_all_indexes($hash);
-                if ($this->download_xmltv_source($hash, $source) === 1) {
+        // locks left by killed indexing processes must not block indexing forever
+        $this->clear_stalled_locks();
+        if ($this->is_index_locked_by_other($hash)) {
+            hd_debug_print("Source $hash is indexing or downloading by other process, skipped");
+            return;
+        }
+
+        // Hold the lock for the whole check/download/index sequence.
+        // Without it the plugin sees 'no lock' and 'no indexes' between the steps
+        // and reports 'EPG not indexed' instead of 'EPG is not ready'.
+        $this->set_index_locked($hash, true);
+
+        try {
+            $res = $this->is_xmltv_cache_valid($hash, $source);
+            hd_debug_print("cache valid status: $res", true);
+            switch ($res) {
+                case 1:
+                    // downloaded xmltv file not exists or expired
+                    // indexes are removed by download_xmltv_source only if a new file was downloaded
+                    hd_debug_print("Download and indexing xmltv source: $source->url", true);
+                    if ($this->download_xmltv_source($hash, $source) === 1) {
+                        $this->index_xmltv_channels($hash);
+                        $this->index_xmltv_positions($hash);
+                    }
+                    break;
+                case 2:
+                    // downloaded xmltv file exists, not expired but indexes for positions not valid
+                    hd_debug_print("Indexing xmltv positions: $source->url", true);
+                    $this->remove_index(self::INDEX_ENTRIES, $hash);
+                    $this->index_xmltv_positions($hash);
+                    break;
+                case 3:
+                    // downloaded xmltv file exists, not expired but indexes for channels, picons and positions not valid
+                    hd_debug_print("Indexing xmltv source: $source->url", true);
+                    $this->remove_all_indexes($hash);
                     $this->index_xmltv_channels($hash);
                     $this->index_xmltv_positions($hash);
-                }
-                break;
-            case 2:
-                // downloaded xmltv file exists, not expired but indexes for positions not valid
-                hd_debug_print("Indexing xmltv positions: $source->url", true);
-                $this->remove_index(self::INDEX_ENTRIES, $hash);
-                $this->index_xmltv_positions($hash);
-                break;
-            case 3:
-                // downloaded xmltv file exists, not expired but indexes for channels, picons and positions not valid
-                hd_debug_print("Indexing xmltv source: $source->url", true);
-                $this->remove_all_indexes($hash);
-                $this->index_xmltv_channels($hash);
-                $this->index_xmltv_positions($hash);
-                break;
-            default:
-                break;
+                    break;
+                default:
+                    break;
+            }
+        } catch (Exception $ex) {
+            print_backtrace_exception($ex);
         }
+
+        $this->set_index_locked($hash, false);
     }
 
     /**
@@ -324,7 +348,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
      */
     public function download_xmltv_source($hash, $source)
     {
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("File is indexing or downloading, skipped");
             return 0;
         }
@@ -468,12 +492,15 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
             }
 
             $ret = 1;
-            $this->set_index_locked($hash, false);
+            // indexes of the old file are dropped while the lock is still held
             $this->remove_all_indexes($hash);
+            $this->set_index_locked($hash, false);
         } catch (Exception $ex) {
             print_backtrace_exception($ex);
             safe_unlink($tmp_filename);
             safe_unlink($cached_file);
+            // cached file is removed, indexes of it are not valid anymore
+            $this->remove_all_indexes($hash);
             $this->set_index_locked($hash, false);
         }
 
@@ -514,19 +541,57 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
     }
 
     /**
+     * Is source locked by any process except the current one
+     *
+     * @param string $hash
+     * @return bool
+     */
+    public function is_index_locked_by_other($hash)
+    {
+        $own_lock = basename($this->get_cache_filename($hash, "_$this->pid.lock"));
+        $dirs = glob($this->cache_dir . $hash . '_*.lock', GLOB_ONLYDIR);
+        if (!empty($dirs)) {
+            foreach ($dirs as $dir) {
+                if (basename($dir) !== $own_lock) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Lock is reentrant: nested lock/unlock pairs of the same process keep the lock
+     * until the outermost unlock.
+     *
      * @param string $hash
      * @param bool $lock
      */
     public function set_index_locked($hash, $lock)
     {
         $lock_dir = $this->get_cache_filename($hash, "_$this->pid.lock");
+        $depth = isset($this->lock_depth[$hash]) ? $this->lock_depth[$hash] : 0;
         if ($lock) {
+            $this->lock_depth[$hash] = $depth + 1;
+            if ($depth > 0 && is_dir($lock_dir)) {
+                return;
+            }
+
             if (!create_path($lock_dir, 0644)) {
                 hd_debug_print("Directory '$lock_dir' was not created");
             } else {
                 hd_debug_print("Lock $lock_dir");
             }
-        } else if (is_dir($lock_dir)) {
+            return;
+        }
+
+        if ($depth > 1) {
+            $this->lock_depth[$hash] = $depth - 1;
+            return;
+        }
+
+        unset($this->lock_depth[$hash]);
+        if (is_dir($lock_dir)) {
             hd_debug_print("Unlock $lock_dir");
             self::remove_dir($lock_dir);
         }

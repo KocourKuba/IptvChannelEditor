@@ -69,7 +69,9 @@ class Epg_Indexer_Sql extends Epg_Indexer
             }
 
             if (!$this->is_all_indexes_valid(array($table_ch, $table_pos), $hash)) {
-                throw new Exception("EPG for $hash not indexed!");
+                // indexing is not finished or failed, it is not an exceptional state
+                hd_debug_print("EPG for $hash not indexed");
+                return $channel_position;
             }
 
             $channel_title = $channel->get_title();
@@ -132,10 +134,12 @@ class Epg_Indexer_Sql extends Epg_Indexer
      */
     public function index_xmltv_channels($hash)
     {
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("File is indexing or downloading, skipped");
             return;
         }
+
+        $locked = false;
 
         try {
             $table_ch = self::INDEX_CHANNELS;
@@ -159,6 +163,7 @@ class Epg_Indexer_Sql extends Epg_Indexer
             $this->remove_index($table_ch, $hash);
 
             $this->set_index_locked($hash, true);
+            $locked = true;
 
             $db->exec("CREATE TABLE $table_ch(alias STRING PRIMARY KEY not null, channel_id STRING not null);");
 
@@ -209,7 +214,9 @@ class Epg_Indexer_Sql extends Epg_Indexer
             }
         }
 
-        $this->set_index_locked($hash, false);
+        if ($locked) {
+            $this->set_index_locked($hash, false);
+        }
         hd_debug_print_separator();
     }
 
@@ -221,10 +228,12 @@ class Epg_Indexer_Sql extends Epg_Indexer
     {
         hd_debug_print("Indexing positions for: $hash", true);
 
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("File is indexing now, skipped");
             return;
         }
+
+        $locked = false;
 
         try {
             $db = $this->open_sqlite_db($hash);
@@ -248,6 +257,7 @@ class Epg_Indexer_Sql extends Epg_Indexer
             $this->remove_index($table_pos, $hash);
 
             $this->set_index_locked($hash, true);
+            $locked = true;
 
             $db->exec("CREATE TABLE $table_pos (channel_id STRING not null, start INTEGER, end INTEGER);");
             $db->exec('PRAGMA journal_mode=MEMORY;');
@@ -306,7 +316,9 @@ class Epg_Indexer_Sql extends Epg_Indexer
             }
         }
 
-        $this->set_index_locked($hash, false);
+        if ($locked) {
+            $this->set_index_locked($hash, false);
+        }
         hd_debug_print_separator();
     }
 
@@ -316,7 +328,7 @@ class Epg_Indexer_Sql extends Epg_Indexer
      */
     public function remove_index($name, $hash)
     {
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("Unable to drop table '$name' because index '$hash' is locked");
             return false;
         }
@@ -337,7 +349,7 @@ class Epg_Indexer_Sql extends Epg_Indexer
      */
     public function remove_all_indexes($hash)
     {
-        if ($this->is_index_locked($hash)) {
+        if ($this->is_index_locked_by_other($hash)) {
             hd_debug_print("Unable to drop table because current index '$hash' is locked");
             return;
         }
