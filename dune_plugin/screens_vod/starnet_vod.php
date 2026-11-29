@@ -138,6 +138,9 @@ class Starnet_Vod extends Abstract_Vod
     }
 
     /**
+     * Every favorite is shown in the favorites folder even when its movie info can't be loaded
+     * (the screen draws a "no film info" placeholder), so MOVE_UP/MOVE_DOWN always moves the item
+     * exactly one visible slot and needs no visible-aware filtering.
      * @param string $fav_op_type
      * @param string $movie_id
      * @return array
@@ -174,6 +177,9 @@ class Starnet_Vod extends Abstract_Vod
             default:
                 return null;
         }
+
+        // Persist immediately: moves/deletes must survive leaving the screen without RETURN.
+        $this->save_movie_favorites();
 
         return Action_Factory::invalidate_folders(array(Starnet_Vod_Favorites_Screen::get_media_url_str()));
     }

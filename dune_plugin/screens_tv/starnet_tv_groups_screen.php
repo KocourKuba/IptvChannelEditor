@@ -217,7 +217,7 @@ class Starnet_Tv_Groups_Screen extends Abstract_Preloaded_Regular_Screen
                     }
 
                 } else if ($special_group->get_id() === FAVORITES_GROUP_ID) {
-                    $size = $this->plugin->get_favorites()->size();
+                    $size = $this->plugin->get_visible_favorites_count();
                     $color = DEF_LABEL_TEXT_COLOR_GOLD;
                 } else {
                     $size = $special_group->get_group_channels()->size();

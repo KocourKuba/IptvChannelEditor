@@ -44,7 +44,7 @@ class Starnet_Vod_Favorites_Screen extends Abstract_Preloaded_Regular_Screen
 
         switch ($user_input->control_id) {
             case ACTION_PLAY_ITEM:
-                $this->plugin->save_favorites();
+                $this->plugin->vod->save_movie_favorites();
                 $post_action = $this->plugin->vod->is_movie_page_supported() ? Action_Factory::open_folder() : Action_Factory::vod_play();
 
                 return $this->plugin->invalidate_epfs_folders($plugin_cookies, null, $post_action);

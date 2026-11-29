@@ -72,14 +72,15 @@ class Starnet_Tv_Favorites_Screen extends Abstract_Preloaded_Regular_Screen
                 if ($user_input->sel_ndx < 0) {
                     $user_input->sel_ndx = 0;
                 }
-                return $this->plugin->change_tv_favorites(PLUGIN_FAVORITES_OP_MOVE_UP, $channel_id);
+                return $this->plugin->move_tv_favorite_visible($channel_id, Ordered_Array::UP, $plugin_cookies);
 
             case ACTION_ITEM_DOWN:
                 $user_input->sel_ndx++;
-                if ($user_input->sel_ndx >= $this->plugin->get_favorites()->size()) {
-                    $user_input->sel_ndx = $this->plugin->get_favorites()->size() - 1;
+                $visible = $this->plugin->get_visible_favorites_count();
+                if ($user_input->sel_ndx >= $visible) {
+                    $user_input->sel_ndx = max(0, $visible - 1);
                 }
-                return $this->plugin->change_tv_favorites(PLUGIN_FAVORITES_OP_MOVE_DOWN, $channel_id);
+                return $this->plugin->move_tv_favorite_visible($channel_id, Ordered_Array::DOWN, $plugin_cookies);
 
             case ACTION_ITEM_DELETE:
                 if ($this->plugin->get_channels_list_favorites()->in_order($channel_id)) {
@@ -87,7 +88,8 @@ class Starnet_Tv_Favorites_Screen extends Abstract_Preloaded_Regular_Screen
                 }
 
                 $action = $this->plugin->change_tv_favorites(PLUGIN_FAVORITES_OP_REMOVE, $channel_id);
-                if ($this->plugin->get_favorites()->size() !== 0) {
+                // When channels are not loaded the visible favorites are unknown, so stay on the screen
+                if ($this->plugin->tv->get_channels() === null || $this->plugin->get_visible_favorites_count() !== 0) {
                     return $action;
                 }
 
@@ -136,13 +138,29 @@ class Starnet_Tv_Favorites_Screen extends Abstract_Preloaded_Regular_Screen
 
         $items = array();
 
+        // Channels are required to resolve the favorite ids. Favorites are never removed from
+        // this read path: while the channels are unloaded (e.g. after EPG engine switch) or a
+        // channel is disabled, every favorite would look like a stale one.
+        $channels = $this->plugin->tv->load_channels() === -1 ? null : $this->plugin->tv->get_channels();
+        if (is_null($channels) || $channels->size() === 0) {
+            hd_debug_print("Channels not loaded, favorites are kept unchanged");
+            return $items;
+        }
+
+        // The list is checked after the load: load_channels() merges the favorites embedded
+        // in the channels list, so the count matches the Favorites group of the groups screen.
+        if ($this->plugin->get_favorites()->size() === 0) {
+            hd_debug_print("Favorites list is empty");
+            return $items;
+        }
+
         foreach ($this->plugin->get_favorites() as $channel_id) {
-            $channel = $this->plugin->tv->get_channel($channel_id);
-            if (is_null($channel)) {
-                hd_debug_print("Unknown channel $channel_id");
-                $this->plugin->change_tv_favorites(PLUGIN_FAVORITES_OP_REMOVE, $channel_id);
+            if (!$this->plugin->tv->is_channel_visible($channel_id)) {
+                hd_debug_print("Channel $channel_id is not available, favorite is kept");
                 continue;
             }
+
+            $channel = $this->plugin->tv->get_channel($channel_id);
 
             $item = array(
                 PluginRegularFolderItem::media_url => MediaURL::encode(array(

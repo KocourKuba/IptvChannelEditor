@@ -155,8 +155,10 @@ class Starnet_Tv_Rows_Screen extends Abstract_Rows_Screen
                 if (!isset($media_url->group_id)) break;
 
                 if ($media_url->group_id === FAVORITES_GROUP_ID) {
-                    $action = $this->plugin->change_tv_favorites($control_id, $media_url->channel_id);
-                    $this->plugin->save_favorites();
+                    $direction = ($control_id === PLUGIN_FAVORITES_OP_MOVE_UP) ? Ordered_Array::UP : Ordered_Array::DOWN;
+                    $action = $this->plugin->move_tv_favorite_visible($media_url->channel_id, $direction, $plugin_cookies);
+                    if (is_null($action)) break;
+
                     $user_input->parent_sel_state = null;
                     return $this->plugin->update_invalidate_epfs_folders($plugin_cookies, $action);
                 }
@@ -643,8 +645,14 @@ class Starnet_Tv_Rows_Screen extends Abstract_Rows_Screen
             );
         } else {
             hd_debug_print("newUI: " . FAVORITES_GROUP_ID);
-            $order = $this->plugin->get_favorites()->get_order();
-            $is_first_channel = ($channel_id === reset($order));
+            $visible_favorites = array();
+            foreach ($this->plugin->get_favorites()->get_order() as $fav_id) {
+                if ($this->plugin->tv->is_channel_visible($fav_id)) {
+                    $visible_favorites[] = $fav_id;
+                }
+            }
+
+            $is_first_channel = empty($visible_favorites) || ($channel_id === reset($visible_favorites));
             // green button image (B) 52x50
             $defs[] = GComps_Factory::get_image_def(
                 GComp_Geom::place_top_left(PaneParams::fav_btn_width, PaneParams::fav_btn_height, $dx, $dy_icon),
@@ -669,7 +677,7 @@ class Starnet_Tv_Rows_Screen extends Abstract_Rows_Screen
                 PaneParams::fav_btn_font_size
             );
 
-            $is_last_channel = ($channel_id === end($order));
+            $is_last_channel = empty($visible_favorites) || ($channel_id === end($visible_favorites));
             $dx += 105;
             // yellow button image (C)
             $defs[] = GComps_Factory::get_image_def(

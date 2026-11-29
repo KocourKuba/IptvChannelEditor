@@ -701,6 +701,76 @@ class Default_Dune_Plugin implements DunePlugin
     }
 
     /**
+     * Move favorite one visible position up or down. Favorites of channels that are not in the
+     * loaded channels list are skipped, so the item always moves one slot on the screen.
+     * Falls back to the regular move when the visible positions are unknown.
+     * @param string $channel_id
+     * @param int $direction Ordered_Array::UP or Ordered_Array::DOWN
+     * @param $plugin_cookies
+     * @return array|null null when the favorite is already at the edge of the visible list
+     */
+    public function move_tv_favorite_visible($channel_id, $direction, &$plugin_cookies)
+    {
+        if (is_null($this->tv) || is_null($this->tv->get_channels())) {
+            $op_type = ($direction === Ordered_Array::UP) ? PLUGIN_FAVORITES_OP_MOVE_UP : PLUGIN_FAVORITES_OP_MOVE_DOWN;
+            return $this->change_tv_favorites($op_type, $channel_id, $plugin_cookies);
+        }
+
+        $favorites = &$this->get_favorites();
+        $pos = $favorites->get_item_pos($channel_id);
+        if ($pos === false) {
+            return null;
+        }
+
+        $order = $favorites->get_order();
+        $count = count($order);
+        $target = null;
+        for ($i = $pos + $direction; $i >= 0 && $i < $count; $i += $direction) {
+            if ($this->tv->is_channel_visible($order[$i])) {
+                $target = $i;
+                break;
+            }
+        }
+
+        if (is_null($target)) {
+            hd_debug_print("Favorite $channel_id is already at the edge of the visible list");
+            return null;
+        }
+
+        $selected_item = $favorites->get_selected_item();
+        $favorites->set_item_by_idx($pos, $order[$target]);
+        $favorites->set_item_by_idx($target, $channel_id);
+        $favorites->update_saved_pos($selected_item);
+
+        $this->save_favorites();
+        $this->set_need_update_epfs();
+        return Starnet_Epfs_Handler::epfs_invalidate_folders($plugin_cookies, array(
+            Starnet_Tv_Favorites_Screen::get_media_url_string(FAVORITES_GROUP_ID),
+            Starnet_Tv_Channel_List_Screen::get_media_url_string(ALL_CHANNEL_GROUP_ID)
+        ));
+    }
+
+    /**
+     * Number of favorites that are really displayed, i.e. present in the loaded channels list.
+     * @return int
+     */
+    public function get_visible_favorites_count()
+    {
+        if (is_null($this->tv)) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ($this->get_favorites()->get_order() as $channel_id) {
+            if ($this->tv->is_channel_visible($channel_id)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * @param $user_input
      * @param $plugin_cookies
      * @return array|null
@@ -1265,6 +1335,12 @@ class Default_Dune_Plugin implements DunePlugin
      */
     public function save_favorites()
     {
+        // favorite_ids stays null when unload_favorites() was not followed by a successful load
+        if ($this->favorite_ids === null) {
+            hd_debug_print("Favorites are not loaded, nothing to save");
+            return;
+        }
+
         $channel_list = $this->get_setting(PARAM_CHANNELS_LIST_NAME);
         $channel_list = empty($channel_list) ? 'default' : $channel_list;
         if (LogSeverity::$is_debug) {

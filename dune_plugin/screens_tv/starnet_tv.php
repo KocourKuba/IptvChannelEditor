@@ -99,6 +99,22 @@ class Starnet_Tv implements User_Input_Handler
     }
 
     /**
+     * Channel is present in the loaded channels list and enabled.
+     * @param string $channel_id
+     * @return bool
+     */
+    public function is_channel_visible($channel_id)
+    {
+        $channels = $this->get_channels();
+        if (is_null($channels)) {
+            return false;
+        }
+
+        $channel = $channels->get($channel_id);
+        return !is_null($channel) && !$channel->is_disabled();
+    }
+
+    /**
      * @param Channel $channel
      */
     public function set_channel(Channel $channel)
@@ -458,7 +474,10 @@ class Starnet_Tv implements User_Input_Handler
             }
         }
 
-        if ($fav_cnt !== $fav_channel_ids->size()) {
+        // Save only when the favorites were really loaded: with a missing or unparsable
+        // favorites file $fav_cnt is 0 and rewriting it would drop the user's entries.
+        // Channel list embedded favorites are re-added on every channels load anyway.
+        if ($fav_cnt > 0 && $fav_cnt !== $fav_channel_ids->size()) {
             $this->plugin->save_favorites();
         }
 
@@ -675,6 +694,8 @@ class Starnet_Tv implements User_Input_Handler
             PluginTvInfo::initial_group_id => $initial_group_id,
 
             PluginTvInfo::initial_is_favorite => $initial_is_favorite,
+            // The native TV UI resolves favorites by channel id: stale ids kept on purpose
+            // (channels absent from the current list) are simply not resolved there.
             PluginTvInfo::favorite_channel_ids => $this->plugin->get_favorites()->get_order(),
 
             PluginTvInfo::initial_archive_tm => isset($media_url->archive_tm) ? (int)$media_url->archive_tm : -1,
