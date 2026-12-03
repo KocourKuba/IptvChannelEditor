@@ -17,6 +17,7 @@
 *.sdf
 *.suo
 *.zip
+/.claude
 /.idea
 /.vs
 /_vcpkg
