@@ -78,7 +78,8 @@ void ChannelInfo::ParseNode(rapidxml::xml_node<>* node)
 	}
 
 	const auto& stream_url = rapidxml::get_value_wstring(node->first_node(utils::STREAMING_URL));
-	if (!stream_url.empty())
+	// url without '://' (bare scheme 'http' saved by older versions) is broken, channel stays templated
+	if (!stream_url.empty() && stream_url.find(L"://") != std::wstring::npos)
 	{
 		set_is_template(false);
 		set_uri(stream_url);

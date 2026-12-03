@@ -1863,11 +1863,9 @@ void CIPTVChannelEditorDlg::UpdateChannelsTreeColors(HTREEITEM root /*= nullptr*
 				if (const auto& found = m_playlistMap.find(id); found != m_playlistMap.end())
 				{
 					const auto& entry = found->second;
-					if (channel->get_scheme().empty()
-						&& !entry->get_scheme().empty()
-						&& channel->get_domain() != entry->get_scheme())
+					if (channel->get_stream_scheme().empty() && !entry->get_stream_scheme().empty())
 					{
-						channel->set_scheme(entry->get_scheme());
+						channel->set_stream_scheme(entry->get_stream_scheme());
 					}
 
 					if (channel->get_domain().empty()
@@ -3620,7 +3618,19 @@ void CIPTVChannelEditorDlg::OnBnClickedCheckCustomUrl()
 	auto channel = FindChannel(hItem);
 	if (channel)
 	{
-		channel->set_is_template(m_wndBtnCustomUrl.GetCheck() == 0);
+		bool custom = m_wndBtnCustomUrl.GetCheck() != 0;
+		if (custom && channel->get_is_template() && channel->get_uri().empty())
+		{
+			// template channel has no own url: start the custom url from the generated one
+			TemplateParams params
+			{
+				.creds = GetCurrentAccount(),
+				.streamSubtype = (StreamType)m_wndStreamType.GetItemData(m_wndStreamType.GetCurSel())
+			};
+			channel->set_uri(m_plugin->get_play_stream(params, channel.get()));
+		}
+
+		channel->set_is_template(!custom);
 		LoadChannelInfo(channel);
 		set_allow_save();
 	}
@@ -6739,7 +6749,7 @@ void CIPTVChannelEditorDlg::OnTvnPlaylistGetInfoTip(NMHDR* pNMHDR, LRESULT* pRes
 	const auto& entry = FindEntry(pGetInfoTip->hItem);
 	if (entry)
 	{
-		const std::wstring link = std::format(L"{:s}://{:s}", entry->get_scheme(), entry->get_path());
+		const std::wstring link = entry->get_uri();
 		m_toolTipText.Format(IDS_STRING_FMT_PLAYLIST_TOOLTIPS,
 							 entry->get_title().c_str(),
 							 entry->get_id().empty() ? load_string_resource(IDS_STRING_CUSTOM).c_str() : entry->get_id().c_str(),

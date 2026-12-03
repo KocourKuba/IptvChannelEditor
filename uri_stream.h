@@ -58,6 +58,11 @@ public:
 	const std::wstring& get_id() const { return is_template ? id : (id.empty() ? str_hash : id); }
 	void set_id(const std::wstring& val) { id = val; }
 
+	/// scheme parsed by the 'scheme' regex group (http, https), value of {SCHEME} macro.
+	/// Not the same as uri_base::scheme (http://), which is part of get_uri()
+	const std::wstring& get_stream_scheme() const { return stream_scheme; }
+	void set_stream_scheme(const std::wstring& val) { stream_scheme = val; }
+
 	const std::wstring& get_domain() const { return domain; }
 	void set_domain(const std::wstring& val) { domain = val; }
 
@@ -191,7 +196,7 @@ public:
 	uri_stream& operator=(const uri_stream& src);
 
 	std::map<std::wstring, pointer_to_setter, std::less<>> parser_mapper = {
-		{L"scheme"   , &uri_stream::set_scheme},
+		{L"scheme"   , &uri_stream::set_stream_scheme},
 		{L"domain"   , &uri_stream::set_domain},
 		{L"port"     , &uri_stream::set_port},
 		{L"id"       , &uri_stream::set_id},
@@ -221,6 +226,7 @@ protected:
 	std::wstring custom_archive_url;
 
 	// parsing url variables
+	std::wstring stream_scheme;
 	std::wstring id;
 	std::wstring domain;
 	std::wstring port;

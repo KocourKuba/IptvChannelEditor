@@ -34,6 +34,7 @@ void uri_stream::clear()
 	uri_base::clear();
 
 	is_template = false;
+	stream_scheme.clear();
 	id.clear();
 	domain.clear();
 	port.clear();
@@ -99,6 +100,7 @@ uri_stream& uri_stream::operator=(const uri_stream& src)
 		is_custom_archive = src.is_custom_archive;
 		custom_url_type = src.custom_url_type;
 		custom_arc_url_type = src.custom_arc_url_type;
+		stream_scheme = src.stream_scheme;
 		id = src.id;
 		domain = src.domain;
 		port = src.port;

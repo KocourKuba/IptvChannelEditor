@@ -224,9 +224,9 @@ std::wstring base_plugin::replace_uri_stream_vars(const uri_stream* info, const 
 {
 	std::wstring replaced(url);
 
-	if (!info->get_scheme().empty())
+	if (!info->get_stream_scheme().empty())
 	{
-		replaced = utils::string_replace<wchar_t>(replaced, REPL_SCHEME, info->get_scheme());
+		replaced = utils::string_replace<wchar_t>(replaced, REPL_SCHEME, info->get_stream_scheme());
 	}
 
 	if (!info->get_domain().empty())
