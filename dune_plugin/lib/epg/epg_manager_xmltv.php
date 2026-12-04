@@ -27,12 +27,21 @@ require_once 'lib/hd.php';
 require_once 'lib/hashed_array.php';
 require_once 'lib/tr.php';
 require_once 'lib/epg/ext_epg_program.php';
+require_once 'lib/curl_wrapper.php';
 
 require_once 'epg_indexer_classic.php';
 require_once 'epg_indexer_sql.php';
 
 class Epg_Manager_Xmltv
 {
+    // EPG description parser published on the server (the same file as for ProIPTV), %d is DESC_PARSER_API
+    const DESC_PARSER_URL = 'https://iptv.proiptv.info/config/desc_parser_%d.txt';
+    // must match Desc_Parser::API, the plugin never loads a parser of another level
+    const DESC_PARSER_API = 1;
+    const DESC_PARSER_END = '// end of Desc_Parser';
+    // seconds between checks for a newer parser on the server
+    const DESC_PARSER_CHECK_PERIOD = 3600;
+
     /**
      * @var Default_Dune_Plugin
      */
@@ -303,123 +312,95 @@ class Epg_Manager_Xmltv
         return '';
     }
 
-    public static function reformat_description($raw_descr, $icon, $ext_epg)
+    /**
+     * Load EPG description parser (rules and the code applying them, lib/desc_parser.php).
+     * The parser is updated on the server without a new plugin release: the newest revision
+     * of the downloaded and the installed file is used.
+     * The server is asked once after reboot and then not more often than DESC_PARSER_CHECK_PERIOD:
+     * old firmware starts a new php process for every request.
+     *
+     * @return void
+     */
+    public static function init_desc_parser()
     {
-        $total = array();
-
-        $find_chunks = function ($chunks, $raw_descr) use (&$total) {
-            foreach ($chunks as $key => $pattern) {
-                $m = preg_split($pattern, $raw_descr, 0, PREG_SPLIT_DELIM_CAPTURE);
-                if (!isset($m[1])) continue;
-
-                $total[$key] = trim($m[1]);
-                $raw_descr = preg_replace($pattern, '', $raw_descr);
-            }
-
-            if (preg_match("/\.\.\.(.*?) \|/", $raw_descr, $m)) {
-                $raw_descr = $m[1];
-            }
-            return trim($raw_descr, ", \n\r\t\v\0");
-        };
-
-        if (strpos($icon, "media.24h.tv") !== false) {
-            // 24tv
-            $icon = $icon . "?cover=true&w=320&h=180&crop=true";
-
-            $chunks = array(
-                "year" => "/Год: (\d\d\d\d)/",
-                "country" => "/Страна: (.*?)(\.|,|\s)/u",
-                "genre" => "/Жанр: (.*?)[\.\n]/u",
-                "imdb_rating" => "/(?:Рейтинг:?\s*)?IMDb\s*\[(.*?)\]/u",
-                "kp_rating" => "/КиноПоиск\[(.*?)\]/u",
-                "director" => "/Режисс[её]ры?: (.*?)(\.|\n)/u",
-                "actor" => "/В [Рр]олях: (.*?)$/u",
-            );
-
-            $raw_descr = $find_chunks($chunks, $raw_descr);
-        } else if (strpos($icon, "resizer.mail.ru") !== false || strpos($icon, "kinopoisk-ru") !== false) {
-            // mail.ru
-            $chunks = array(
-                "year" => "/Год: (\d\d\d\d)/",
-                "country" => "/Страна: (.*?)(\.|,|\s)/u",
-                "genre" => "/Жанр: (.*?)[\.\n]/u",
-                "imdb_rating" => "/(?:Рейтинг:?\s*)?IMDb\s*\[(.*?)\]/u",
-                "kp_rating" => "/Рейтинг Кинопоиска \[(.*?)\]\.?/u",
-                "kinomail_rating" => "/(?:Рейтинг )?KinoMail \[(.*?)\]\./u",
-                "director" => "/Режисс[её]ры?: (.*?)(\.|\n)/u",
-                "actor" => "/В [Рр]олях: (.*?)\.?\n/u",
-                "writer" => "/Сценарий: (.*?)[\.\n]/u",
-                "editor" => "/Операторы?: (.*?)\.?\n/u",
-                "composer" => "/Композиторы?: (.*?)\.?\n/u",
-                "rating" => "/Рейтинг: \((.*?)\)/u",
-                "producer" => "/Продюсеры?: (.*?)\.?\n/u",
-                "budget" => "/Бюджет: (.*?)\./u",
-                "original_name" => "/Оригинальное название: (.*?)\.?$/"
-            );
-
-            $raw_descr = $find_chunks($chunks, $raw_descr);
-        } else {
-            $common_chunks = array(
-                "year" => "/Год: (\d\d\d\d)/",
-                "country" => "/Страна: (.*?)(\.|,|\s)/u",
-                "genre" => "/Жанр: (.*?)[\.\n]/u",
-                "imdb_rating" => "/(?:Рейтинг:?\s*)?IMDb\s*\[(.*?)\]/u",
-                "director" => "/Режисс[её]ры?: (.*?)(\.|\n)/u",
-                "actor" => "/В [Рр]олях: (.*)\.?\n?/u",
-            );
-            $raw_descr = $find_chunks($common_chunks, $raw_descr);
+        if (class_exists('Desc_Parser', false)) {
+            return;
         }
 
-        $raw_descr = preg_replace("/Нет описания/", '', $raw_descr);
-        $raw_descr = preg_replace("/Описание отсутствует/", '', $raw_descr);
-        $raw_descr = preg_replace('/Смотреть онлайн.*вас время!/', '', $raw_descr);
-        $raw_descr = preg_replace('/Смотрите.*на Wink/', '', $raw_descr);
-        $raw_descr = preg_replace('/смотрите.*на Wink/', '', $raw_descr);
-        $raw_descr = preg_replace('/Донат.*/s', '', $raw_descr);
-        $raw_descr = preg_replace('/,\s{2}\((.*?)\)/', '', $raw_descr);
-        $raw_descr = str_replace(array('“', '”'), '', $raw_descr);
-        $raw_descr = str_replace(array("\n\n", '<br>', "<'>br>"), "\n", $raw_descr);
-        $raw_descr = trim($raw_descr," ,\n\r\t\v\0");
-        //$raw_descr = mb_substr($raw_descr, 0, 1670);
+        $parser_file = get_install_path('lib/desc_parser.php');
+        $installed_rev = self::get_desc_parser_revision(file_get_contents($parser_file));
+        $cached_file = get_data_path('desc_parser.php');
+
+        $check_mark = get_temp_path('desc_parser.check');
+        if (!file_exists($check_mark) || filemtime($check_mark) + self::DESC_PARSER_CHECK_PERIOD < time()) {
+            touch($check_mark);
+            $url = sprintf(self::DESC_PARSER_URL, self::DESC_PARSER_API);
+            $curl = Curl_Wrapper::getInstance();
+            $curl->set_connect_timeout(5);
+            $curl->set_download_timeout(10);
+            $content = $curl->download_content($url);
+            if (self::get_desc_parser_revision($content) !== false) {
+                // written aside and renamed: a half written file must never be included
+                $tmp_file = "$cached_file.tmp";
+                if (file_put_contents($tmp_file, $content) !== false) {
+                    rename($tmp_file, $cached_file);
+                }
+            } else {
+                hd_debug_print("Description parser is not available from $url");
+            }
+        }
+
+        $cached_rev = file_exists($cached_file) ? self::get_desc_parser_revision(file_get_contents($cached_file)) : false;
+        if ($cached_rev !== false && $cached_rev > $installed_rev) {
+            $parser_file = $cached_file;
+        }
+
+        hd_debug_print("Load description parser: $parser_file");
+        require_once $parser_file;
+    }
+
+    /**
+     * Revision of the description parser source or false if the source is not usable by this plugin:
+     * it is included as code, so a truncated or foreign file would break the whole plugin
+     *
+     * @param string|bool $content
+     * @return int|bool
+     */
+    protected static function get_desc_parser_revision($content)
+    {
+        if (empty($content)
+            || strpos($content, '<?php') !== 0
+            || substr(rtrim($content), -strlen(self::DESC_PARSER_END)) !== self::DESC_PARSER_END
+            || !preg_match('/^class Desc_Parser\b/m', $content)
+            || !preg_match('/^\s*const API = (\d+);/m', $content, $m) || (int)$m[1] !== self::DESC_PARSER_API
+            || !preg_match('/^\s*const REVISION = (\d+);/m', $content, $m)) {
+            return false;
+        }
+
+        return (int)$m[1];
+    }
+
+    /**
+     * Clean up the program description and extract extended epg fields from it (Desc_Parser)
+     *
+     * @param string $raw_descr
+     * @param string $icon
+     * @param bool $ext_epg
+     * @return array
+     */
+    public static function reformat_description($raw_descr, $icon, $ext_epg)
+    {
+        self::init_desc_parser();
+        $parsed = Desc_Parser::reformat('', $raw_descr, $icon);
 
         $result = array();
         if ($ext_epg) {
-            if (isset($total['genre']))
-                $result[PluginTvExtEpgProgram::main_category] = $total['genre'];
-            if (isset($total['year']))
-                $result[PluginTvExtEpgProgram::year] = $total['year'];
-            if (isset($total['country']))
-                $result[PluginTvExtEpgProgram::country] = $total['country'];
-            if (isset($total['director']))
-                $result[PluginTvExtEpgProgram::director] = $total['director'];
-            if (isset($total['actor']))
-                $result[PluginTvExtEpgProgram::actor] = $total['actor'];
-            if (isset($total['imdb_rating']))
-                $result[PluginTvExtEpgProgram::imdb_rating] = $total['imdb_rating'];
-            if (isset($total['kp_rating']))
-                $result[PluginTvExtEpgProgram::kp_rating] = $total['kp_rating'];
-            if (isset($total['kinomail_rating']))
-                $result[PluginTvExtEpgProgram::km_rating] = $total['kinomail_rating'];
-            if (isset($total['rating'])) {
-                if (isset($total['kp_rating']))
-                    $result[PluginTvExtEpgProgram::imdb_rating] = $total['kp_rating'];
-                else if (isset($total['kinomail_rating']))
-                    $result[PluginTvExtEpgProgram::imdb_rating] = $total['kinomail_rating'];
-            }
-            if (isset($total["writer"]))
-                $result[PluginTvExtEpgProgram::writer] = $total['writer'];
-            if (isset($total["editor"]))
-                $result[PluginTvExtEpgProgram::editor] = $total['editor'];
-            if (isset($total["composer"]))
-                $result[PluginTvExtEpgProgram::composer] = $total['composer'];
-            if (isset($total["presenter"]))
-                $result[PluginTvExtEpgProgram::presenter] = $total['presenter']; //Ведущий
-
-            $result[PluginTvExtEpgProgram::main_icon] = $icon;
+            $result = $parsed;
+            unset($result[PluginTvExtEpgProgram::title], $result[PluginTvExtEpgProgram::desc]);
         }
 
-        $result[PluginTvEpgProgram::description] = $raw_descr;
-        $result[PluginTvEpgProgram::icon_url] = $icon;
+        $result[PluginTvEpgProgram::description] = $parsed[PluginTvExtEpgProgram::desc];
+        $result[PluginTvEpgProgram::icon_url] = $parsed[PluginTvExtEpgProgram::main_icon];
 
         return $result;
     }

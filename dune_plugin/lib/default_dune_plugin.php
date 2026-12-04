@@ -593,17 +593,21 @@ class Default_Dune_Plugin implements DunePlugin
                     $params[PluginTvExtEpgProgram::main_icon] = $value[PluginTvEpgProgram::icon_url];
                 }
 
+                $update_ext_epg(PluginTvExtEpgProgram::sub_title, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::main_category, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::icons, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::year, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::country, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::director, $value);
+                $update_ext_epg(PluginTvExtEpgProgram::producer, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::composer, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::editor, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::writer, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::actor, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::presenter, $value);
                 $update_ext_epg(PluginTvExtEpgProgram::imdb_rating, $value);
+                $update_ext_epg(PluginTvExtEpgProgram::kp_rating, $value);
+                $update_ext_epg(PluginTvExtEpgProgram::km_rating, $value);
 
                 $ext_epg[$start] = $params;
             }
