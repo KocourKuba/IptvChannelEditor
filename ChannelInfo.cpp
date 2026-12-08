@@ -97,6 +97,7 @@ void ChannelInfo::ParseNode(rapidxml::xml_node<>* node)
 
 	set_archive_days(rapidxml::get_value_int(node->first_node(utils::ARCHIVE)));
 	set_adult(rapidxml::get_value_int(node->first_node(utils::PROTECTED)));
+	set_locked(utils::string_tolower_copy(rapidxml::get_value_string(node->first_node("locked"))) == "true");
 }
 
 rapidxml::xml_node<>* ChannelInfo::GetNode(rapidxml::memory_pool<>& alloc) const
@@ -185,6 +186,10 @@ rapidxml::xml_node<>* ChannelInfo::GetNode(rapidxml::memory_pool<>& alloc) const
 	if (is_disabled())
 	{
 		channel_node->append_node(rapidxml::alloc_node(alloc, utils::DISABLED, "true"));
+	}
+	if (is_locked())
+	{
+		channel_node->append_node(rapidxml::alloc_node(alloc, "locked", "true"));
 	}
 
 	return channel_node;

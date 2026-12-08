@@ -125,6 +125,7 @@ BEGIN_MESSAGE_MAP(CIPTVChannelEditorDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON_TEST_EPG, &CIPTVChannelEditorDlg::OnBnClickedButtonViewEpg)
 	ON_BN_CLICKED(IDC_CHECK_ADULT, &CIPTVChannelEditorDlg::OnBnClickedCheckAdult)
 	ON_BN_CLICKED(IDC_CHECK_ARCHIVE, &CIPTVChannelEditorDlg::OnBnClickedCheckArchive)
+	ON_BN_CLICKED(IDC_CHECK_LOCKED, &CIPTVChannelEditorDlg::OnBnClickedCheckLocked)
 	ON_BN_CLICKED(IDC_CHECK_CUSTOMIZE, &CIPTVChannelEditorDlg::OnBnClickedCheckCustomUrl)
 	ON_BN_CLICKED(IDC_BUTTON_SAVE, &CIPTVChannelEditorDlg::OnSave)
 	ON_BN_CLICKED(IDC_SPLIT_BUTTON_PACK, &CIPTVChannelEditorDlg::OnBnClickedButtonPack)
@@ -292,6 +293,7 @@ void CIPTVChannelEditorDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_EDIT_ARCHIVE_DAYS, m_wndArchiveDays);
 	DDX_Check(pDX, IDC_CHECK_ADULT, m_isAdult);
 	DDX_Control(pDX, IDC_CHECK_ADULT, m_wndAdult);
+	DDX_Check(pDX, IDC_CHECK_LOCKED, m_isLocked);
 	DDX_Control(pDX, IDC_TREE_CHANNELS, m_wndChannelsTree);
 	DDX_Control(pDX, IDC_CHECK_CUSTOMIZE, m_wndBtnCustomUrl);
 	DDX_Control(pDX, IDC_CHECK_CUSTOM_ARCHIVE, m_wndBtnCustomArchiveUrl);
@@ -1959,7 +1961,13 @@ void CIPTVChannelEditorDlg::UpdateChannelsTreeColors(HTREEITEM root /*= nullptr*
 
 	m_wndChInfo.SetWindowText(load_string_resource_fmt(IDS_STRING_FMT_CHANNELS, m_channelsMap.size(), m_changedChannels.size(), m_unknownChannels.size()).c_str());
 
-	m_wndUpdateChanged.EnableWindow(!m_changedChannels.empty() || !m_unknownChannels.empty());
+	bool hasUnlockedChanged = std::any_of(m_changedChannels.begin(), m_changedChannels.end(), [this](const auto& item)
+		{
+			const auto it = m_channelsMap.find(item.first);
+			return it != m_channelsMap.end() && !it->second->is_locked();
+		});
+
+	m_wndUpdateChanged.EnableWindow(hasUnlockedChanged || !m_unknownChannels.empty());
 }
 
 void CIPTVChannelEditorDlg::UpdatePlaylistTreeColors()
@@ -2118,6 +2126,7 @@ void CIPTVChannelEditorDlg::LoadChannelInfo(std::shared_ptr<ChannelInfo> channel
 	m_wndArchiveDays.SetReadOnly(!m_isArchive);
 	m_archiveDays = channel->get_archive_days();
 	m_isAdult = channel->get_adult();
+	m_isLocked = channel->is_locked();
 
 	// Update icon
 	if (m_iconUrl != channel->get_icon_uri().get_uri().c_str())
@@ -3698,6 +3707,7 @@ void CIPTVChannelEditorDlg::UpdateControlsForItem(HTREEITEM hSelected /*= nullpt
 			m_epgID2.Empty();
 			m_isArchive = 0;
 			m_isAdult = 0;
+			m_isLocked = 0;
 			m_streamUrl.Empty();
 			m_streamArchiveUrl.Empty();
 			m_streamID.Empty();
@@ -4014,6 +4024,22 @@ void CIPTVChannelEditorDlg::OnBnClickedCheckAdult()
 	UpdateChannelsTreeColors(m_wndChannelsTree.GetParentItem(m_wndChannelsTree.GetSelectedItem()));
 	set_allow_save();
 }
+
+void CIPTVChannelEditorDlg::OnBnClickedCheckLocked()
+{
+	UpdateData(TRUE);
+
+	for (const auto& hItem : m_wndChannelsTree.GetSelectedItems())
+	{
+		const auto& channel = FindChannel(hItem);
+		if (channel)
+			channel->set_locked(!!m_isLocked);
+	}
+
+	UpdateChannelsTreeColors(nullptr);
+	set_allow_save();
+}
+
 
 void CIPTVChannelEditorDlg::OnBnClickedCheckArchive()
 {
@@ -6467,6 +6493,9 @@ bool CIPTVChannelEditorDlg::AddChannel(const std::shared_ptr<PlaylistEntry>& ent
 		m_channelsTreeMap.emplace(hFoundItem, channel);
 		needCheckExisting = true;
 	}
+
+	if (!add && channel->is_locked())
+		return needCheckExisting;
 
 	int flags = GetConfig().get_int(true, REG_CMP_FLAGS, CMP_FLAG_ALL);
 	if (add)
