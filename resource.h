@@ -786,6 +786,7 @@
 #define ID_UPDATE_CHANGED               32809
 #define ID_NEXT_PLUGIN                  32810
 #define ID_PREV_PLUGIN                  32811
+#define IDC_CHECK_LOCKED                1350
 
 // Next default values for new objects
 // 
@@ -793,7 +794,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        283
 #define _APS_NEXT_COMMAND_VALUE         32812
-#define _APS_NEXT_CONTROL_VALUE         1249
+#define _APS_NEXT_CONTROL_VALUE         1351
 #define _APS_NEXT_SYMED_VALUE           1180
 #endif
 #endif

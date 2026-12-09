@@ -70,6 +70,9 @@ public:
 	bool is_disabled() const { return disabled; }
 	void set_disabled(bool val) { disabled = val; }
 
+	bool is_locked() const { return locked; }
+	void set_locked(bool val) { locked = val; }
+
 	const ChannelInfo& operator= (const ChannelInfo& src)
 	{
 		if (this != &src)
@@ -86,5 +89,6 @@ public:
 private:
 	bool disabled = false;
 	bool favorite = false;
+	bool locked = false;
 	std::set<int> categories;
 };
