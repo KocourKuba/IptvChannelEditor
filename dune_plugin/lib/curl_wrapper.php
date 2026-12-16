@@ -96,6 +96,8 @@ class Curl_Wrapper
         $this->send_headers = array();
         $this->is_post = false;
         $this->post_data = null;
+        // options of the previous request (CURLOPT_INFILE...) must not turn the next one into an upload
+        $this->options = array();
     }
 
     public static function getInstance()
@@ -359,7 +361,7 @@ class Curl_Wrapper
             $cache_db = json_decode(file_get_contents($etag_cache_file), true);
         }
 
-        if (!isset($cache_db) ||$cache_db === false) {
+        if (!isset($cache_db) || !is_array($cache_db)) {
             $cache_db = array();
         }
 
@@ -372,7 +374,14 @@ class Curl_Wrapper
      */
     public static function save_cached_etags($cache_db)
     {
-        file_put_contents(get_data_path(self::CACHE_TAG_FILE), json_encode($cache_db));
+        // written aside and renamed: the plugin and the background indexers write the file at the same time,
+        // a half written file read by the other process decodes to nothing and all ETags were lost
+        $etag_cache_file = get_data_path(self::CACHE_TAG_FILE);
+        $tmp_file = $etag_cache_file . '.' . getmypid() . '.tmp';
+        if (file_put_contents($tmp_file, json_encode($cache_db)) === false || !rename($tmp_file, $etag_cache_file)) {
+            hd_debug_print("Unable to save ETag cache: $etag_cache_file");
+            safe_unlink($tmp_file);
+        }
     }
 
     /**
@@ -402,6 +411,88 @@ class Curl_Wrapper
 
     /////////////////////////////////////////////////////////////
     /// private functions
+
+    /**
+     * ETag for If-None-Match. A conditional request is only safe when there is a copy to fall back on
+     * when the server answers 304: the destination file for a download, nothing for a content request
+     * (there is no response cache), a HEAD request wants no body at all
+     *
+     * @param string $url
+     * @param string|null|bool $save_file
+     * @param bool $use_cache
+     * @return string
+     */
+    protected function get_conditional_etag($url, $save_file, $use_cache)
+    {
+        if (!$use_cache) {
+            return '';
+        }
+
+        if ($save_file === null || ($save_file !== false && !file_exists($save_file))) {
+            hd_debug_print("No local copy, ETag is not sent", true);
+            return '';
+        }
+
+        return self::get_cached_etag($url);
+    }
+
+    /**
+     * Saves the ETag of a successful response. 304 is not required to repeat the ETag,
+     * so the stored one is kept then
+     *
+     * @param string $url
+     * @param string $etag ETag sent with the request
+     * @param bool $use_cache
+     * @return void
+     */
+    protected function update_etag($url, $etag, $use_cache)
+    {
+        if (!$use_cache || self::$http_code === 304) {
+            return;
+        }
+
+        $new_etag = self::get_etag_header();
+        if (!empty($new_etag) && $etag !== $new_etag) {
+            hd_debug_print("Save new ETag ($new_etag) for: $url", true);
+            self::set_cached_etag($url, $new_etag);
+        }
+    }
+
+    /**
+     * Moves a successfully downloaded temp file to its destination.
+     * 304 keeps the destination as it is. An empty 200 is not a new file: reporting success
+     * would let the caller use the old file as just downloaded
+     *
+     * @param string $tmp_file
+     * @param string|null|bool $save_file
+     * @return bool
+     */
+    protected function finish_save_file($tmp_file, $save_file)
+    {
+        if ($save_file === null || $save_file === false || empty($tmp_file)) {
+            return true;
+        }
+
+        clearstatcache();
+        if (file_exists($tmp_file) && filesize($tmp_file) > 0) {
+            if (!rename($tmp_file, $save_file)) {
+                hd_debug_print("Unable to rename $tmp_file to $save_file");
+                safe_unlink($tmp_file);
+                return false;
+            }
+            clearstatcache();
+            return true;
+        }
+
+        safe_unlink($tmp_file);
+        if (self::$http_code === 304 && file_exists($save_file)) {
+            hd_debug_print("Not modified, $save_file is kept", true);
+            return true;
+        }
+
+        hd_debug_print("Empty response, $save_file is not updated");
+        return false;
+    }
 
 
     /**
@@ -439,12 +530,27 @@ class Curl_Wrapper
         self::$http_code = 0;
         self::$error_no = 0;
 
+        self::$error_desc = '';
+
         $url_hash = self::get_url_hash($url);
         $logfile = get_temp_path("{$url_hash}_response.log");
         safe_unlink($logfile);
         $headers_path = get_temp_path("{$url_hash}_headers.log");
-        // temp file needed only to return content
-        $temp_file = ($save_file === null) ? tempnam(get_temp_path(), 'dl_') : '';
+        safe_unlink($headers_path);
+        if ($save_file === null) {
+            // temp file needed only to return content
+            $temp_file = tempnam(get_temp_path(), 'dl_');
+        } else if ($save_file !== false) {
+            // downloaded aside and renamed on success: a failed download must not destroy the existing file
+            $temp_file = tempnam(pathinfo($save_file, PATHINFO_DIRNAME), 'curl_');
+        } else {
+            $temp_file = '';
+        }
+
+        if ($temp_file === false) {
+            hd_debug_print("Unable to create temp file for: $url");
+            return false;
+        }
 
         self::$http_response_headers = null;
 
@@ -472,8 +578,8 @@ class Curl_Wrapper
             $config_data[] = "--head";
             $config_data[] = "--output /dev/null";
         } else if ($save_file !== null){
-            hd_debug_print("Save to file: '$save_file'", true);
-            $config_data[] = "--output " . self::quote_config_value($save_file);
+            hd_debug_print("Save to file: '$save_file' (temp file: '$temp_file')", true);
+            $config_data[] = "--output " . self::quote_config_value($temp_file);
         } else {
             hd_debug_print("Save to temp file: '$temp_file'", true);
             $config_data[] = "--output " . self::quote_config_value($temp_file);
@@ -483,11 +589,9 @@ class Curl_Wrapper
             $config_data[] = "--request POST";
         }
 
-        if ($use_cache) {
-            $etag = self::get_cached_etag($url);
-            if (!empty($etag)) {
-                $config_data[] = "--header " . self::quote_config_value("If-None-Match: $etag");
-            }
+        $etag = $this->get_conditional_etag($url, $save_file, $use_cache);
+        if (!empty($etag)) {
+            $config_data[] = "--header " . self::quote_config_value("If-None-Match: $etag");
         }
 
         if (!empty($this->post_data)) {
@@ -519,12 +623,18 @@ class Curl_Wrapper
         $config_file = get_temp_path("{$url_hash}_curl_config.txt");
         file_put_contents($config_file, implode(PHP_EOL, $config_data));
 
-        $cmd = get_platform_curl() . " --config $config_file >>$logfile";
+        // stderr too: --show-error writes the reason of a failed transfer there
+        $cmd = get_platform_curl() . " --config $config_file >>$logfile 2>&1";
         hd_debug_print("Exec: $cmd", true);
         $output = '';
         $result = exec($cmd, $output, self::$error_no);
+        // the config holds the post data (logins, passwords) and must not stay in tmp
+        safe_unlink($config_file);
         if ($result === false) {
             hd_debug_print("Problem with exec curl");
+            safe_unlink($logfile);
+            safe_unlink($headers_path);
+            safe_unlink($temp_file);
             return false;
         }
 
@@ -559,15 +669,29 @@ class Curl_Wrapper
                     hd_debug_print("---------   Response headers end  ---------");
                 }
             }
-
-            if ($use_cache) {
-                $new_etag = self::get_etag_header();
-                if (!empty($new_etag) && $etag !== $new_etag) {
-                    hd_debug_print("Save new ETag ($new_etag) for: $url", true);
-                    self::set_cached_etag($url, $new_etag);
-                }
-            }
+            safe_unlink($headers_path);
         }
+
+        // checked first: a transport failure (timeout, dns, tls) can come after the server answered 200,
+        // the body is then cut off. Error 22 is the HTTP error reported by --fail
+        if (self::$error_no !== 0) {
+            self::$error_desc = trim(preg_replace('/RESPONSE_CODE:\s*\d*/', '', $log_content));
+            hd_debug_print(sprintf("CURL errno: %s (%s); HTTP code: %s", self::$error_no, self::$error_desc, self::$http_code));
+            safe_unlink($temp_file);
+            return false;
+        }
+
+        if (self::$http_code !== 0 && (self::$http_code < 200 || (self::$http_code >= 300 && self::$http_code != 301 && self::$http_code != 304))) {
+            hd_debug_print("HTTP request failed (" . self::$http_code . ")");
+            safe_unlink($temp_file);
+            return false;
+        }
+
+        if (!$this->finish_save_file($temp_file, $save_file)) {
+            return false;
+        }
+
+        $this->update_etag($url, $etag, $use_cache);
 
         if ($save_file === null) {
             if (file_exists($temp_file)) {
@@ -578,7 +702,7 @@ class Curl_Wrapper
             return false;
         }
 
-        return self::$error_no === 0;
+        return true;
     }
 
     /**
@@ -598,6 +722,8 @@ class Curl_Wrapper
         }
 
         self::$http_code = 0;
+        self::$error_no = 0;
+        self::$error_desc = '';
         self::$http_response_headers = null;
 
         $opts[CURLOPT_URL] = $url;
@@ -627,7 +753,11 @@ class Curl_Wrapper
             hd_debug_print("Save to file: '$save_file'", true);
             $tmp_file = tempnam(pathinfo($save_file, PATHINFO_DIRNAME), 'curl_');
             hd_debug_print("Save to temp file: '$tmp_file'", true);
-            $fp = fopen($tmp_file, "w+");
+            $fp = ($tmp_file === false) ? false : fopen($tmp_file, "w+");
+            if ($fp === false) {
+                hd_debug_print("Unable to open temp file: $tmp_file");
+                return false;
+            }
             $opts[CURLOPT_FILE] = $fp;
         }
 
@@ -652,11 +782,9 @@ class Curl_Wrapper
 
         // use local copy to avoid accumulate If-None-Match header in the instance on subsequent calls
         $send_headers = $this->send_headers;
-        if ($use_cache) {
-            $etag = self::get_cached_etag($url);
-            if (!empty($etag)) {
-                $send_headers[] = "If-None-Match: $etag";
-            }
+        $etag = $this->get_conditional_etag($url, $save_file, $use_cache);
+        if (!empty($etag)) {
+            $send_headers[] = "If-None-Match: $etag";
         }
 
         if (!empty($send_headers)) {
@@ -687,17 +815,7 @@ class Curl_Wrapper
 
         if (!is_null($fp)) {
             fclose($fp);
-            clearstatcache();
-
-            // replace target file only by successfully downloaded non empty content
-            $success = self::$error_no === 0 && self::$http_code >= 200 && self::$http_code < 300;
-            if ($success && file_exists($tmp_file) && filesize($tmp_file) !== 0) {
-                rename($tmp_file, $save_file);
-            } else {
-                safe_unlink($tmp_file);
-            }
         }
-
 
         if (!empty(self::$http_response_headers) && LogSeverity::$is_debug) {
             hd_debug_print("---------  Response headers start ---------");
@@ -707,24 +825,27 @@ class Curl_Wrapper
             hd_debug_print("---------   Response headers end  ---------");
         }
 
+        // checked first: a transport failure (timeout, dns, tls) leaves http code 0,
+        // and only the curl error tells why the request failed
+        if (self::$error_no !== 0) {
+            hd_debug_print(sprintf("CURL errno: %s (%s); HTTP code: %s; time: %.3fs",
+                self::$error_no, self::$error_desc, self::$http_code, $execution_tm));
+            safe_unlink($tmp_file);
+            return false;
+        }
+
         if (self::$http_code < 200 || (self::$http_code >= 300 && self::$http_code != 301 && self::$http_code != 304)) {
             hd_debug_print("HTTP request failed (" . self::$http_code . ")");
             hd_debug_print("HTTP response " . $content);
+            safe_unlink($tmp_file);
             return false;
         }
 
-        if (self::$error_no !== 0) {
-            hd_debug_print(sprintf("CURL errno: %s (%s; HTTP error: %s;", self::$error_no, self::$error_desc, self::$http_code));
+        if (!$this->finish_save_file($tmp_file, $save_file)) {
             return false;
         }
 
-        if ($use_cache) {
-            $new_etag = self::get_etag_header();
-            if (!empty($new_etag) && $etag !== $new_etag) {
-                hd_debug_print("Save new ETag ($new_etag) for: $url", true);
-                self::set_cached_etag($url, $new_etag);
-            }
-        }
+        $this->update_etag($url, $etag, $use_cache);
 
         if ($save_file === null) {
             hd_debug_print(sprintf("Return content: HTTP OK (%d, %d) in %.3fs", self::$http_code, strlen($content), $execution_tm), true);

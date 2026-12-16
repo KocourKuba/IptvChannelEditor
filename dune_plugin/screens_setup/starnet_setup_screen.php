@@ -96,9 +96,10 @@ class Starnet_Setup_Screen extends Abstract_Controls_Screen
         try {
             hd_debug_print(null, true);
             $img_ym = get_temp_path('qr_ym.png');
-            file_put_contents($img_ym, Curl_Wrapper::getInstance()->download_file(Default_Dune_Plugin::RESOURCE_URL . "/QR_YM.png", $img_ym));
+            // download_file() saves the file itself and returns true/false
+            Curl_Wrapper::getInstance()->download_file(Default_Dune_Plugin::RESOURCE_URL . "/QR_YM.png", $img_ym);
             $img_pp = get_temp_path('qr_pp.png');
-            file_put_contents($img_pp, Curl_Wrapper::getInstance()->download_file(Default_Dune_Plugin::RESOURCE_URL . "/QR_PP.png", $img_pp));
+            Curl_Wrapper::getInstance()->download_file(Default_Dune_Plugin::RESOURCE_URL . "/QR_PP.png", $img_pp);
 
             $defs = array();
             Control_Factory::add_vgap($defs, 50);
