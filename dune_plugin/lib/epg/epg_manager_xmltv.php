@@ -39,8 +39,9 @@ class Epg_Manager_Xmltv
     // must match Desc_Parser::API, the plugin never loads a parser of another level
     const DESC_PARSER_API = 1;
     const DESC_PARSER_END = '// end of Desc_Parser';
-    // seconds between checks for a newer parser on the server
-    const DESC_PARSER_CHECK_PERIOD = 3600;
+    // downloaded parser is checked for an update once a day, after a failed download again in 12 hours (as ProIPTV)
+    const DESC_PARSER_CACHE_TTL = 86400;
+    const DESC_PARSER_RETRY_TTL = 43200;
 
     /**
      * @var Default_Dune_Plugin
@@ -344,8 +345,10 @@ class Epg_Manager_Xmltv
      * Load EPG description parser (rules and the code applying them, lib/desc_parser.php).
      * The parser is updated on the server without a new plugin release: the newest revision
      * of the downloaded and the installed file is used.
-     * The server is asked once after reboot and then not more often than DESC_PARSER_CHECK_PERIOD:
-     * old firmware starts a new php process for every request.
+     * The downloaded copy lives DESC_PARSER_CACHE_TTL; when it expires and the download fails
+     * it is kept for DESC_PARSER_RETRY_TTL more. Without a downloaded copy the installed one is used
+     * and a failed download is retried after DESC_PARSER_RETRY_TTL. The times are kept in the data folder,
+     * so they survive a reboot (old firmware also starts a new php process for every request).
      *
      * @return void
      */
@@ -358,11 +361,25 @@ class Epg_Manager_Xmltv
         $parser_file = get_install_path('lib/desc_parser.php');
         $installed_rev = self::get_desc_parser_revision(file_get_contents($parser_file));
         $cached_file = get_data_path('desc_parser.php');
+        $now = time();
+        // without a cached copy the time of the last failed download is kept by this marker
+        $failed_marker = get_data_path('desc_parser.failed');
+        $cached_exists = file_exists($cached_file);
+        if ($cached_exists) {
+            $ttl = self::DESC_PARSER_CACHE_TTL;
+            $age = $now - filemtime($cached_file);
+        } else if (file_exists($failed_marker)) {
+            $ttl = self::DESC_PARSER_RETRY_TTL;
+            $age = $now - filemtime($failed_marker);
+        } else {
+            $ttl = 0;
+            $age = 0;
+        }
 
-        $check_mark = get_temp_path('desc_parser.check');
-        if (!file_exists($check_mark) || filemtime($check_mark) + self::DESC_PARSER_CHECK_PERIOD < time()) {
-            touch($check_mark);
+        // mtime in the future (clock was not set when it was written) is treated as expired
+        if ($age < 0 || $age >= $ttl) {
             $url = sprintf(self::DESC_PARSER_URL, self::DESC_PARSER_API);
+            // the parser is loaded while the EPG is shown: a slow server must not hold it up for long
             $curl = Curl_Wrapper::getInstance();
             $curl->set_connect_timeout(5);
             $curl->set_download_timeout(10);
@@ -370,11 +387,17 @@ class Epg_Manager_Xmltv
             if (self::get_desc_parser_revision($content) !== false) {
                 // written aside and renamed: a half written file must never be included
                 $tmp_file = "$cached_file.tmp";
-                if (file_put_contents($tmp_file, $content) !== false) {
-                    rename($tmp_file, $cached_file);
+                if (file_put_contents($tmp_file, $content) !== false && rename($tmp_file, $cached_file)) {
+                    if (file_exists($failed_marker)) {
+                        unlink($failed_marker);
+                    }
                 }
+            } else if ($cached_exists) {
+                hd_debug_print("Description parser is not available from $url, cached copy kept for 12 hours");
+                touch($cached_file, $now - self::DESC_PARSER_CACHE_TTL + self::DESC_PARSER_RETRY_TTL);
             } else {
-                hd_debug_print("Description parser is not available from $url");
+                hd_debug_print("Description parser is not available from $url, next try in 12 hours");
+                touch($failed_marker, $now);
             }
         }
 
