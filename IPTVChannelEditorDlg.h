@@ -172,6 +172,7 @@ protected:
 	afx_msg void OnBnClickedCheckCustomArchive();
 	afx_msg void OnBnClickedCheckAdult();
 	afx_msg void OnBnClickedCheckArchive();
+	afx_msg void OnBnClickedCheckLocked();
 	afx_msg void OnBnClickedCheckHighlighStream();
 	afx_msg void OnEnChangeEditEpg2ID();
 	afx_msg void OnEnChangeEditEpg1ID();
@@ -371,6 +372,7 @@ protected:
 	CButton m_wndNotAdded;
 	CButton m_wndArchive;
 	CButton m_wndAdult;
+	CButton m_wndLocked;
 	CButton m_wndBtnCustomUrl;
 	CButton m_wndBtnCustomArchiveUrl;
 	CButton m_wndPlArchive;
@@ -412,6 +414,7 @@ protected:
 
 	BOOL m_isArchive = FALSE; // m_wndArchive
 	BOOL m_isAdult = FALSE; // m_wndAdult
+	BOOL m_isLocked = FALSE; // m_wndLocked
 	BOOL m_highlightStream = FALSE; // m_wndHighlightStream
 	CString m_streamID; // m_wndStreamID
 	CString m_epgID1; // Primary EPG source m_wndEpg1ID

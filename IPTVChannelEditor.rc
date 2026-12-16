@@ -185,9 +185,10 @@ BEGIN
     CONTROL         "",IDC_SPIN_TIME_SHIFT,"msctls_updown32",UDS_SETBUDDYINT | UDS_ARROWKEYS,270,64,11,14
     EDITTEXT        IDC_EDIT_TIME_SHIFT_MINS,283,65,26,12,ES_AUTOHSCROLL
     CONTROL         "",IDC_SPIN_TIME_SHIFT_MINS,"msctls_updown32",UDS_SETBUDDYINT | UDS_ARROWKEYS,308,64,11,14
-    CONTROL         "Adult",IDC_CHECK_ADULT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,324,55,56,10
-    CONTROL         "Archive",IDC_CHECK_ARCHIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,324,67,56,10
-    EDITTEXT        IDC_EDIT_ARCHIVE_DAYS,384,65,24,12,ES_AUTOHSCROLL | ES_NUMBER | NOT WS_BORDER,WS_EX_CLIENTEDGE
+    CONTROL         "Adult",IDC_CHECK_ADULT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,324,55,45,10
+    CONTROL         "Lock",IDC_CHECK_LOCKED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,375,55,36,10
+    CONTROL         "Archive",IDC_CHECK_ARCHIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,324,67,48,10
+    EDITTEXT        IDC_EDIT_ARCHIVE_DAYS,376,65,24,12,ES_AUTOHSCROLL | ES_NUMBER | NOT WS_BORDER,WS_EX_CLIENTEDGE
     CONTROL         "Show real Url",IDC_CHECK_SHOW_URL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,176,80,155,10
     CONTROL         "Custom Live Template Url",IDC_CHECK_CUSTOMIZE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,176,91,158,10
     EDITTEXT        IDC_EDIT_STREAM_URL,176,103,233,12,ES_AUTOHSCROLL
@@ -274,7 +275,7 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,88,25,50,14
 END
 
-IDD_MAIN_SETTINGS_PAGE DIALOGEX 0, 0, 0, 0
+IDD_MAIN_SETTINGS_PAGE DIALOGEX 0, 0, 342, 177
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Main"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
@@ -497,7 +498,7 @@ CAPTION "EPG List"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     CONTROL         "",IDC_LIST_EPG,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,7,21,351,135
-    CONTROL         "",IDC_RICHEDIT_EPG,"RichEdit20W",ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | WS_TABSTOP,7,172,204,85,WS_EX_STATICEDGE
+    CONTROL         "",IDC_RICHEDIT_EPG,"RichEdit20W",WS_VSCROLL | WS_TABSTOP | 0x844,7,172,204,85,WS_EX_STATICEDGE
     CONTROL         "",IDC_DATETIMEPICKER,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP,7,259,59,15
     EDITTEXT        IDC_EDIT_EPG_URL,7,7,351,12,ES_AUTOHSCROLL | ES_READONLY
     DEFPUSHBUTTON   "OK",IDOK,151,260,50,14
@@ -932,6 +933,7 @@ BEGIN
     50, 0, 0, 0,
     50, 0, 0, 0,
     50, 0, 0, 100,
+    50, 0, 0, 0,
     50, 0, 0, 0,
     50, 0, 0, 0,
     50, 0, 0, 0,
@@ -1861,7 +1863,8 @@ BEGIN
     IDS_STRING_NO           "No"
     IDS_STRING_CUSTOM       "Custom"
     IDS_STRING_DONATE       "Please donate to support the developer"
-    IDS_STRING_COMBO_PLUGIN_TYPE "Select Plugin for edit (Ctrl+N - next, Ctrl+P - previous)"
+    IDS_STRING_COMBO_PLUGIN_TYPE 
+                            "Select Plugin for edit (Ctrl+N - next, Ctrl+P - previous)"
     IDS_STRING_COMBO_CHANNELS "Choose channel list to edit"
     IDS_STRING_COMBO_PLAYLIST "Choose a playlist to import"
     IDS_STRING_BUTTON_ADD_NEW_CHANNELS_LIST "Create new Channels list"
@@ -1904,7 +1907,8 @@ BEGIN
     IDS_STRING_COMBO_ICON_SOURCE 
                             "Source type for loaded icon. Local file or internet link"
     IDS_STRING_BUTTON_STOP  "Stop process"
-    IDS_STRING_BUTTON_UPDATE_CHANGED "Update channels changed in the playlist (Ctrl+U)"
+    IDS_STRING_BUTTON_UPDATE_CHANGED 
+                            "Update channels changed in the playlist (Ctrl+U)"
     IDS_STRING_USED_CONFIG  "Used config: {:s}"
     IDS_STRING_WARN_DELETE_ITEMS "Delete selected items. Are your sure?"
     IDS_STRING_ERR_FAILED_PACK "Failed to pack plugin {:s}"
@@ -2242,6 +2246,11 @@ BEGIN
     IDS_STRING_CHECK_ENABLE_BALANCE 
                             "Enable show balance/account info in the plugin (if supported)"
     IDS_STRING_BUTTON_PLAYLIST_SHOW_LINK "Show playlist url"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_STRING_CHECK_LOCKED "Lock channel for update"
 END
 
 #endif    // English (United States) resources

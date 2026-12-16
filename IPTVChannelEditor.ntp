@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261031T212557Z" version="1.0.1086" reviewcount="0" stringid="637">
+<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="639">
   <lang id="ru"/>
-  <node class="TVisualCppSource" name="x64\Release Unicode\IPTVChannelEditor.exe" fullpath="D:\Works\Development\IPTVChannelEditor\x64\Release Unicode\IPTVChannelEditor.exe" original="en-US" lastmodified="20261031T212557Z" encoding="windows-1252" platforms="[ptWin64]" hassignatureread="1">
+  <node class="TVisualCppSource" name="x64\Release Unicode\IPTVChannelEditor.exe" fullpath="D:\Works\Development\IPTVChannelEditor\x64\Release Unicode\IPTVChannelEditor.exe" original="en-US" lastmodified="20261216T155009Z" encoding="windows-1252" platforms="[ptWin64]" hassignatureread="1">
     <node class="TWindowsBinaryFolder" name="&quot;AFX_DIALOG_LAYOUT&quot;" resname="AFX_DIALOG_LAYOUT" excluded="1"/>
     <node class="TWindowsBinaryFolder" name="&quot;PNG&quot;" resname="PNG" excluded="1"/>
     <node class="TWindowsAcceleratorFolder" name="Accelerator" created="20260330T163817Z">
@@ -49,7 +49,7 @@
           <row id="CY">9</row>
         </item>
         <item name="STATIC_0" type="LTEXT" id="-1">
-          <row id="Text" changed="20261031T212328Z" si="39" locked="1">
+          <row id="Text" changed="20261216T154252Z" si="39" locked="1">
             <value>Copyright © 2020-2026
 Pavel Abakanov (sharky72)</value>
             <prev>Copyright © 2020-2026
@@ -596,8 +596,8 @@ Pavel Abakanov (sharky72)</prev>
         </row>
         <row id="X">0</row>
         <row id="Y">0</row>
-        <row id="CX">0</row>
-        <row id="CY">0</row>
+        <row id="CX">342</row>
+        <row id="CY">177</row>
         <item name="STATIC_0" type="LTEXT" id="-1">
           <row id="Text" si="76">
             <value>Language</value>
@@ -814,7 +814,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">8</row>
         </item>
         <data>
-          AQD//wAAAAAAAAAAyADIgBkAAAAAAAAAAAAAAAAATQBhAGkAbgAAAAgAkAEAAU0AUwAgAFMAaABlAGwAbAAgAEQAbABnAAAAAAAA
+          AQD//wAAAAAAAAAAyADIgBkAAAAAAFYBsQAAAAAATQBhAGkAbgAAAAgAkAEAAU0AUwAgAFMAaABlAGwAbAAgAEQAbABnAAAAAAAA
           AAAAAAAAAAJQBwA/AEkACAD///////+CAEwAYQBuAGcAdQBhAGcAZQAAAAAAAAAAAAAAAAADACFQBwBKAFEAHgBRBAAA//+FAAAA
           AAAAAAAAAAAAAAAAAlAHAAcAggAIAP///////4IATQBhAHgAIABzAHQAcgBlAGEAbQAgAHQAaAByAGUAYQBkAHMAAAAAAAAAAAAA
           AAAAgACBUAcAEwATAAwAPwQAAP//gQAAAAAAAAAAAAAAAAAiAABQGQASAAsADgBABAAAbQBzAGMAdABsAHMAXwB1AHAAZABvAHcA
@@ -1073,7 +1073,17 @@ Pavel Abakanov (sharky72)</prev>
           </row>
           <row id="X">324</row>
           <row id="Y">55</row>
-          <row id="CX">56</row>
+          <row id="CX">45</row>
+          <row id="CY">10</row>
+        </item>
+        <item name="1350" type="AUTOCHECKBOX" created="20261216T154252Z" id="1350">
+          <row id="Text" si="638">
+            <value>Lock</value>
+            <lang id="ru" time="20261216T155003Z">Блок</lang>
+          </row>
+          <row id="X">375</row>
+          <row id="Y">55</row>
+          <row id="CX">36</row>
           <row id="CY">10</row>
         </item>
         <item name="1026" type="AUTOCHECKBOX" id="1026">
@@ -1083,11 +1093,11 @@ Pavel Abakanov (sharky72)</prev>
           </row>
           <row id="X">324</row>
           <row id="Y">67</row>
-          <row id="CX">56</row>
+          <row id="CX">48</row>
           <row id="CY">10</row>
         </item>
         <item name="1089" type="EDITTEXT" id="1089">
-          <row id="X">384</row>
+          <row id="X">376</row>
           <row id="Y">65</row>
           <row id="CX">24</row>
           <row id="CY">12</row>
@@ -1583,7 +1593,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">15</row>
         </item>
         <data>
-          AQD//wAAAAAAAAQASADPkF4AAAAAAEkCmAEAAAAASQBQAFQAVgAgAEMAaABhAG4AbgBlAGwAIABFAGQAaQB0AG8AcgAAAAgAAAAA
+          AQD//wAAAAAAAAQASADPkF8AAAAAAEkCmAEAAAAASQBQAFQAVgAgAEMAaABhAG4AbgBlAGwAIABFAGQAaQB0AG8AcgAAAAgAAAAA
           AU0AUwAgAFMAaABlAGwAbAAgAEQAbABnAAAAAAAAAAAAAAAAAC8IkVAEAFsAoQDUADUEAABTAHkAcwBUAHIAZQBlAFYAaQBlAHcA
           MwAyAAAAAAAAAAAAAAAAAAAAAAACUAQABwC0AA4AMwQAAP//ggBJAFAAVABWACAAQwBoAGEAbgBuAGUAbAAgAEUAZABpAHQAbwBy
           AAAAAAAAAAAAAAAAAAAAAAACUEMAGQBgAAgAKAQAAP//ggBmAG8AcgAgAEQAVQBOAEUAIABIAEQAIABQAGwAYQB5AGUAcgBzAAAA
@@ -1602,47 +1612,47 @@ Pavel Abakanov (sharky72)</prev>
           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
-          AUAACwAOAOEEAABtAHMAYwB0AGwAcwBfAHUAcABkAG8AdwBuADMAMgAAAAAAAAAAAAAAAAAAAAMAAVBEATcAOAAKAAEEAAD//4AA
-          QQBkAHUAbAB0AAAAAAAAAAAAAAAAAAAAAwABUEQBQwA4AAoAAgQAAP//gABBAHIAYwBoAGkAdgBlAAAAAAAAAAAAAAAAAgAAgCAB
-          UIABQQAYAAwAQQQAAP//gQAAAAAAAAAAAAAAAAADAAFQsABQAJsACgAFBAAA//+AAFMAaABvAHcAIAByAGUAYQBsACAAVQByAGwA
-          AAAAAAAAAAAAAAAAAAADAAFQsABbAJ4ACgAEBAAA//+AAEMAdQBzAHQAbwBtACAATABpAHYAZQAgAFQAZQBtAHAAbABhAHQAZQAg
-          AFUAcgBsAAAAAAAAAAAAAAAAAIAAgVCwAGcA6QAMABwEAAD//4EAAAAAAAAAAAAAAAAAAwAhUFIBVwBHAB4AqwQAAP//hQAAAAAA
-          AAAAAAAAAAADAAFQsAB4AJ4ACgAHBAAA//+AAEMAdQBzAHQAbwBtACAAQQByAGMAaABpAHYAZQAgAFUAcgBsAAAAAAAAAAAAAAAA
-          AIAAgVCwAIYA6QAMAB0EAAD//4EAAAAAAAAAAAAAAAAAAwAhUFIBdgBHAB4AsAQAAP//hQAAAAAAAAAAAAAAAAAJAAJQsQCWAEYA
-          CgBNBAAA//+AAEYAaQByAHMAdAAgAEUAUABHACAASQBEAAAAAAAAAAAAAAAAAAkAAFD9AJYARgAKAE4EAAD//4AAUwBlAGMAbwBu
-          AGQAIABFAFAARwAgAEkARAAAAAAAAAAAAAAAAAAAAAkAAFBIAZYAJgAKAE8EAAD//4AAWABNAEwAVABWAAAAAAAAAAAAAAAAAAAA
-          QCABUIkBkwAQAA8A8QMAAP//gAArAAAAAAAAAAAAAAAAAAAAgACBULAApABCAAwAEwQAAP//gQAAAAAAAAAAAAAAAACAAIFQ/QCk
-          AEIADAAeBAAA//+BAAAAAAAAAAAAAAAAAAMAIVBIAaQAUAAeALEEAAD//4UAAAAAAAAAAAAAAAAAAwABULEA4ABUAAoAwwQAAP//
-          gABQAHIAZQB2AGkAZQB3ACAARQBQAEcAAAAAAAAAAAAAAAAAAAAAAAFQCQHeAE0ADgD9AwAA//+AAFYAaQBlAHcAIABFAFAARwAA
-          AAAAAAAAAAAAAgBECCFQsACzAOgAKQBMBAAAUgBpAGMAaABFAGQAaQB0ADIAMABXAAAAAAAAAAAAAAAAAAAAAAACUKoA8wAeAAkA
-          cwQAAP//ggAyADMAOgA1ADkAOgA1ADkAAAAAAAAAAAAAAAAAAACAUMsA8wC2AAkAcgQAAG0AcwBjAHQAbABzAF8AcAByAG8AZwBy
-          AGUAcwBzADMAMgAAAAAAAAAAAAAAAAAAAAAAAlCGAfMAFQAJAHQEAAD//4IAMAAwADoAOgAwADAAAAAAAAAAAAAAAAAABwAAUKoA
-          AAH0AC4A////////gAAAAAAAAAAAAAAAAAADAAFQrgD/AGgACgCZBAAA//+AAEgAaQBnAGgAbABpAGcAaAB0ACAAcwB0AHIAZQBh
-          AG0AAAAAAAAAAAAAAAAAgAiBULAACwHpAAwAFQQAAP//gQAAAAAAAAAAAAAAAACACIFQsAAcAekADAAUBAAA//+BAAAAAAAAAAAA
-          AAAAAAMAIVCrADoBSAAeAKoEAAD//4UAAAAAAAAAAAAAAAAAAAACUKsALwFyAAgA////////ggBQAGwAYQB5ACAAUwB0AHIAZQBh
-          AG0AIABUAHkAcABlAAAAAAAAAAAAAAAAAADAAlCkASQAmgAIADEEAAD//4IAUABsAGEAeQBsAGkAcwB0ADoAAAAAAAAAAAAAAAAA
-          AAADACFQowEwAHwAHgALBAAA//+FAAAAAAAAAAAAAAAAAEAgAVAiAi8AEAAPAIMEAAD//4AAUgAAAAAAAAAAAAAAAAAAAEAgAVA0
-          Ai8AEAAPAO4DAAD//4AAkyEAAAAAAAAAAAAAAAAAAIAAgVCjAUIAWAAMABgEAAD//4EAAAAAAAAAAAAAAAAAQAABUP4BQAAQAA8A
-          9wMAAP//gAC7AAAAAAAAAAAAAAAAAAAAgxABUBACQAAQAA8ACQQAAP//gAA9AAAAAAAAAAAAAAAAAAAAgxABUCICQAAQAA8ACAQA
-          AP//gAAaIgAAAAAAAAAAAAAAAAAAQAABUDQCQAAQAA8A9gMAAP//gAAuACoAAAAAAAAAAAAAAAAAJwiRUKMBWwChAN0ANgQAAFMA
-          eQBzAFQAcgBlAGUAVgBpAGUAdwAzADIAAAAAAAAAAAAAAAACAACACAFQBAAxAaEADAAsBAAA//+BAAAAAAAAAAAAAAAAAA4TAFAE
-          AEsBUABGACsEAAD//4IAAAAAAAAAAAAAAAAAAAABUFwASgFJABMA7QMAAP//gABTAGEAdgBlACAASQBjAG8AbgAAAAAAAAAAAAAA
-          AAAAAAAAAlBdAF8BQAAIAP///////4IASQBjAG8AbgBzACAAcwBvAHUAcgBjAGUAAAAAAAAAAAAAAAAAAwAhUF0AagFHAB4APQQA
-          AP//hQAAAAAAAAAAAAAAAAAAAAJQBQBAAUAACABVBAAA//+CAAAAAAAAAAAAAAAAAAAAAVCqAEoBSgATAPkDAAD//4AAUwBhAHYA
-          ZQAgAEMAaABhAG4AbgBlAGwAcwAAAAAAAAAAAAAAAAAAAAAAAVD/AEoBSgATAPwDAAD//4AAUwB0AG8AcAAAAAAAAAAAAAAAAAAM
-          AAFQUwFKAUoAEwBSBAAA//+AAE0AYQBrAGUAIABwAGwAdQBnAGkAbgAAAAAAAAAAAAAAAAAAAAAAAkCsAGABvQAIADQEAAD//4IA
-          UAByAG8AZwByAGUAcwBzACAAaQBuAGYAbwAAAAAAAAAAAAAAAAAAAAEAgECrAGsB8gAMACQEAABtAHMAYwB0AGwAcwBfAHAAcgBv
-          AGcAcgBlAHMAcwAzADIAAAAAAAAAAAAAAAAAAAAAAAFQqgB/AUoAEwD7AwAA//+AAFMAZQB0AHQAaQBuAGcAcwAAAAAAAAAAAAAA
-          AAAMAAFY/QB/AU8AEwD+AwAA//+AAFUAcABkAGEAdABlACAAYwBoAGEAbgBnAGUAZAAAAAAAAAAAAAAAAAAAAAFQVAF/AUoAEwAC
-          AAAA//+AAEUAeABpAHQAAAAAAAAAAAAAAgAAgAgBUKMBOgGhAAwALgQAAP//gQAAAAAAAAAAAAAAAAAAAAJQowFNAQ8ACAD/////
-          //+CAEkARAA6AAAAAAAAAAAAAAAAAAAADAACULcBTQE0AAgALwQAAP//ggB0AGUAeAB0AAAAAAAAAAAAAAAAAAAAAlCjAVgBDwAI
-          AP///////4IARQBQAEcAOgAAAAAAAAAAAAAAAAAMAAJQtwFYATQACAAwBAAA//+CAHQAZQB4AHQAAAAAAAAAAAAAAAAAAwABWKQB
-          ZAFAAAoABgQAAP//gABBAHIAYwBoAGkAdgBlAAAAAAAAAAAAAAAAAgAAgCgBULABcAEVAAwAOQQAAP//gQAAAAAAAAAAAAAAAAAO
-          EwBQ8wFLAVAARgAtBAAA//+CAAAAAAAAAAAAAAAAAAMAAVAAATsBmgAKAJgEAAD//4AATQBhAGsAZQAgAFcAZQBiACAAVQBwAGQA
-          YQB0AGUAAAAAAAAAAAAAAAAAAAAAAAFQXAB/AUoAEwDwAwAA//+AAFIAZQBsAG8AYQBkACAASQBjAG8AbgAAAAAAAAAAAAAAAAAA
-          AAAAAlAEAFAAngAIAP///////4IAUABsAHUAZwBpAG4AIABDAGgAYQBuAG4AZQBsAHMAIABMAGkAcwB0AAAAAAAAAAAAAAAAAADA
-          AlCkAVAAmgAIAP///////4IAUAByAG8AdgBpAGQAZQByACAAUABsAGEAeQBsAGkAcwB0AAAAAAAAAAAAAAAAAAAAgxABUIQAQAAQ
-          AA8AEgQAAP//gAB+AAAAAAA=
+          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
         </data>
       </node>
       <node class="TWindowsDialogNode" name="112" type="DIALOGEX" resid="112" langid="1033" extended="1">
@@ -4392,7 +4402,7 @@ Pavel Abakanov (sharky72)</prev>
         </row>
       </node>
       <node class="TWindowsStringNode" name="9" resid="9" langid="1033">
-        <row id="128" changed="20261031T212328Z" si="310" locked="1">
+        <row id="128" changed="20261216T154252Z" si="310" locked="1">
           <value>Dune IPTV Channel Editor
 ChannelEditor
 ChannelEditor
@@ -4436,12 +4446,12 @@ ChannelEditor
           <value>Playlist source not set!</value>
           <lang id="ru" time="20211012T210119Z">Источник плейлиста не задан!</lang>
         </row>
-        <row id="141" changed="20261031T212328Z" si="318" codep="1">
+        <row id="141" changed="20261216T154252Z" si="318" codep="1">
           <value>Unable to download playlist!
 %s</value>
           <prev>Unable to download playlist!
 %s</prev>
-          <lang id="ru" invalidated="1" time="20230323T182430Z">Не могу скачать плейлист!
+          <lang id="ru" time="20230323T182430Z">Не могу скачать плейлист!
 %s</lang>
         </row>
         <row id="142" si="319">
@@ -4454,12 +4464,12 @@ ChannelEditor
         </row>
       </node>
       <node class="TWindowsStringNode" name="10" resid="10" langid="1033">
-        <row id="144" changed="20261031T212328Z" si="321">
+        <row id="144" changed="20261216T154252Z" si="321">
           <value>You have unsaved changes.
 Save changes?</value>
           <prev>You have unsaved changes.
 Save changes?</prev>
-          <lang id="ru" invalidated="1" time="20211130T004517Z">Изменения не сохранены.
+          <lang id="ru" time="20211130T004517Z">Изменения не сохранены.
 Сохранить?</lang>
         </row>
         <row id="145" si="322">
@@ -4470,12 +4480,12 @@ Save changes?</prev>
           <value>Channel already exist!</value>
           <lang id="ru" time="20211012T205826Z">Канал уже существует!</lang>
         </row>
-        <row id="147" changed="20261031T212328Z" si="324">
+        <row id="147" changed="20261216T154252Z" si="324">
           <value>Channel with this ID already exist!
 Are you sure to replace?</value>
           <prev>Channel with this ID already exist!
 Are you sure to replace?</prev>
-          <lang id="ru" invalidated="1" time="20211012T205849Z">Канал с этим номером уже существует!
+          <lang id="ru" time="20211012T205849Z">Канал с этим номером уже существует!
 Заменить?</lang>
         </row>
         <row id="148" si="325">
@@ -4486,12 +4496,12 @@ Are you sure to replace?</prev>
           <value>Non ASCII symbols in the channel list name is not allowed!</value>
           <lang id="ru" time="20211012T205937Z">Только латинские символы допустимы в имени списка каналов!</lang>
         </row>
-        <row id="150" changed="20261031T212328Z" si="327" codep="1">
+        <row id="150" changed="20261216T154252Z" si="327" codep="1">
           <value>Plugin created in:
 %s</value>
           <prev>Plugin created in:
 %s</prev>
-          <lang id="ru" invalidated="1" time="20230312T173607Z">Плагин создан в:
+          <lang id="ru" time="20230312T173607Z">Плагин создан в:
 %s</lang>
         </row>
         <row id="151" si="328">
@@ -4522,7 +4532,7 @@ Are you sure to replace?</prev>
           <value>Get Stream Info: %d from %d</value>
           <lang id="ru" time="20211012T215159Z">Информация о потоке: %d из %d</lang>
         </row>
-        <row id="158" changed="20261031T212328Z" si="335" codep="1">
+        <row id="158" changed="20261216T154252Z" si="335" codep="1">
           <value>Name:		%s
 ID:		%s
 EPG1 ID:	%s
@@ -4531,33 +4541,33 @@ EPG1 ID:	%s
 ID:		%s
 EPG1 ID:	%s
 </prev>
-          <lang id="ru" invalidated="1" time="20211012T215225Z">Название:	%s
+          <lang id="ru" time="20211012T215225Z" exvalidations="THorizontalTabValidation">Название:	%s
 №:		%s
 EPG1 №:	%s
 </lang>
         </row>
-        <row id="159" changed="20261031T212328Z" si="336" codep="1">
+        <row id="159" changed="20261216T154252Z" si="336" codep="1">
           <value>EPG2 ID:	%s
 </value>
           <prev>EPG2 ID:	%s
 </prev>
-          <lang id="ru" invalidated="1" time="20211012T215502Z">EPG2 №:	%s
+          <lang id="ru" time="20211012T215502Z">EPG2 №:	%s
 </lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="11" resid="11" langid="1033">
-        <row id="160" changed="20261031T212328Z" si="337" codep="1">
+        <row id="160" changed="20261216T154252Z" si="337" codep="1">
           <value>Archive:	%d day(s)
 Adult:		%s
 In categories:	%s</value>
           <prev>Archive:	%d day(s)
 Adult:		%s
 In categories:	%s</prev>
-          <lang id="ru" invalidated="1" time="20211012T225615Z">Архив:		%d дней
+          <lang id="ru" time="20211012T225615Z">Архив:		%d дней
 Взрослый:	%s
 В категории:	%s</lang>
         </row>
-        <row id="161" changed="20261031T212328Z" si="338" codep="1">
+        <row id="161" changed="20261216T154252Z" si="338" codep="1">
           <value>Name:		%s
 ID:		%s
 EPG ID:		%s
@@ -4570,7 +4580,7 @@ EPG ID:		%s
 Archive:	%d day(s)
 Adult:		%s
 URL:		%s</prev>
-          <lang id="ru" invalidated="1" time="20230519T214334Z">Название:	%s
+          <lang id="ru" time="20230519T214334Z">Название:	%s
 №:		%s
 EPG №:		%s
 Архив:		%d дней
@@ -4803,14 +4813,14 @@ EPG №:		%s
           <value> (Standard)</value>
           <lang id="ru" time="20211213T131712Z"> (Основной)</lang>
         </row>
-        <row id="218" changed="20261031T212328Z" si="394" codep="1">
+        <row id="218" changed="20261216T154252Z" si="394" codep="1">
           <value>Update for follow files available.
 %s
 Install it now?</value>
           <prev>Update for follow files available.
 %s
 Install it now?</prev>
-          <lang id="ru" invalidated="1" time="20251019T225740Z">Следующие файлы доступны для обновления.
+          <lang id="ru" time="20251019T225740Z">Следующие файлы доступны для обновления.
 %s
 Обновить?</lang>
         </row>
@@ -5015,43 +5025,43 @@ Install it now?</prev>
           <value>Channels list</value>
           <lang id="ru" time="20220621T164547Z">Списки каналов</lang>
         </row>
-        <row id="270" changed="20261031T212328Z" si="446">
+        <row id="270" changed="20261216T154252Z" si="446">
           <value>The plugin file name for an account has the same name.
 The plugin will be overwritten. Continue?</value>
           <prev>The plugin file name for an account has the same name.
 The plugin will be overwritten. Continue?</prev>
-          <lang id="ru" invalidated="1" time="20230311T232613Z">Имя сгенерированного плагина для одного аккаунта имеет одинаковое имя с другим.
+          <lang id="ru" time="20230311T232613Z">Имя сгенерированного плагина для одного аккаунта имеет одинаковое имя с другим.
 Плагин будет перезаписан. Продолжить?</lang>
         </row>
-        <row id="271" changed="20261031T212328Z" si="447">
+        <row id="271" changed="20261216T154252Z" si="447">
           <value>The name of the plugin is shown by Dune.
 If empty will use the default.</value>
           <prev>The name of the plugin is shown by Dune.
 If empty will use the default.</prev>
-          <lang id="ru" invalidated="1" time="20220630T163618Z">Имя плагина в Дюне.
+          <lang id="ru" time="20220630T163618Z">Имя плагина в Дюне.
 Если пустое, используется по умолчанию.</lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="18" resid="18" langid="1033">
-        <row id="272" changed="20261031T212328Z" si="448">
+        <row id="272" changed="20261216T154252Z" si="448">
           <value>The logo of the plugin.
 Up to 250x250 px in png format.
 If empty will use the default.</value>
           <prev>The logo of the plugin.
 Up to 250x250 px in png format.
 If empty will use the default.</prev>
-          <lang id="ru" invalidated="1" time="20220630T163716Z">Логотип плагина в Дюне.
+          <lang id="ru" time="20220630T163716Z">Логотип плагина в Дюне.
 До 250x250 px в формате png.
 Если пустое, используется по умолчанию.</lang>
         </row>
-        <row id="273" changed="20261031T212328Z" si="449">
+        <row id="273" changed="20261216T154252Z" si="449">
           <value>Background picture used by the plugin.
 1920x1080 px in jpg format.
 If empty will use the default.</value>
           <prev>Background picture used by the plugin.
 1920x1080 px in jpg format.
 If empty will use the default.</prev>
-          <lang id="ru" invalidated="1" time="20220630T163720Z">Фон плагина в Дюне.
+          <lang id="ru" time="20220630T163720Z">Фон плагина в Дюне.
 1920x1080 px в формате jpg.
 Если пустое, используется по умолчанию.</lang>
         </row>
@@ -5075,12 +5085,12 @@ If empty will use the default.</prev>
           <value>Settings missed!</value>
           <lang id="ru" time="20220730T092653Z">Настройки отсутствуют!</lang>
         </row>
-        <row id="279" changed="20261031T212328Z" si="455" codep="1">
+        <row id="279" changed="20261216T154252Z" si="455" codep="1">
           <value>Web Update created in '%s'
 Upload files to the Web Server</value>
           <prev>Web Update created in '%s'
 Upload files to the Web Server</prev>
-          <lang id="ru" invalidated="1" time="20220730T093233Z">Интернет обновление создано в %s
+          <lang id="ru" time="20220730T093233Z">Интернет обновление создано в %s
 Загрузите его на веб сервер</lang>
         </row>
         <row id="280" si="456">
@@ -5234,12 +5244,12 @@ Upload files to the Web Server</prev>
         </row>
       </node>
       <node class="TWindowsStringNode" name="21" resid="21" langid="1033">
-        <row id="320" changed="20261031T212328Z" si="493">
+        <row id="320" changed="20261216T154252Z" si="493">
           <value>Type of authorization used to download provider playlist or access to user account.
 OTTKey - iEdem/iLook, Login/Password or only Token.</value>
           <prev>Type of authorization used to download provider playlist or access to user account.
 OTTKey - iEdem/iLook, Login/Password or only Token.</prev>
-          <lang id="ru" invalidated="1" time="20221018T224845Z">Тип авторизации используемый для загрузки плейлиста провайдера или доступа к информации кабинета.
+          <lang id="ru" time="20221018T224845Z">Тип авторизации используемый для загрузки плейлиста провайдера или доступа к информации кабинета.
 OTTKey - iEdem/iLook, Login/Password или только Token.</lang>
         </row>
         <row id="321" si="494">
@@ -5514,28 +5524,28 @@ OTTKey - iEdem/iLook, Login/Password или только Token.</lang>
           <value>Set Global Plugin Action manifest entries. See http://files.dune-hd.com/sdk/doc/html/plugins.html##global_plugin_actions</value>
           <lang id="ru" time="20230408T003005Z">Настройка Global Plugin Action для манифеста плагина. Подробнее здесь http://files.dune-hd.com/sdk/doc/html/plugins.html##global_plugin_actions</lang>
         </row>
-        <row id="388" changed="20261031T212328Z" si="560">
+        <row id="388" changed="20261216T154252Z" si="560">
           <value>The root of the Channels lists path changed. Copy contained files to the new location? 
 Existing files with the same name will be overwritten.</value>
           <prev>The root of the Channels lists path changed. Copy contained files to the new location? 
 Existing files with the same name will be overwritten.</prev>
-          <lang id="ru" invalidated="1" time="20230425T212753Z">Корневая папка Списков каналов плагинов изменилась. Скопировать содержимое в новую папку?
+          <lang id="ru" time="20230425T212753Z">Корневая папка Списков каналов плагинов изменилась. Скопировать содержимое в новую папку?
 Файлы с одинаковыми именем будут перезаписаны.</lang>
         </row>
-        <row id="389" changed="20261031T212328Z" si="561">
+        <row id="389" changed="20261216T154252Z" si="561">
           <value>The root of the Plugins configuration path changed. Copy contained files to the new location? 
 Existing files with the same name will be overwritten.</value>
           <prev>The root of the Plugins configuration path changed. Copy contained files to the new location? 
 Existing files with the same name will be overwritten.</prev>
-          <lang id="ru" invalidated="1" time="20230425T212810Z">Корневая папка Конфигураций плагинов изменилась. Скопировать содержимое в новую папку?
+          <lang id="ru" time="20230425T212810Z">Корневая папка Конфигураций плагинов изменилась. Скопировать содержимое в новую папку?
 Файлы с одинаковыми именем будут перезаписаны.</lang>
         </row>
-        <row id="390" changed="20261031T212328Z" si="562">
+        <row id="390" changed="20261216T154252Z" si="562">
           <value>Copy error ({:d})!
 Copy: {:s} to {:s}</value>
           <prev>Copy error ({:d})!
 Copy: {:s} to {:s}</prev>
-          <lang id="ru" invalidated="1" time="20240703T161118Z">Ошибка копирования! ({:d})!
+          <lang id="ru" time="20240703T161118Z">Ошибка копирования! ({:d})!
 Копирование: {:s} в {:s}</lang>
         </row>
         <row id="391" si="563">
@@ -5661,7 +5671,7 @@ Copy: {:s} to {:s}</prev>
           <value>Stream type for archive URL</value>
           <lang id="ru">Тип потока для архивной ссылки</lang>
         </row>
-        <row id="632" changed="20261031T212328Z" si="593">
+        <row id="632" changed="20261216T154252Z" si="593">
           <value>Failed to unpack package!
 
 unpack: {:s}
@@ -5670,17 +5680,17 @@ to: {:s}</value>
 
 unpack: {:s}
 to: {:s}</prev>
-          <lang id="ru" invalidated="1" time="20240512T115236Z">Ошибка распаковки пакета
+          <lang id="ru" time="20240512T115236Z" exvalidations="TNewLineValidation">Ошибка распаковки пакета
 
 архив: {:s}
 в: {:s}</lang>
         </row>
-        <row id="633" changed="20261031T212328Z" si="594">
+        <row id="633" changed="20261216T154252Z" si="594">
           <value>Failed to download package!
 {:s}</value>
           <prev>Failed to download package!
 {:s}</prev>
-          <lang id="ru" invalidated="1" time="20240512T115320Z">Ошибка загрузки пакета!
+          <lang id="ru" time="20240512T115320Z" exvalidations="TNewLineValidation">Ошибка загрузки пакета!
 {:s}</lang>
         </row>
         <row id="634" si="595">
@@ -5703,16 +5713,22 @@ to: {:s}</prev>
           <value>EPG does not exist</value>
           <lang id="ru" time="20251017T201534Z">EPG не существует</lang>
         </row>
-        <row id="639" changed="20261031T212328Z" si="600" codep="1">
+        <row id="639" changed="20261216T154252Z" si="600" codep="1">
           <value>EPG not found.
 Known EPG time range:
 %s - %s</value>
           <prev>EPG not found.
 Known EPG time range:
 %s - %s</prev>
-          <lang id="ru" invalidated="1" time="20251017T201605Z">EPG не найдено.
+          <lang id="ru" time="20251017T201605Z">EPG не найдено.
 Известный диапазон EPG:
 %s - %s</lang>
+        </row>
+      </node>
+      <node class="TWindowsStringNode" name="41" resid="41" langid="1033" created="20261216T154252Z">
+        <row id="640" si="639">
+          <value>Lock channel for update</value>
+          <lang id="ru" time="20261216T154350Z">Заблокировать канал от обновлений</lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="2051" resid="2051" langid="1033">
@@ -5729,25 +5745,25 @@ Known EPG time range:
     <node class="TWindowsVersionFolder" name="Version" created="20260330T163817Z">
       <node class="TWindowsVersionNode" name="1" resid="1" langid="1033">
         <row id="FileDescription" si="603" locked="1">IPTV Channel Editor for Dune HD Edem TV plugin</row>
-        <row id="FileVersion" changed="20261031T212328Z" si="604" locked="1">
-          <value>9.4.2568, 31 Oct 2026</value>
-          <prev>9.3.2527, 17 Aug 2026</prev>
+        <row id="FileVersion" changed="20261216T154252Z" si="604" locked="1">
+          <value>9.4.2585, 9 Dec 2026</value>
+          <prev>9.4.2568, 31 Oct 2026</prev>
         </row>
         <row id="InternalName" si="605" locked="1">IPTVChannelEditor.exe</row>
         <row id="LegalCopyright" si="606" locked="1">All rights reserved.</row>
         <row id="OriginalFilename" si="607" locked="1">IPTVChannelEditor.exe</row>
         <row id="ProductName" si="608" locked="1">Dune HD IPTV Channel Editor</row>
         <data>
-          MAM0AAAAVgBTAF8AVgBFAFIAUwBJAE8ATgBfAEkATgBGAE8AAAAAAL0E7/4AAAEABAAJAAAACAoEAAkAAAAICj8AAAAAAAAABAAE
+          MAM0AAAAVgBTAF8AVgBFAFIAUwBJAE8ATgBfAEkATgBGAE8AAAAAAL0E7/4AAAEABAAJAAAAGQoEAAkAAAAZCj8AAAAAAAAABAAE
           AAEAAAAAAAAAAAAAAAAAAACOAgAAAQBTAHQAcgBpAG4AZwBGAGkAbABlAEkAbgBmAG8AAABqAgAAAQAwADQAMAA5ADAANABCADAA
           AACGAC8AAQBGAGkAbABlAEQAZQBzAGMAcgBpAHAAdABpAG8AbgAAAAAASQBQAFQAVgAgAEMAaABhAG4AbgBlAGwAIABFAGQAaQB0
-          AG8AcgAgAGYAbwByACAARAB1AG4AZQAgAEgARAAgAEUAZABlAG0AIABUAFYAIABwAGwAdQBnAGkAbgAAAAAATAAWAAEARgBpAGwA
-          ZQBWAGUAcgBzAGkAbwBuAAAAAAA5AC4ANAAuADIANQA2ADgALAAgADMAMQAgAE8AYwB0ACAAMgAwADIANgAAAEwAFgABAEkAbgB0
+          AG8AcgAgAGYAbwByACAARAB1AG4AZQAgAEgARAAgAEUAZABlAG0AIABUAFYAIABwAGwAdQBnAGkAbgAAAAAASgAVAAEARgBpAGwA
+          ZQBWAGUAcgBzAGkAbwBuAAAAAAA5AC4ANAAuADIANQA4ADUALAAgADkAIABEAGUAYwAgADIAMAAyADYAAAAAAEwAFgABAEkAbgB0
           AGUAcgBuAGEAbABOAGEAbQBlAAAASQBQAFQAVgBDAGgAYQBuAG4AZQBsAEUAZABpAHQAbwByAC4AZQB4AGUAAABOABUAAQBMAGUA
           ZwBhAGwAQwBvAHAAeQByAGkAZwBoAHQAAABBAGwAbAAgAHIAaQBnAGgAdABzACAAcgBlAHMAZQByAHYAZQBkAC4AAAAAAFQAFgAB
           AE8AcgBpAGcAaQBuAGEAbABGAGkAbABlAG4AYQBtAGUAAABJAFAAVABWAEMAaABhAG4AbgBlAGwARQBkAGkAdABvAHIALgBlAHgA
           ZQAAAFgAHAABAFAAcgBvAGQAdQBjAHQATgBhAG0AZQAAAAAARAB1AG4AZQAgAEgARAAgAEkAUABUAFYAIABDAGgAYQBuAG4AZQBs
-          ACAARQBkAGkAdABvAHIAAAA2AAkAAQBQAHIAbwBkAHUAYwB0AFYAZQByAHMAaQBvAG4AAAA5AC4ANAAuADIANQA2ADgAAAAAAEQA
+          ACAARQBkAGkAdABvAHIAAAA2AAkAAQBQAHIAbwBkAHUAYwB0AFYAZQByAHMAaQBvAG4AAAA5AC4ANAAuADIANQA4ADUAAAAAAEQA
           AAABAFYAYQByAEYAaQBsAGUASQBuAGYAbwAAAAAAJAAEAAAAVAByAGEAbgBzAGwAYQB0AGkAbwBuAAAAAAAJBLAE
         </data>
       </node>

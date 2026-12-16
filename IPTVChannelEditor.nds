@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<desktop lang="ru" column="TTranslationColumn" row="32774.11.40">
-  <project scantime="20261031T212328Z">
+<desktop lang="ru" column="TTranslationColumn" row="Text">
+  <project scantime="20261216T154918Z">
     <ignoredwords>
       <language id="ru">
         <item>кэш</item>
@@ -8,7 +8,8 @@
     </ignoredwords>
   </project>
   <node>x64\Release Unicode\IPTVChannelEditor.exe</node>
-  <node>Accelerator</node>
+  <node>Dialog</node>
+  <node>110</node>
   <column class="TInfoColumn" width="103"/>
   <column class="TContextColumn" width="515"/>
   <column class="TOriginalColumn" width="515"/>
@@ -16,5 +17,10 @@
   <column class="TTranslationStateColumn" width="122"/>
   <view item="TWindowsDialogNode" view="TWindowsDialogView"/>
   <view item="TWindowsDialogNode" view="TWindowsDialogView" index="1"/>
+  <validators>
+    <validator>
+      <translation class="TNewLineValidation" checked="0"/>
+    </validator>
+  </validators>
   <report/>
 </desktop>
