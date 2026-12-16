@@ -88,8 +88,15 @@ class Starnet_Epfs_Handler
         self::$no_internet_epfs = self::$epf_id . '.no_internet';
         self::$dir_path = getenv('FS_PREFIX') . self::EPFS_PATH . self::$epf_id;
 
-        if (!self::$enabled)
+        if (!self::$enabled) {
+            // The shell keeps showing rows from a stale epf file while NewUI is off,
+            // but nobody handles their events (rows_epf_handler is not registered): remove it.
+            if (is_file(self::get_epfs_path(self::$epf_id)) || is_file(self::get_epfs_path(self::$no_internet_epfs))) {
+                hd_debug_print("NewUI disabled, remove stale epf files");
+                self::clear_epfs_file();
+            }
             return;
+        }
 
         hd_debug_print("epf_id: '" . self::$epf_id . "'", true);
         self::$tv_rows_screen = new Starnet_Tv_Rows_Screen($plugin);
@@ -160,7 +167,7 @@ class Starnet_Epfs_Handler
         }
 
         $path = self::get_epfs_path(self::$epf_id);
-        if (!file_exists($path) || hash('md5', json_encode($folder_view) !== hash_file('md5', $path))) {
+        if (!file_exists($path) || hash('md5', json_encode($folder_view)) !== hash_file('md5', $path)) {
             self::write_epf_view(self::$epf_id, $folder_view);
         }
 
