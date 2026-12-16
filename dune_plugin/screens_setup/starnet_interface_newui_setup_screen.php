@@ -117,8 +117,9 @@ class Starnet_Interface_NewUI_Setup_Screen extends Abstract_Controls_Screen
 
             case PARAM_COOKIE_ENABLE_NEWUI:
                 toggle_cookie_param($plugin_cookies, $control_id, SwitchOnOff::on);
-                Starnet_Epfs_Handler::clear_epfs_file();
-                return Action_Factory::show_title_dialog(TR::t('warning'), TR::t('setup_reboot_required'), Action_Factory::restart());
+                // applied at once: the shell reads the epfs files again, no restart needed
+                return Starnet_Epfs_Handler::apply_newui_setting($this->plugin, $plugin_cookies,
+                    Action_Factory::reset_controls($this->do_get_control_defs($plugin_cookies)));
 
             case PARAM_CHANNEL_POSITION:
             case PARAM_ICONS_IN_ROW:

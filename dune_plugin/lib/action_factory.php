@@ -677,6 +677,45 @@ class Action_Factory
         );
     }
 
+    /**
+     * Maps the epf_id of the shell (for example 'tv') to the plugin that supplies it ('' removes the mapping),
+     * sync_epfs makes the shell read the epfs files again. Firmware without the action gets only the post action.
+     *
+     * @param string|null $epf_id
+     * @param string|null $mapped_plugin_name
+     * @param bool $sync_epfs
+     * @param array|null $post_action
+     * @return array|null
+     */
+    public static function update_epf_mapping($epf_id, $mapped_plugin_name, $sync_epfs, $post_action = null)
+    {
+        if (!defined('PLUGIN_UPDATE_EPF_MAPPING_ACTION_ID')) {
+            return $post_action;
+        }
+
+        return array(
+            GuiAction::handler_string_id => PLUGIN_UPDATE_EPF_MAPPING_ACTION_ID,
+            GuiAction::data => array(
+                PluginUpdateEpfMappingActionData::epf_id => $epf_id,
+                PluginUpdateEpfMappingActionData::mapped_plugin_name => $mapped_plugin_name,
+                PluginUpdateEpfMappingActionData::sync_epfs => $sync_epfs,
+                PluginUpdateEpfMappingActionData::post_action => $post_action,
+            )
+        );
+    }
+
+    /**
+     * The shell reads all epfs files again (sync_epfs) without a restart.
+     *
+     * @param bool $sync_epfs
+     * @param array|null $post_action
+     * @return array|null
+     */
+    public static function reread_all_epfs($sync_epfs = true, $post_action = null)
+    {
+        return self::update_epf_mapping(null, null, $sync_epfs, $post_action);
+    }
+
     public static function refresh_entry_points($post_action = null)
     {
         if (!defined('PLUGIN_REFRESH_ENTRY_POINTS_ACTION_ID')) {

@@ -88,22 +88,68 @@ class Starnet_Epfs_Handler
         self::$no_internet_epfs = self::$epf_id . '.no_internet';
         self::$dir_path = getenv('FS_PREFIX') . self::EPFS_PATH . self::$epf_id;
 
+        if (!HD::rows_api_support())
+            return;
+
+        // The rows screen is registered even with NewUI off: the shell keeps the TV pane it has loaded until
+        // its own restart, a removed epfs file does not drop it (DUNE8K r25). Without the handler the popup menu
+        // and the info of that pane get no answer.
+        hd_debug_print("epf_id: '" . self::$epf_id . "'", true);
+        self::create_screens($plugin);
+
         if (!self::$enabled) {
-            // The shell keeps showing rows from a stale epf file while NewUI is off,
-            // but nobody handles their events (rows_epf_handler is not registered): remove it.
+            // no pane after the next restart of the shell
             if (is_file(self::get_epfs_path(self::$epf_id)) || is_file(self::get_epfs_path(self::$no_internet_epfs))) {
                 hd_debug_print("NewUI disabled, remove stale epf files");
                 self::clear_epfs_file();
             }
-            return;
+        }
+    }
+
+    /**
+     * Applies the NewUI setting (cookie) at once, without a restart of the shell: the epfs files are written
+     * (or removed), then the shell reads the epfs files again. A pane already loaded by the shell stays
+     * until its restart even when the file is removed, the registered rows screen keeps serving it.
+     *
+     * @param Default_Dune_Plugin $plugin
+     * @param object $plugin_cookies
+     * @param array|null $post_action
+     * @return array|null
+     */
+    public static function apply_newui_setting(Default_Dune_Plugin $plugin, &$plugin_cookies, $post_action = null)
+    {
+        if (!HD::rows_api_support())
+            return $post_action;
+
+        self::$enabled = get_cookie_bool_param($plugin_cookies, PARAM_COOKIE_ENABLE_NEWUI);
+        hd_debug_print("NewUI " . (self::$enabled ? "enabled" : "disabled"));
+
+        if (self::$enabled) {
+            self::create_screens($plugin);
+            self::$no_internet_epfs_created = false;
+            self::update_all_epfs($plugin_cookies, true);
+        } else {
+            self::clear_epfs_file();
         }
 
-        hd_debug_print("epf_id: '" . self::$epf_id . "'", true);
-        self::$tv_rows_screen = new Starnet_Tv_Rows_Screen($plugin);
-        $plugin->create_screen(self::$tv_rows_screen);
+        return Action_Factory::reread_all_epfs(true, $post_action);
+    }
 
-        self::$dummy_epf_screen = new Dummy_Epfs_Screen($plugin);
-        $plugin->create_screen(self::$dummy_epf_screen);
+    /**
+     * @param Default_Dune_Plugin $plugin
+     * @return void
+     */
+    protected static function create_screens(Default_Dune_Plugin $plugin)
+    {
+        if (empty(self::$tv_rows_screen)) {
+            self::$tv_rows_screen = new Starnet_Tv_Rows_Screen($plugin);
+            $plugin->create_screen(self::$tv_rows_screen);
+        }
+
+        if (empty(self::$dummy_epf_screen)) {
+            self::$dummy_epf_screen = new Dummy_Epfs_Screen($plugin);
+            $plugin->create_screen(self::$dummy_epf_screen);
+        }
     }
 
     /**
