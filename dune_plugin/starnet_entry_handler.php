@@ -249,18 +249,24 @@ class Starnet_Entry_Handler implements User_Input_Handler
 
     private function get_resume_mediaurl()
     {
-        $media_url = null;
-        if (file_exists('/config/resume_state.properties')) {
-            $resume_state = parse_ini_file('/config/resume_state.properties', 0, INI_SCANNER_RAW);
-
-            if (strpos($resume_state['plugin_name'], get_plugin_name()) !== false) {
-                $media_url = MediaURL::decode();
-                $media_url->is_favorite = $resume_state['plugin_tv_is_favorite'];
-                $media_url->group_id = $resume_state['plugin_tv_is_favorite'] ? FAVORITES_GROUP_ID : $resume_state['plugin_tv_group'];
-                $media_url->channel_id = $resume_state['plugin_tv_channel'];
-                $media_url->archive_tm = ((time() - $resume_state['plugin_tv_archive_tm']) < 259200) ? $resume_state['plugin_tv_archive_tm'] : -1;
-            }
+        if (!file_exists('/config/resume_state.properties')) {
+            return null;
         }
+
+        $resume_state = parse_ini_file('/config/resume_state.properties', 0, INI_SCANNER_RAW);
+        // plugin_name holds the exact name of the plugin that was played last
+        if (!is_array($resume_state) || trim(safe_get_value($resume_state, 'plugin_name', '')) !== get_plugin_name()) {
+            return null;
+        }
+
+        $is_favorite = (int)safe_get_value($resume_state, 'plugin_tv_is_favorite', 0);
+        $archive_tm = (int)safe_get_value($resume_state, 'plugin_tv_archive_tm', -1);
+
+        $media_url = MediaURL::decode();
+        $media_url->is_favorite = $is_favorite;
+        $media_url->group_id = $is_favorite ? FAVORITES_GROUP_ID : safe_get_value($resume_state, 'plugin_tv_group', '');
+        $media_url->channel_id = safe_get_value($resume_state, 'plugin_tv_channel', '');
+        $media_url->archive_tm = ($archive_tm > 0 && (time() - $archive_tm) < 259200) ? $archive_tm : -1;
         return $media_url;
     }
 }

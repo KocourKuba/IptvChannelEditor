@@ -251,7 +251,7 @@ class Starnet_Ext_Setup_Screen extends Abstract_Controls_Screen
                 $history_path = $this->plugin->get_history_path($filename);
 
                 hd_debug_print("do clear VOD history $history_path");
-                exec("rm -rf $history_path");
+                safe_unlink($history_path);
 
                 return Action_Factory::show_title_dialog(TR::t('setup_history_cleared'), '', $action_reload);
 

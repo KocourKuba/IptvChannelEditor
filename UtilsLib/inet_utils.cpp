@@ -185,7 +185,10 @@ bool DownloadFile(http_request& request)
 
 		const auto& verb = request.verb_post ? L"POST" : L"GET";
 		LOG_PROTOCOL(std::format(L"Verb: {}", verb));
-		DWORD dwFlags = WINHTTP_FLAG_BYPASS_PROXY_CACHE | WINHTTP_FLAG_ESCAPE_PERCENT;
+		// no WINHTTP_FLAG_ESCAPE_PERCENT: it turns '%' of already encoded query values into '%25'
+		// (TorrentTV auth gets username=a%2540b and answers 'noparam'). Default mode still escapes
+		// unsafe characters (spaces, non-ASCII) but keeps existing %XX sequences
+		DWORD dwFlags = WINHTTP_FLAG_BYPASS_PROXY_CACHE;
 		if (cracked.nScheme == 2) /*INTERNET_SCHEME_HTTPS*/
 			dwFlags |= 0x00800000; // INTERNET_FLAG_SECURE
 		// Create an HTTP request handle.

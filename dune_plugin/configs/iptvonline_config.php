@@ -216,7 +216,9 @@ class iptvonline_config extends default_config
         $params[CURLOPT_POSTFIELDS] = array("search" => $keyword);
 
         $movies = array();
-        $page_id = self::API_ACTION_MOVIE . "_" . self::API_ACTION_SEARCH;
+        // page counters are kept per keyword: an external search runs several keywords one after another
+        $search_id = self::API_ACTION_SEARCH . "_$keyword";
+        $page_id = self::API_ACTION_MOVIE . "_" . $search_id;
         // movies and serials are paged separately, serials are continued after the last page of movies
         $page_idx = $this->get_next_page($page_id);
         if ($page_idx >= 0) {
@@ -225,11 +227,11 @@ class iptvonline_config extends default_config
             if ($searchRes === false) {
                 $this->set_next_page($page_id, -1);
             } else {
-                $movies = $this->CollectSearchResult(self::API_ACTION_MOVIE, $searchRes, self::API_ACTION_SEARCH);
+                $movies = $this->CollectSearchResult(self::API_ACTION_MOVIE, $searchRes, $search_id);
             }
         }
 
-        $page_id = self::API_ACTION_SERIAL . "_" . self::API_ACTION_SEARCH;
+        $page_id = self::API_ACTION_SERIAL . "_" . $search_id;
         $page_idx = $this->get_next_page($page_id);
         if ($page_idx < 0)
             return $movies;
@@ -241,7 +243,7 @@ class iptvonline_config extends default_config
             return $movies;
         }
 
-        $serials = $this->CollectSearchResult(self::API_ACTION_SERIAL, $searchRes, self::API_ACTION_SEARCH);
+        $serials = $this->CollectSearchResult(self::API_ACTION_SERIAL, $searchRes, $search_id);
 
         return array_merge($movies, $serials);
     }

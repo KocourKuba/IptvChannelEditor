@@ -424,7 +424,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
                 }
                 $tmp_filename = $gz_filename;
                 hd_debug_print("ungzip $tmp_filename to $cached_file");
-                $cmd = "gzip -d " . escapeshellarg($tmp_filename) . " 2>&1";
+                $cmd = "gzip -d " . shell_quote($tmp_filename) . " 2>&1";
                 $out = system($cmd, $ret);
                 if ($ret > 1) {
                     throw new Exception("Failed to unpack $tmp_filename (error code: $ret)\n$out");
@@ -452,7 +452,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
                     throw new Exception("Failed to create folder $unzip_dir");
                 }
 
-                $cmd = "unzip -oq " . escapeshellarg($tmp_filename) . " -d " . escapeshellarg($unzip_dir) . " 2>&1";
+                $cmd = "unzip -oq " . shell_quote($tmp_filename) . " -d " . shell_quote($unzip_dir) . " 2>&1";
                 $out = system($cmd, $ret);
                 safe_unlink($tmp_filename);
                 clearstatcache();
@@ -754,7 +754,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
     protected static function remove_dir($dir)
     {
         if (!empty($dir) && is_dir($dir)) {
-            shell_exec('rm -rf ' . escapeshellarg($dir));
+            shell_exec('rm -rf ' . shell_quote($dir));
             clearstatcache();
         }
     }

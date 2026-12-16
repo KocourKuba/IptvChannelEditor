@@ -654,7 +654,12 @@ class Starnet_Folder_Screen extends Abstract_Regular_Screen
     {
         hd_debug_print(null, true);
 
-        shell_exec('rm -f ' . get_temp_path('*.zip'));
+        $zip_files = glob(get_temp_path('*.zip'));
+        if (!empty($zip_files)) {
+            foreach ($zip_files as $file) {
+                safe_unlink($file);
+            }
+        }
         delete_directory(get_temp_path('imagelib'));
 
         clearstatcache();

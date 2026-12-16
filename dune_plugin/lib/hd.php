@@ -236,9 +236,11 @@ class HD
         $content = curl_exec($ch);
         $info = curl_getinfo($ch);
         $http_code = $info['http_code'];
+        $curl_error = curl_error($ch);
+        curl_close($ch);
 
         if ($content === false) {
-            $err_msg = "Fetch $url failed. HTTP error: $http_code (" . curl_error($ch) . ')';
+            $err_msg = "Fetch $url failed. HTTP error: $http_code ($curl_error)";
             hd_debug_print($err_msg);
             return false;
         }
@@ -254,8 +256,6 @@ class HD
             hd_debug_print($err_msg);
             $content = '';
         }
-
-        curl_close($ch);
 
         return $content;
     }
@@ -592,6 +592,7 @@ class HD
         $paths = array(
             get_install_path("config.json"),
             get_install_path("dune_plugin.xml"),
+            file_exists(get_install_path("account.dat")) ? get_install_path("account.dat") : get_data_path("account.dat"),
             get_data_path("*.settings"),
             get_temp_path("*.json"),
             get_temp_path("*.txt"),
@@ -612,33 +613,67 @@ class HD
             $paths[] = "$apk_subst/tmp/run/$plugin_name.*";
         }
 
+        // the log dirs can be the same dir reached by different paths (/D is a link to /tmp/mnt/D), add each file once
         $files = array();
         foreach ($paths as $path) {
             foreach (glob($path) as $file) {
                 if (is_file($file) && filesize($file) > 10) {
-                    $files[] = $file;
+                    $real = realpath($file);
+                    $files[$real === false ? $file : $real] = $file;
                 }
             }
         }
+        $files = array_values($files);
 
         $handle = false;
         $ret = false;
         try {
-            $zip = new ZipArchive();
-            $zip->open($zip_file, ZipArchive::CREATE);
-            foreach ($files as $key => $file) {
-                $zip->addFile($file, "/$key." . basename($file));
+            if (empty($files)) {
+                throw new Exception("No files to send");
             }
-            $zip->close();
+
+            // ZipArchive::CREATE adds to an existing archive
+            safe_unlink($zip_file);
+            $zip = new ZipArchive();
+            if ($zip->open($zip_file, ZipArchive::CREATE) !== true) {
+                throw new Exception("Unable to create archive $zip_file");
+            }
+
+            foreach ($files as $key => $file) {
+                // no leading '/': an absolute entry name is unpacked outside the target folder or refused
+                $zip->addFile($file, "$key." . basename($file));
+            }
+
+            if (!$zip->close()) {
+                throw new Exception("Unable to write archive $zip_file");
+            }
 
             $handle = fopen($zip_file, 'rb');
-            if (is_resource($handle)) {
-                self::http_put_document(base64_decode(self::$dev_code, true) . "/upload/". $zip_file_name, $handle, filesize($zip_file));
-                hd_debug_print("Log file sent");
-                $ret = true;
+            if (!is_resource($handle)) {
+                throw new Exception("Unable to open archive $zip_file");
             }
+
+            // Curl_Wrapper: the php curl is not used on old firmware, a big archive needs more than the default timeout
+            $url = base64_decode(self::$dev_code, true) . "/upload/" . $zip_file_name;
+            $curl_wrapper = Curl_Wrapper::getInstance();
+            $curl_wrapper->set_options(array(CURLOPT_INFILE => $handle, CURLOPT_INFILESIZE => filesize($zip_file)));
+            $curl_wrapper->set_send_headers(array('accept: */*', 'Expect: 100-continue', 'Content-Type: application/zip'));
+            $curl_wrapper->set_download_timeout(300);
+            $result = $curl_wrapper->download_content($url);
+
+            $http_code = $curl_wrapper->get_http_code();
+            if ($result === false) {
+                throw new Exception("HTTP error: $http_code (" . $curl_wrapper->get_error_no() . ")");
+            }
+
+            // download_content() already failed for the other non-2xx codes, 301 and 304 come here
+            if ($http_code >= 300) {
+                throw new Exception("Upload ignored. HTTP code: $http_code");
+            }
+
+            hd_debug_print("Log file sent");
+            $ret = true;
         } catch (Exception $ex) {
-            print_backtrace_exception($ex);
             $msg = ": Unable to upload log: " . $ex->getMessage();
             hd_debug_print($msg);
             if ($error !== null) {
@@ -787,13 +822,6 @@ class HD
         return $url;
     }
 
-    public static function array_unshift_assoc(&$arr, $key, $val)
-    {
-        $arr = array_reverse($arr, true);
-        $arr[$key] = $val;
-        return array_reverse($arr, true);
-    }
-
     public static function mb_str_split($string, $num = 1, $slice = null)
     {
         $out = array();
@@ -915,8 +943,9 @@ class HD
             return false;
         }
 
+        // glob_dir returns full paths
         foreach (glob_dir($sourcePath, $source_pattern) as $file) {
-            $dest_file = $destPath . $file;
+            $dest_file = get_slash_trailed_path($destPath) . basename($file);
             hd_debug_print("copy $file to $dest_file");
             if (!copy($file, $dest_file))
                 return false;

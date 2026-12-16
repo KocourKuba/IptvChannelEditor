@@ -53,7 +53,7 @@ ProcessURL()
     STATUS="$?"
     cat "$RESULT_FILE"
 
-    if [ "$STATUS" > 1 ]; then
+    if [ "$STATUS" -gt 1 ]; then
         echo "`date`: ffmpeg finished with status $STATUS" | tee -a $LOG_FILE
         return 1
     fi

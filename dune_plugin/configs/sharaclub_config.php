@@ -414,12 +414,8 @@ class sharaclub_config extends default_config
             return array();
 
         $movies = array();
-        $arr = explode("_", $query_id);
-        if ($arr === false) {
-            $category_id = $query_id;
-        } else {
-            $category_id = $arr[0];
-        }
+        // categories have no genres: query id is the category itself, category names can contain '_'
+        $category_id = $query_id;
 
         $pos = 0;
         foreach ($this->vod_items as $movieData) {

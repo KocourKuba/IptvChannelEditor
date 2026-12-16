@@ -90,7 +90,6 @@ class default_config extends dynamic_config
         $plugin_data = '';
         if (file_exists($plugin_account)) {
             $plugin_data = file_get_contents($plugin_account, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-            hd_debug_print("account data: $plugin_data");
             if ($plugin_data !== false) {
                 $plugin_data = base64_decode(substr($plugin_data, 5));
             }
@@ -315,7 +314,7 @@ class default_config extends dynamic_config
     {
         $embedded_acc = $this->get_embedded_account();
         $profile = $this->plugin->get_setting(Ext_Params::M_PROFILE_ID);
-        if (!is_null($embedded_acc) && isset($embedded_acc->device_id) && empty($profile)) {
+        if (!is_null($embedded_acc) && isset($embedded_acc->profile_id) && empty($profile)) {
             $this->plugin->set_setting(Ext_Params::M_PROFILE_ID, $embedded_acc->profile_id);
             $profile = $embedded_acc->profile_id;
         }
@@ -868,12 +867,11 @@ class default_config extends dynamic_config
             }
 
             // fill get value from already set user filter
+            $user_value = null;
             if (!empty($user_filter)) {
-                $pairs = explode(",", $user_filter);
-                foreach ($pairs as $pair) {
-                    /** @var array $m */
-                    if (strpos($pair, $name . ":") !== false && preg_match("/^$name:(.+)/", $pair, $m)) {
-                        $user_value = $m[1];
+                foreach (explode(",", $user_filter) as $pair) {
+                    if (strpos($pair, $name . ":") === 0 && strlen($pair) > strlen($name) + 1) {
+                        $user_value = substr($pair, strlen($name) + 1);
                         break;
                     }
                 }
@@ -890,7 +888,10 @@ class default_config extends dynamic_config
             if (!empty($filter['values'])) {
                 $idx = -1;
                 if (isset($user_value)) {
-                    $idx = array_search($user_value, $filter['values']) ?: -1;
+                    $idx = array_search($user_value, $filter['values']);
+                    if ($idx === false) {
+                        $idx = -1;
+                    }
                 }
 
                 Control_Factory::add_combobox($defs, $parent, $name, $filter['title'], $idx, $filter['values']);
@@ -1341,10 +1342,14 @@ class default_config extends dynamic_config
         hd_debug_print($query_id);
         $movies = array();
 
-        $arr = explode("_", $query_id);
-        $category_id = ($arr === false) ? $query_id : $arr[0];
+        // categories have no genres: query id is the category itself, category names can contain '_'
+        $category_id = $query_id;
 
         $current_offset = $this->get_current_page($query_id);
+        if (!isset($this->vod_m3u_indexes[$category_id])) {
+            hd_debug_print("Unknown category: $category_id");
+            return $movies;
+        }
         $indexes = $this->vod_m3u_indexes[$category_id];
 
         $vod_pattern = $this->get_vod_parse_title_pattern();

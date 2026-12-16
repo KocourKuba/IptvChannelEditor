@@ -191,8 +191,8 @@ class glanz_config extends default_config
             return $movies;
         }
 
-        $arr = explode("_", $query_id);
-        $category_id = ($arr === false) ? $query_id : $arr[0];
+        // categories have no genres: query id is the category itself, category names can contain '_'
+        $category_id = $query_id;
 
         $page_idx = $this->get_current_page($query_id);
         if ($page_idx < 0)

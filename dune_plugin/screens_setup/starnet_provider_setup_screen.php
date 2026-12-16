@@ -344,8 +344,8 @@ class Starnet_Provider_Setup_Screen extends Abstract_Controls_Screen
                     TR::t('setup_delete_embedded'));
 
             case self::SETUP_ACTION_CLEAR_ACCOUNT_APPLY: // handle clear account
-                exec('rm -rf ' . get_install_path('account.dat'));
-                exec('rm -rf ' . get_data_path('account.dat'));
+                safe_unlink(get_install_path('account.dat'));
+                safe_unlink(get_data_path('account.dat'));
                 $this->plugin->config->set_embedded_account(null);
                 $post_action = User_Input_Handler_Registry::create_action($this, RESET_CONTROLS_ACTION_ID);
                 return Action_Factory::show_title_dialog(TR::t('setup_deleted_embedded'), '', $post_action);

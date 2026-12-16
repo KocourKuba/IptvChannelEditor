@@ -88,6 +88,7 @@ class Starnet_Vod_History_Screen extends Abstract_Preloaded_Regular_Screen
             } else {
                 $caption = $short_movie->name;
                 $last_viewed = 0;
+                $info = null;
                 foreach ($movie_infos as $movie_info) {
                     if (isset($movie_info[Movie::WATCHED_DATE]) && $movie_info[Movie::WATCHED_DATE] > $last_viewed) {
                         $last_viewed = $movie_info[Movie::WATCHED_DATE];
@@ -99,7 +100,7 @@ class Starnet_Vod_History_Screen extends Abstract_Preloaded_Regular_Screen
                     hd_debug_print("detailed info: " . json_encode($info));
                     if ($info[Movie::WATCHED_FLAG]) {
                         $detailed_info = TR::t('vod_screen_all_viewed__2', $short_movie->name, format_datetime("d.m.Y H:i", $info[Movie::WATCHED_DATE]));
-                    } else if ($info[Movie::WATCHED_DURATION] !== -1 && count($movie_infos) < 2) {
+                    } else if ($info[Movie::WATCHED_DURATION] > 0 && count($movie_infos) < 2) {
                         $percent = (int)((float)$info[Movie::WATCHED_POSITION] / (float)$info[Movie::WATCHED_DURATION] * 100);
                         $detailed_info = TR::t('vod_screen_last_viewed__3', $short_movie->name, format_datetime("d.m.Y H:i", $info[Movie::WATCHED_DATE]), $percent);
                     } else {

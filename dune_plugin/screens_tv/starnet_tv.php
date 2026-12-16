@@ -274,7 +274,7 @@ class Starnet_Tv implements User_Input_Handler
         }
 
         $max_support_ch_list_ver = $this->plugin->config->plugin_info['app_ch_list_version'];
-        if ($max_support_ch_list_ver < (int)$xml->vesion_info->list_version) {
+        if ($max_support_ch_list_ver < (int)$xml->version_info->list_version) {
             $message = TR::load('warn_msg1');
             hd_debug_print($message);
             $this->plugin->config->set_last_error($message);

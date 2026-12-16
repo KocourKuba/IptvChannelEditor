@@ -2157,6 +2157,18 @@ function safe_unlink($path)
     }
 }
 
+/**
+ * Single-quotes a value for the shell. Not escapeshellarg(): on php 5.3 under the C locale it drops
+ * non-ascii bytes (php bug #54391), which breaks cyrillic paths, share names, passwords and urls.
+ *
+ * @param string $value
+ * @return string
+ */
+function shell_quote($value)
+{
+    return "'" . str_replace("'", "'\\''", (string)$value) . "'";
+}
+
 /** @noinspection PhpUnusedParameterInspection */
 function json_encode_unicode($data, $flags = 0)
 {

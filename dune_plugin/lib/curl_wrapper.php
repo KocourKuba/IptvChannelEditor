@@ -573,7 +573,23 @@ class Curl_Wrapper
         }
 
         if (isset($this->options[CURLOPT_INFILE]) || isset($this->options[CURLOPT_INFILESIZE])) {
-            $config_data[] = "--request PUT";
+            // the curl binary takes the file by name: --request PUT alone sent an empty body
+            $upload_file = '';
+            if (isset($this->options[CURLOPT_INFILE]) && is_resource($this->options[CURLOPT_INFILE])) {
+                $meta = stream_get_meta_data($this->options[CURLOPT_INFILE]);
+                $upload_file = isset($meta['uri']) ? $meta['uri'] : '';
+            }
+
+            if (empty($upload_file) || !file_exists($upload_file)) {
+                hd_debug_print("Upload file is not set");
+                safe_unlink($temp_file);
+                return false;
+            }
+
+            $config_data[] = "--upload-file " . self::quote_config_value($upload_file);
+            if (!empty($temp_file)) {
+                $config_data[] = "--output " . self::quote_config_value($temp_file);
+            }
         } else if ($save_file === false) {
             $config_data[] = "--head";
             $config_data[] = "--output /dev/null";

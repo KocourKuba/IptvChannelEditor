@@ -1233,7 +1233,7 @@ class Default_Dune_Plugin implements DunePlugin
         $url = str_replace("ts://", "", $url);
         $param_pos = strpos($url, '|||dune_params');
         $url =  $param_pos!== false ? substr($url, 0, $param_pos) : $url;
-        $cmd = 'am start -d "' . $url . '" -t "video/*" -a android.intent.action.VIEW 2>&1';
+        $cmd = 'am start -d ' . shell_quote($url) . ' -t "video/*" -a android.intent.action.VIEW 2>&1';
         hd_debug_print("play movie in the external player: $cmd");
         /** @var array $output */
         exec($cmd, $output);
@@ -1265,7 +1265,7 @@ class Default_Dune_Plugin implements DunePlugin
         }
         $param_pos = strpos($url, '|||dune_params');
         $url = $param_pos !== false ? substr($url, 0, $param_pos) : $url;
-        $cmd = 'am start -d "' . $url . '" -t "video/*" -a android.intent.action.VIEW 2>&1';
+        $cmd = 'am start -d ' . shell_quote($url) . ' -t "video/*" -a android.intent.action.VIEW 2>&1';
         hd_debug_print("play movie in the external player: $cmd");
         /** @var array $output */
         exec($cmd, $output);
@@ -1409,7 +1409,7 @@ class Default_Dune_Plugin implements DunePlugin
             hd_debug_print("Config: " . json_format_unescaped($config), true);
             file_put_contents($config_file, json_format_readable($config));
 
-            $cmd = get_install_path('bin/cgi_wrapper.sh') . " index_epg.php $config_file &";
+            $cmd = 'sh ' . shell_quote(get_install_path('bin/cgi_wrapper.sh')) . ' index_epg.php ' . shell_quote($config_file) . ' &';
             hd_debug_print("exec: $cmd", true);
             exec($cmd);
         }
@@ -1505,7 +1505,7 @@ class Default_Dune_Plugin implements DunePlugin
             hd_debug_print("Get media info for: $live_url");
             /** @var array $pipes */
             $process = proc_open(
-                get_install_path("bin/media_check.sh") . " " . escapeshellarg($live_url),
+                'sh ' . shell_quote(get_install_path("bin/media_check.sh")) . " " . shell_quote($live_url),
                 $descriptors,
                 $pipes);
 

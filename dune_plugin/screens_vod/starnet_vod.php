@@ -239,14 +239,14 @@ class Starnet_Vod extends Abstract_Vod
     {
         hd_debug_print("add movie to history: id: $id, series: $series_idx", true);
 
+        // the last viewed movie goes first, the oldest ones are dropped from the end
         $history_items = $this->get_history_movies();
-        if (isset($history_items[$id])) {
-            HD::array_unshift_assoc($history_items, $id, $history_items[$id]);
-        }
+        $movie_items = isset($history_items[$id]) ? $history_items[$id] : array();
+        unset($history_items[$id]);
+        $movie_items[$series_idx] = $item;
+        $history_items = array($id => $movie_items) + $history_items;
 
-        $history_items[$id][$series_idx] = $item;
-
-        if (count($history_items) === 64) {
+        while (count($history_items) > 64) {
             array_pop($history_items);
         }
 
