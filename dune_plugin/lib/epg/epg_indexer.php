@@ -314,13 +314,17 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         hd_debug_print("Cached file: $cached_file is not expired");
         $indexed = $this->get_indexes_info($hash);
 
-        if (isset($indexed[self::INDEX_CHANNELS], $indexed[self::INDEX_ENTRIES])
-            && $indexed[self::INDEX_CHANNELS] !== -1 && $indexed[self::INDEX_ENTRIES] !== -1) {
+        // An empty index is not an index: the table is created before the transaction that fills it,
+        // so an indexing killed in between (reboot, crash) leaves it empty
+        $channels_valid = isset($indexed[self::INDEX_CHANNELS]) && (int)$indexed[self::INDEX_CHANNELS] > 0;
+        $entries_valid = isset($indexed[self::INDEX_ENTRIES]) && (int)$indexed[self::INDEX_ENTRIES] > 0;
+
+        if ($channels_valid && $entries_valid) {
             hd_debug_print("All Xmltv indexes are valid");
             return 0;
         }
 
-        if (isset($indexed[self::INDEX_CHANNELS]) && $indexed[self::INDEX_CHANNELS] !== -1) {
+        if ($channels_valid) {
             hd_debug_print("Xmltv channels index are valid");
             return 2;
         }
@@ -356,6 +360,9 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         hd_debug_print_separator();
 
         $ret = -1;
+        // the cached file is only removed once a new one has been downloaded: a failed download
+        // (network down, server error) keeps the old file and its indexes usable
+        $replaced = false;
         $this->perf->reset('start');
 
         hd_debug_print("Storage space in cache dir: " . HD::get_storage_size($this->cache_dir));
@@ -400,6 +407,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
             hd_debug_print("Last changed time of local file: " . date("Y-m-d H:i", $file_time));
             hd_debug_print("Download $file_size bytes of xmltv source $source->url done in: $dl_time secs (speed $speed)");
 
+            $replaced = true;
             safe_unlink($cached_file);
 
             $this->perf->setLabel('unpack');
@@ -498,9 +506,13 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         } catch (Exception $ex) {
             print_backtrace_exception($ex);
             safe_unlink($tmp_filename);
-            safe_unlink($cached_file);
-            // cached file is removed, indexes of it are not valid anymore
-            $this->remove_all_indexes($hash);
+            if ($replaced || !file_exists($cached_file)) {
+                safe_unlink($cached_file);
+                // cached file is removed, indexes of it are not valid anymore
+                $this->remove_all_indexes($hash);
+            } else {
+                hd_debug_print("Download failed, previously cached file is kept: $cached_file");
+            }
             $this->set_index_locked($hash, false);
         }
 
@@ -751,8 +763,12 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
      * Collect all <channel> elements of xmltv file and pass them to $store in batches.
      *
      * The elements are cut out of a forward-only buffer and parsed in batches by single
-     * DOMDocument. XMLTV declares <!ELEMENT tv (channel*, programme*)> so scanning stops
-     * when programmes starts instead of reading hundreds of Mb of the <programme> data.
+     * DOMDocument.
+     *
+     * The whole file is scanned. XMLTV declares <!ELEMENT tv (channel*, programme*)> and an earlier
+     * version stopped at the first <programme>, but real sources do not keep to it: some emit
+     * thousands of their channels deep in the file, behind millions of <programme> elements, and
+     * those channels were silently never indexed. The scan costs one strpos() per block.
      *
      * $store receives array of channels, every channel is
      * array('id' => channel id, 'picon' => picon url or '', 'aliases' => array of display-name)
@@ -769,8 +785,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         $buffer = '';
         $pending = array();
         $eof = false;
-        $done = false;
-        while (!$done) {
+        while (true) {
             if (!$eof) {
                 $chunk = fread($file, self::CHANNELS_BLOCK_SIZE);
                 if ($chunk === false || $chunk === '') {
@@ -781,37 +796,47 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
                 }
             }
 
-            // cut out every <channel ...> ... </channel> the buffer already holds
+            // cut out every complete <channel ...> ... </channel> the buffer already holds
             $consumed = 0;
-            while (($start = strpos($buffer, '<channel ', $consumed)) !== false) {
-                $end = strpos($buffer, '</channel>', $start + 9);
-                if ($end === false) break;
-                $pending[] = substr($buffer, $start, $end + 10 - $start);
+            $pending_at = false;
+            while (($at = strpos($buffer, '<channel', $consumed)) !== false) {
+                if (!isset($buffer[$at + 8])) {
+                    // the tag name itself is cut by the read boundary, wait for more
+                    $pending_at = $at;
+                    break;
+                }
+
+                // '<channels>' and '<channel-something' are other elements, the attributes
+                // of <channel> may be separated by any whitespace
+                $after = $buffer[$at + 8];
+                if ($after !== ' ' && $after !== "\t" && $after !== "\r" && $after !== "\n" && $after !== '>') {
+                    $consumed = $at + 8;
+                    continue;
+                }
+
+                $end = strpos($buffer, '</channel>', $at + 8);
+                if ($end === false) {
+                    $pending_at = $at;
+                    break;
+                }
+
+                $pending[] = substr($buffer, $at, $end + 10 - $at);
                 $consumed = $end + 10;
             }
 
-            if ($start === false) {
-                // every <channel> is placed before the first <programme>. Bail out only after at least
-                // one channel was seen, so a source using an unusual order is still handled.
-                if (($total !== 0 || !empty($pending)) && strpos($buffer, '<programme', $consumed) !== false) {
-                    $done = true;
-                }
+            if ($pending_at === false) {
                 // keep a short tail so an open tag split across two reads is still matched
-                $keep = strlen($buffer) - 9;
+                $keep = strlen($buffer) - 8;
                 $buffer = ($keep > $consumed) ? substr($buffer, $keep) : substr($buffer, $consumed);
-            } else if (strlen($buffer) - $start > self::MAX_CHANNEL_ELEMENT_SIZE) {
+            } else if (strlen($buffer) - $pending_at > self::MAX_CHANNEL_ELEMENT_SIZE) {
                 // unterminated <channel> - drop it instead of buffering the rest of the file
                 hd_debug_print("Unterminated <channel> element, skipped");
-                $buffer = substr($buffer, $start + 9);
+                $buffer = substr($buffer, $pending_at + 8);
             } else {
-                $buffer = substr($buffer, $start);
+                $buffer = substr($buffer, $pending_at);
             }
 
-            if ($eof) {
-                $done = true;
-            }
-
-            if (!empty($pending) && ($done || count($pending) >= self::CHANNELS_BATCH_SIZE)) {
+            if (!empty($pending) && ($eof || count($pending) >= self::CHANNELS_BATCH_SIZE)) {
                 $channels = self::parse_channels_batch($pending);
                 $pending = array();
                 if (!empty($channels)) {
@@ -819,6 +844,8 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
                     call_user_func($store, $channels);
                 }
             }
+
+            if ($eof) break;
         }
 
         libxml_clear_errors();
@@ -854,7 +881,8 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         $channels = array();
         foreach ($xml_node->getElementsByTagName('channel') as $tag) {
             $channel_id = $tag->getAttribute('id');
-            if (empty($channel_id)) continue;
+            // not empty(): a channel id '0' is a valid id
+            if ($channel_id === '') continue;
 
             $picon = '';
             foreach ($tag->getElementsByTagName('icon') as $icon) {
@@ -867,6 +895,8 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
 
             $aliases = array();
             foreach ($tag->getElementsByTagName('display-name') as $name) {
+                // sources do contain <display-name></display-name>, an empty alias matches nothing
+                if ($name->nodeValue === '') continue;
                 $aliases[] = $name->nodeValue;
             }
 
@@ -906,8 +936,21 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
      */
     protected static function scan_xmltv_positions($file, $store)
     {
+        // fstat() reports the size in a 32-bit signed int on the device php, so a file over 2Gb comes
+        // back negative - which made the scan exit before its first iteration and index nothing.
+        // The stored offsets are fseek()'ed to later and php can't seek past PHP_INT_MAX,
+        // so only that part of the file is indexed.
         $stat = fstat($file);
-        $file_size = $stat['size'];
+        $file_size = (float)$stat['size'];
+        if ($file_size < 0) {
+            $file_size = (float)sprintf('%u', $stat['size']);
+        }
+
+        $scan_limit = $file_size;
+        if ($scan_limit > PHP_INT_MAX) {
+            $scan_limit = (float)PHP_INT_MAX;
+            hd_debug_print(sprintf("XMLTV file is %.0f bytes, only the first %d can be indexed", $file_size, PHP_INT_MAX));
+        }
 
         $stored = 0;
         $prev_channel = null;
@@ -921,17 +964,21 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         $since_sample = 0;
         $end_found = false;
 
-        while ($block_pos < $file_size) {
-            fseek($file, $block_pos);
+        while ($block_pos < $scan_limit) {
+            if (fseek($file, $block_pos) !== 0) break;
             $block = fread($file, self::INDEX_BLOCK_SIZE);
             if ($block === false || $block === '') break;
 
             $block_len = strlen($block);
-            $last_block = ($block_pos + $block_len >= $file_size);
+            $last_block = ($block_pos + $block_len >= $scan_limit);
 
             // Positions at or after $limit are left to the next block: the open tag starting
             // there may be cut in half by the block boundary.
             $limit = $block_len;
+            if ($last_block && $block_pos + $block_len > $scan_limit) {
+                // a source over 2Gb: the bytes past what php can address are not indexed
+                $limit = (int)($scan_limit - $block_pos);
+            }
             $next_block_pos = $block_pos + $block_len;
             if (!$last_block) {
                 $last_open = strrpos($block, '<programme');
@@ -976,13 +1023,13 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
                     if ($ch_start === false) break;
 
                     // guard against picking up the next element's attribute when this open tag
-                    // carries no channel= at all (cheap distance check first, '>' scan only if odd)
-                    if ($ch_start - $pos > 512) {
-                        $tag_end = strpos($block, '>', $pos);
-                        if ($tag_end !== false && $ch_start > $tag_end) {
-                            $pos += 10;
-                            continue;
-                        }
+                    // carries no channel= at all. Checked for every tag the probe did not match
+                    // (a channel change, not every tag): a distance limit let a short tag without
+                    // channel= borrow the attribute of the next one
+                    $tag_end = strpos($block, '>', $pos);
+                    if ($tag_end !== false && $ch_start > $tag_end) {
+                        $pos += 10;
+                        continue;
                     }
 
                     $tag_start = $pos;
@@ -1054,10 +1101,17 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
             }
 
             if ($last_block) {
-                // close the trailing block at </tv>
-                $end_tv = strpos($block, '</tv>');
-                if ($end_tv !== false && $prev_channel !== null) {
-                    call_user_func($store, self::decode_attribute($prev_channel), $start_program_block, $block_pos + $end_tv);
+                // close the trailing block at </tv>, or at the end of what was scanned when
+                // the file has no closing tag or was cut off at the addressable limit
+                if ($prev_channel !== null) {
+                    $end_tv = strpos($block, '</tv>');
+                    if ($end_tv !== false && $end_tv < $limit) {
+                        $end_pos = $block_pos + $end_tv;
+                    } else {
+                        hd_debug_print("Closing tag </tv> not found, file may be truncated");
+                        $end_pos = $block_pos + $limit;
+                    }
+                    call_user_func($store, self::decode_attribute($prev_channel), $start_program_block, $end_pos);
                     $stored++;
                     $end_found = true;
                 }
@@ -1068,9 +1122,10 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
         }
 
         if (!$end_found && $prev_channel !== null) {
-            // truncated file without </tv>, close the trailing block at the end of file
-            hd_debug_print("Closing tag </tv> not found, file may be truncated");
-            call_user_func($store, self::decode_attribute($prev_channel), $start_program_block, $file_size);
+            // the scan stopped before the last block (read or seek error), close the trailing
+            // block at the last position that was read
+            hd_debug_print("XMLTV scan stopped at $block_pos, the last block may be incomplete");
+            call_user_func($store, self::decode_attribute($prev_channel), $start_program_block, $block_pos);
             $stored++;
         }
 
@@ -1079,7 +1134,10 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
 
     /**
      * Decode xml entities in raw attribute value read from the file.
-     * Channel id in the channels index is decoded by DOM, positions must use the same value.
+     * Channel id in the channels index is decoded by DOM, positions must use the same value,
+     * so it is decoded as libxml does: the five predefined entities and numeric references only
+     * (html_entity_decode() also expands html entities like &nbsp; that libxml does not know).
+     * Any other '&' would make libxml reject the element: the value is returned as is then.
      *
      * @param string $value
      * @return string
@@ -1090,8 +1148,44 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
             return $value;
         }
 
-        // &apos; is not known by html_entity_decode in php 5.3
-        return html_entity_decode(str_replace('&apos;', "'", $value), ENT_QUOTES, 'UTF-8');
+        if (preg_match('/&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);)/', $value)) {
+            return $value;
+        }
+
+        $failed = false;
+        $result = preg_replace_callback('/&(amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);/',
+            function ($m) use (&$failed) {
+                switch ($m[1]) {
+                    case 'amp': return '&';
+                    case 'lt': return '<';
+                    case 'gt': return '>';
+                    case 'quot': return '"';
+                    case 'apos': return "'";
+                }
+
+                $digits = substr($m[1], 1);
+                $hex = ($digits[0] === 'x');
+                $digits = ltrim($hex ? substr($digits, 1) : $digits, '0');
+                if (strlen($digits) > 7) {
+                    $failed = true;
+                    return '';
+                }
+                $cp = $digits === '' ? 0 : ($hex ? hexdec($digits) : (int)$digits);
+                if ($cp > 0x10FFFF) {
+                    $failed = true;
+                    return '';
+                }
+                if ($cp < 0x80) return chr($cp);
+                if ($cp < 0x800) return chr(0xC0 | ($cp >> 6)) . chr(0x80 | ($cp & 0x3F));
+                if ($cp < 0x10000) {
+                    return chr(0xE0 | ($cp >> 12)) . chr(0x80 | (($cp >> 6) & 0x3F)) . chr(0x80 | ($cp & 0x3F));
+                }
+                return chr(0xF0 | ($cp >> 18)) . chr(0x80 | (($cp >> 12) & 0x3F))
+                    . chr(0x80 | (($cp >> 6) & 0x3F)) . chr(0x80 | ($cp & 0x3F));
+            },
+            $value);
+
+        return $failed ? $value : $result;
     }
 
     /**

@@ -100,7 +100,9 @@ class Epg_Indexer_Sql extends Epg_Indexer
             if (!empty($epg_ids)) {
                 hd_debug_print("Load position indexes for: $channel_id ($channel_title)", true);
                 $placeHolders = implode(',', array_fill(0, count($epg_ids), '?'));
-                $stmt = $db->prepare("SELECT start, end FROM $table_pos WHERE channel_id IN ($placeHolders);");
+                // grouped by channel id: one id can be split into several blocks (e.g. a feed written day by day),
+                // other ids are alternative EPGs of the same channel and must not be mixed into one day
+                $stmt = $db->prepare("SELECT channel_id, start, end FROM $table_pos WHERE channel_id IN ($placeHolders) ORDER BY channel_id, start;");
                 if ($stmt !== false) {
                     foreach ($epg_ids as $index => $val) {
                         $stmt->bindValue($index + 1, $val);
@@ -112,8 +114,8 @@ class Epg_Indexer_Sql extends Epg_Indexer
                     }
 
                     while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
-                        $data = array_map(function ($col) { return $col; }, $row);
-                        $channel_position[] = $data;
+                        $row['channel_id'] = (string)$row['channel_id'];
+                        $channel_position[] = $row;
                     }
                 }
             }
@@ -165,12 +167,15 @@ class Epg_Indexer_Sql extends Epg_Indexer
             $this->set_index_locked($hash, true);
             $locked = true;
 
-            $db->exec("CREATE TABLE $table_ch(alias STRING PRIMARY KEY not null, channel_id STRING not null);");
+            // TEXT, not STRING: STRING has NUMERIC affinity in sqlite, ids like '001' were stored as 1
+            $db->exec("CREATE TABLE $table_ch(alias TEXT PRIMARY KEY not null, channel_id TEXT not null);");
 
             $db->exec('PRAGMA journal_mode=MEMORY;');
             $db->exec('BEGIN;');
 
-            $stm_channels = $db->prepare("INSERT OR REPLACE INTO $table_ch (alias, channel_id) VALUES(:alias, :channel_id);");
+            // the first channel that claims an alias keeps it: a display-name of a later channel
+            // must not take over the id or the name of an earlier one
+            $stm_channels = $db->prepare("INSERT OR IGNORE INTO $table_ch (alias, channel_id) VALUES(:alias, :channel_id);");
             if ($stm_channels === false) {
                 throw new Exception("Failed to prepare insert statement for $table_ch");
             }
@@ -259,7 +264,7 @@ class Epg_Indexer_Sql extends Epg_Indexer
             $this->set_index_locked($hash, true);
             $locked = true;
 
-            $db->exec("CREATE TABLE $table_pos (channel_id STRING not null, start INTEGER, end INTEGER);");
+            $db->exec("CREATE TABLE $table_pos (channel_id TEXT not null, start INTEGER, end INTEGER);");
             $db->exec('PRAGMA journal_mode=MEMORY;');
             $db->exec('BEGIN;');
 
@@ -380,8 +385,14 @@ class Epg_Indexer_Sql extends Epg_Indexer
         }
 
         foreach ($result as $key => $name) {
-            $res = $db->querySingle("SELECT name FROM sqlite_master WHERE type='table' AND name='$key';");
+            $res = $db->querySingle("SELECT sql FROM sqlite_master WHERE type='table' AND name='$key';");
             if (empty($res)) continue;
+
+            if (stripos($res, 'STRING') !== false) {
+                // indexed by old version with NUMERIC column affinity, force reindex
+                hd_debug_print("Index $key has old schema");
+                continue;
+            }
 
             if ($key === self::INDEX_ENTRIES
                 && !$db->querySingle("SELECT name FROM sqlite_master WHERE type='index' AND name='{$key}_idx';")) {
@@ -390,7 +401,7 @@ class Epg_Indexer_Sql extends Epg_Indexer
                 continue;
             }
 
-            $result[$key] = $db->querySingle("SELECT count(DISTINCT channel_id) FROM $key;");
+            $result[$key] = (int)$db->querySingle("SELECT count(DISTINCT channel_id) FROM $key;");
         }
         return $result;
     }

@@ -184,9 +184,16 @@ class Epg_Indexer_Classic extends Epg_Indexer
             $store = function ($batch) use (&$channels, &$picons) {
                 foreach ($batch as $channel) {
                     $channel_id = $channel['id'];
-                    $channels[mb_convert_case($channel_id, MB_CASE_LOWER, "UTF-8")] = $channel_id;
+                    // the first channel that claims an alias keeps it (as INSERT OR IGNORE of the sql indexer):
+                    // a display-name of a later channel must not take over the id or the name of an earlier one
+                    $keys = array(mb_convert_case($channel_id, MB_CASE_LOWER, "UTF-8"));
                     foreach ($channel['aliases'] as $alias) {
-                        $channels[mb_convert_case($alias, MB_CASE_LOWER, "UTF-8")] = $channel_id;
+                        $keys[] = mb_convert_case($alias, MB_CASE_LOWER, "UTF-8");
+                    }
+                    foreach ($keys as $key) {
+                        if (!isset($channels[$key])) {
+                            $channels[$key] = $channel_id;
+                        }
                     }
                     if (!empty($channel['picon'])) {
                         $picons++;

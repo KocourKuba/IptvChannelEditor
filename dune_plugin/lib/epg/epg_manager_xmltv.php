@@ -217,23 +217,44 @@ class Epg_Manager_Xmltv
                     $ext_epg = $this->plugin->is_ext_epg_enabled();
                     $handle = fopen($cached_file, 'rb');
                     if ($handle) {
+                        $found_id = null;
+                        $has_open_end = false;
                         foreach ($positions as $pos) {
-                            fseek($handle, $pos['start']);
+                            // the day is taken from all blocks of the first channel id that has it,
+                            // other ids are alternative EPGs of the same channel and are not mixed in
+                            $pos_id = isset($pos['channel_id']) ? $pos['channel_id'] : '';
+                            if ($found_id !== null && $pos_id !== $found_id) break;
+
                             $length = $pos['end'] - $pos['start'];
                             if ($length <= 0) continue;
+                            if (fseek($handle, $pos['start']) !== 0) continue;
 
-                            $xml_str = "<tv>" . fread($handle, $pos['end'] - $pos['start']) . "</tv>";
+                            $xml_str = "<tv>" . fread($handle, $length) . "</tv>";
 
                             $xml_node = new DOMDocument();
-                            $res = $xml_node->loadXML($xml_str);
+                            $use_errors = libxml_use_internal_errors(true);
+                            $res = $xml_node->loadXML($xml_str, LIBXML_NOWARNING | LIBXML_NOERROR);
+                            libxml_clear_errors();
+                            libxml_use_internal_errors($use_errors);
                             if ($res === false) {
-                                throw new Exception("Exception in line: $xml_str");
+                                // one broken block must not cost the other blocks and sources
+                                hd_debug_print("Malformed EPG block skipped: " . substr($xml_str, 0, 512));
+                                continue;
                             }
 
                             foreach ($xml_node->getElementsByTagName('programme') as $tag) {
                                 $program_start = strtotime($tag->getAttribute('start'));
+                                if ($program_start === false) continue;
+
+                                // 'stop' is optional in XMLTV: the end is set from the next programme below
                                 $program_end = strtotime($tag->getAttribute('stop'));
-                                if ($program_start < $day_start_ts && $program_end < $day_start_ts) continue;
+                                if ($program_end === false) {
+                                    $program_end = null;
+                                    $has_open_end = true;
+                                }
+
+                                if ($program_start < $day_start_ts
+                                    && (is_null($program_end) ? $program_start + 86400 : $program_end) < $day_start_ts) continue;
                                 if ($program_start >= $day_end_ts) break;
 
                                 $desc = unescape_entity_string(self::get_node_value($tag, 'desc'));
@@ -268,9 +289,17 @@ class Epg_Manager_Xmltv
                                     $collect_ext_epg(PluginTvExtEpgProgram::composer, 'composer', $sub_tag, $day_epg[$program_start]);
                                 }
                             }
+
+                            if ($found_id === null && !empty($day_epg)) {
+                                $found_id = $pos_id;
+                            }
                         }
 
                         fclose($handle);
+
+                        if ($has_open_end) {
+                            $day_epg = self::close_open_ends($day_epg, $day_start_ts);
+                        }
 
                         if (!empty($day_epg)) break;
                     }
@@ -293,7 +322,6 @@ class Epg_Manager_Xmltv
                 $day_epg = $this->getFakeEpg($channel, $day_start_ts);
             }
         } else {
-            hd_debug_print("Store day epg to memory cache");
             ksort($day_epg);
         }
 
@@ -489,6 +517,34 @@ class Epg_Manager_Xmltv
 
     ///////////////////////////////////////////////////////////////////////////////
     /// static methods
+
+    /**
+     * Sets the end of the programmes without 'stop' (optional in XMLTV): the start of the next one,
+     * one hour for the last one. Programmes that end before the day are dropped.
+     *
+     * @param array $day_items start => programme, end_tm_sec null for an unknown end
+     * @param int $day_start_ts
+     * @return array
+     */
+    public static function close_open_ends($day_items, $day_start_ts)
+    {
+        ksort($day_items);
+        $starts = array_keys($day_items);
+        $result = array();
+        foreach ($starts as $i => $start) {
+            $item = $day_items[$start];
+            if (is_null($item[PluginTvEpgProgram::end_tm_sec])) {
+                $item[PluginTvEpgProgram::end_tm_sec] = isset($starts[$i + 1]) ? $starts[$i + 1] : $start + 3600;
+            }
+
+            // kept by the day filter only because its end was unknown
+            if ($item[PluginTvEpgProgram::end_tm_sec] < $day_start_ts) continue;
+
+            $result[$start] = $item;
+        }
+
+        return $result;
+    }
 
     /**
      * @param DOMElement $node
