@@ -73,7 +73,8 @@ class jellyfin_api
         $this->plugin = $plugin;
         $this->deviceId = get_serial_number();
         $this->baseUrl = rtrim($baseUrl, '/');
-        $this->base_auth_string = sprintf('MediaBrowser Client="IPTV Channels Editor Plugin", Device="dunehd", DeviceId="%s", Version="%s"',
+        // the server of Mir Kino accepts only known clients
+        $this->base_auth_string = sprintf('MediaBrowser Client="Jellyfin Web", Device="dunehd", DeviceId="%s", Version="%s"',
             $this->deviceId, $appVersion);
         $this->curl_wrapper = new Curl_Wrapper();
     }
@@ -176,9 +177,10 @@ class jellyfin_api
     /**
      * @param string $id
      * @param array $query
+     * @param bool $retry log in again and repeat the request on 401, as get() does
      * @return array|false
      */
-    public function getItemPlaybackInfo($id, $query)
+    public function getItemPlaybackInfo($id, $query, $retry = true)
     {
         // EnableDirectPlay/EnableDirectStream/EnableTranscoding are applied by the server only together with
         // a DeviceProfile, without it they have no effect. The request is used to get media sources and PlaySessionId.
@@ -198,7 +200,13 @@ class jellyfin_api
         $this->curl_wrapper->set_post_data($post_data);
         $this->curl_wrapper->set_send_headers($headers);
 
-        return $this->request($this->baseUrl . '/Items/' . urlencode($id) . '/PlaybackInfo');
+        $response = $this->request($this->baseUrl . '/Items/' . urlencode($id) . '/PlaybackInfo');
+        // a token revoked during the session: the stream url would carry the stale ApiKey
+        if ($response === false && $retry && $this->curl_wrapper->get_http_code() === 401 && $this->authenticate()) {
+            return $this->getItemPlaybackInfo($id, $query, false);
+        }
+
+        return $response;
     }
 
     /**
@@ -444,7 +452,9 @@ class jellyfin_api
             return false;
         }
 
-        return Curl_Wrapper::decodeJsonResponse(false, $response, true);
+        // json_decode of the firmware php (32 bit) clamps an integer beyond 32 bits to PHP_INT_MAX:
+        // the tick counts (100 ns units) are read as strings
+        return Curl_Wrapper::decodeJsonResponse(false, preg_replace('/("\w*Ticks"):(\d{10,})/', '$1:"$2"', $response), true);
     }
 
     /**

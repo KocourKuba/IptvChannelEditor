@@ -197,11 +197,12 @@ class mirkino_config extends default_config
             $persons[$person['Type']][] = $person['Name'];
         }
 
-        // RunTimeTicks are in 100 ns units. Tick counts exceed 32-bit int, json_decode returns them as float
+        // RunTimeTicks are in 100 ns units. Tick counts exceed 32-bit int, jellyfin_api returns them as strings
         $length_min = '';
         $ticks = safe_get_value($movie_item, 'RunTimeTicks');
         if (!empty($ticks)) {
-            $length_min = (int)round($ticks / 600000000);
+            // (float): in arithmetic php 5.3 turns a too long numeric string into PHP_INT_MAX
+            $length_min = (int)round((float)$ticks / 600000000);
         }
 
         // CriticRating is usually a percentage, but may already be in 10 point (imdb) scale
@@ -252,8 +253,15 @@ class mirkino_config extends default_config
             return false;
         }
 
+        // the server always answers with Items, an empty answer is a failed request
+        $views = $jfc->getUserViews();
+        if (!isset($views['Items']) || !is_array($views['Items'])) {
+            hd_debug_print("Can't get the collections of the server");
+            return false;
+        }
+
         $sources = array(-1 => TR::load('no'));
-        foreach (safe_get_value($jfc->getUserViews(), 'Items', array()) as $collection) {
+        foreach ($views['Items'] as $collection) {
             if (safe_get_value($collection, 'Type') !== "CollectionFolder") continue;
 
             $id = safe_get_value($collection, 'Id');
