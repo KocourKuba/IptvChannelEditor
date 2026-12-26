@@ -243,18 +243,28 @@ static int download_update(UpdateInfo& info)
 
 		std::ofstream os_lst("update.lst");
 		auto ret = no_updates;
+		bool failed = false;
 		for (auto& item : info.update_files)
 		{
 			const auto& installed_file = std::format(L"{:s}{:s}", GetAppPath(), item.name);
 			const auto& cached_file = std::format(L"{:s}{:s}", info.update_path, item.name);
 
 			LOG_PROTOCOL(std::format(L"Check: {:s}", installed_file));
-			// first download it to update cache
+			// unchanged packages (for example one of the plugins) are not downloaded again
+			if (std::filesystem::exists(installed_file) && item.crc == file_crc32(installed_file))
+			{
+				LOG_PROTOCOL("hash match with installed file, no need to download");
+				continue;
+			}
+
+			// download it to update cache
 			if (!std::filesystem::exists(cached_file) || item.crc != file_crc32(cached_file))
 			{
-				// if can't downlod - treat as up to date
-				if (!download_file(item.name, cached_file, info))
+				if (!download_file(item.name, cached_file, info) || item.crc != file_crc32(cached_file))
 				{
+					LOG_PROTOCOL(std::format(L"Unable to download: {:s}", item.name));
+					// update without a required file leaves files of the different versions
+					failed |= !item.opt;
 					continue;
 				}
 			}
@@ -267,11 +277,6 @@ static int download_update(UpdateInfo& info)
 
 			if (std::filesystem::exists(installed_file))
 			{
-				if (item.crc == file_crc32(installed_file))
-				{
-					LOG_PROTOCOL("hash match with installed file, no need to download");
-					continue;
-				}
 				LOG_PROTOCOL(std::format("File hash not match. Current build: {:d}, update build: {:d}", cur_build, item.build));
 			}
 			else
@@ -285,6 +290,12 @@ static int download_update(UpdateInfo& info)
 				os_lst << utils::utf16_to_utf8(item.name) << std::endl;
 				ret = no_error;
 			}
+		}
+
+		if (failed)
+		{
+			LOG_PROTOCOL("Not all required files are downloaded, update is not possible");
+			return err_download_pkg;
 		}
 
 		if (ret != no_error)
@@ -459,7 +470,7 @@ int main(int argc, char* argv[])
 	utils::Logger::getInstance().setLogName(GetAppPath() + L"Updater.log");
 
 	// First configure all possible command line options.
-	CommandLine args("IPTV Channel Editor Updater 1.4\n(c) Pavel Abakanov (aka sharky72 at forum.hdtv.ru)\n");
+	CommandLine args("IPTV Channel Editor Updater 1.5\n(c) Pavel Abakanov (aka sharky72 at forum.hdtv.ru)\n");
 
 	args.addArgument({ "download" }, &download, "Check and download update");
 	args.addArgument({ "update" }, &update, "Perform update");

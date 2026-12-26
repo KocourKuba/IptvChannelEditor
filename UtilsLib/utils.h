@@ -83,9 +83,13 @@ static constexpr auto ALL_GROUP = "##all_channels##";
 static constexpr auto HISTORY_GROUP = "##playback_history_tv_group##";
 
 static constexpr auto PLUGIN_MANIFEST = L"dune_plugin.xml";
-static constexpr auto PLUGIN_PACKAGE = L"dune_plugin.pkg";
+static constexpr auto PLUGIN_PACKAGE = L"dune_plugin.pkg"; // firmware r22 and newer
+static constexpr auto PLUGIN_LEGACY_PACKAGE = L"dune_plugin_legacy.pkg"; // firmware older than r22
 static constexpr auto PICONS_PACKAGE = L"picons.pkg";
 static constexpr auto PLUGIN_ROOT = L"dune_plugin\\";
+static constexpr auto PLUGIN_LEGACY_ROOT = L"dune_plugin_legacy\\";
+static constexpr auto PLUGINS_IMAGE_FOLDER = L"plugins_image";
+static constexpr auto CHANGELOG_NAME = L"changelog.md";
 static constexpr auto PLUGIN_SETTINGS = L"dune_plugin\\settings";
 static constexpr auto CHANNELS_LOGO_PATH = L"icons\\channels\\";
 static constexpr auto CATEGORIES_LOGO_PATH = L"icons\\categories\\";

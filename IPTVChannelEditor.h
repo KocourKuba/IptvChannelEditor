@@ -101,6 +101,9 @@ std::wstring GetDevAppPath(LPCWSTR szSubFolder = nullptr, bool no_end_slash = fa
 
 void ConvertAccounts();
 
+// accounts saved before 10.0 have no plugin kind, ask the user once
+void AskPluginKind();
+
 void SaveWindowPos(HWND hWnd, LPCTSTR name);
 bool LoadPngImage(UINT id, CImage& img);
 void SetButtonImage(UINT imgId, CButton& btn);

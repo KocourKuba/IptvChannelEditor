@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="639">
+<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="642">
   <lang id="ru"/>
   <node class="TVisualCppSource" name="x64\Release Unicode\IPTVChannelEditor.exe" fullpath="D:\Works\Development\IPTVChannelEditor\x64\Release Unicode\IPTVChannelEditor.exe" original="en-US" lastmodified="20261216T155009Z" encoding="windows-1252" platforms="[ptWin64]" hassignatureread="1">
     <node class="TWindowsBinaryFolder" name="&quot;AFX_DIALOG_LAYOUT&quot;" resname="AFX_DIALOG_LAYOUT" excluded="1"/>
@@ -1898,6 +1898,16 @@ Pavel Abakanov (sharky72)</prev>
           <row id="X">7</row>
           <row id="Y">70</row>
           <row id="CX">120</row>
+          <row id="CY">10</row>
+        </item>
+        <item name="1351" type="AUTOCHECKBOX" created="20261226T200000Z" id="1351">
+          <row id="Text" si="640">
+            <value>Legacy plugin</value>
+            <lang id="ru" time="20261226T200000Z">Старый плагин</lang>
+          </row>
+          <row id="X">129</row>
+          <row id="Y">70</row>
+          <row id="CX">75</row>
           <row id="CY">10</row>
         </item>
         <item name="1133" type="PUSHBUTTON" id="1133">
@@ -5729,6 +5739,30 @@ Known EPG time range:
         <row id="640" si="639">
           <value>Lock channel for update</value>
           <lang id="ru" time="20261216T154350Z">Заблокировать канал от обновлений</lang>
+        </row>
+        <row id="641" si="641">
+          <value>Create the legacy plugin for firmware older than r22.
+Without the check mark the new plugin for firmware r22 and newer is created.</value>
+          <lang id="ru" time="20261226T200000Z">Создавать старый плагин для прошивок до r22.
+Без флажка создаётся новый плагин для прошивок r22 и новее.</lang>
+        </row>
+        <row id="642" si="642">
+          <value>The editor now creates two kinds of plugins: the new one for firmware r22 and newer and the legacy one for older firmware.
+
+Do all your Dune HD boxes have firmware r22 or newer?
+
+Yes - existing accounts get the new plugin.
+No - existing accounts keep the legacy plugin.
+
+The kind can be changed in the settings of every account.</value>
+          <lang id="ru" time="20261226T200000Z">Теперь редактор создаёт два варианта плагина: новый для прошивок r22 и новее и старый для более ранних прошивок.
+
+На всех ваших приставках Dune HD прошивка r22 или новее?
+
+Да - для существующих аккаунтов будет создаваться новый плагин.
+Нет - для существующих аккаунтов останется старый плагин.
+
+Вариант можно изменить в настройках каждого аккаунта.</lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="2051" resid="2051" langid="1033">

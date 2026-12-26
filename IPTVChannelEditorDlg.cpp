@@ -5142,6 +5142,19 @@ void CIPTVChannelEditorDlg::OnMakeAllAccounts()
 	std::set<std::wstring> pack_names;
 	for (const auto& cred : m_all_credentials)
 	{
+		if (m_wndMakeWebUpdate.GetCheck())
+		{
+			const std::wstring& updateName = m_plugin->compile_name_template(cred->custom_update_name && !cred->get_update_name().empty()
+																			 ? cred->get_update_name() : utils::DUNE_UPDATE_INFO_NAME, *cred);
+			if (!pack_names.emplace(updateName).second)
+			{
+				if (IDNO == AfxMessageBox(IDS_STRING_ERR_SAME_FILENAME, MB_ICONEXCLAMATION | MB_YESNO)) return;
+
+				break;
+			}
+			continue;
+		}
+
 		std::wstring pluginName = m_plugin->compile_name_template(cred->custom_plugin_name ? cred->get_plugin_name() : utils::DUNE_PLUGIN_FILE_NAME, *cred);
 		if (!pack_names.emplace(pluginName).second)
 		{
@@ -6968,7 +6981,7 @@ void CIPTVChannelEditorDlg::OnBnClickedButtonChangelog()
 	GetStartupInfo(&si);
 	CString csCmd;
 #ifdef _DEBUG
-	csCmd.Format(_T("\"notepad.exe\" \"%s\\..\\dune_plugin\\changelog.md\""), GetAppPath().c_str());
+	csCmd.Format(_T("\"notepad.exe\" \"%s\\..\\changelog.md\""), GetAppPath().c_str());
 #else
 	csCmd.Format(_T("\"notepad.exe\" \"%s\\changelog.md\""), GetAppPath().c_str());
 #endif // _DEBUG

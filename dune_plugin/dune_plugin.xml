@@ -1,6 +1,7 @@
 <dune_plugin>
     <type>php</type>
     <type_name></type_name>
+    <plugin_kind>new</plugin_kind>
     <name>{name}</name>
     <caption>{plugin_caption}</caption>
     <class_name>default</class_name>

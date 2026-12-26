@@ -28,16 +28,25 @@ FOR /f "tokens=1,2,3 delims=." %%a IN ("%FULL_VER%") do set MAJOR=%%a&set MINOR=
 
 echo %FULL_VER%
 
-echo build dune_plugin package...
-pushd dune_plugin
-7z a ..\dune_plugin.pkg >nul
-popd
+call :build_plugin dune_plugin "%ROOT%dune_plugin.pkg"
+call :build_plugin dune_plugin_legacy "%ROOT%dune_plugin_legacy.pkg"
 
 echo ^<?xml version="1.0" encoding="UTF-8"?^> >update.xml
 echo ^<update_info version="%FULL_VER%" /^> >>update.xml
 echo ^<package^> >>update.xml
 call :add_node dune_plugin.pkg
+call :add_node dune_plugin_legacy.pkg
 echo ^</package^> >>update.xml
+goto :EOF
+
+:build_plugin
+echo build %1 package...
+del "%~2" >nul 2>&1
+pushd %1
+7z a -mtm=off "%~2" >nul
+popd
+rem files common for both plugins
+7z a -mtm=off "%~2" plugins_image changelog.md >nul
 goto :EOF
 
 :add_node

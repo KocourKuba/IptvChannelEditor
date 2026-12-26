@@ -93,6 +93,7 @@ BEGIN_MESSAGE_MAP(CAccessInfoPage, CTooltipPropertyPage)
 	ON_CBN_SELCHANGE(IDC_COMBO_PL_DOMAIN, &CAccessInfoPage::OnCbnSelchangeComboPlDomain)
 	ON_CBN_SELCHANGE(IDC_COMBO_API_DOMAIN, &CAccessInfoPage::OnCbnSelchangeComboApiDomain)
 	ON_BN_CLICKED(IDC_CHECK_EMBED, &CAccessInfoPage::OnBnClickedCheckEmbed)
+	ON_BN_CLICKED(IDC_CHECK_LEGACY_PLUGIN, &CAccessInfoPage::OnBnClickedCheckLegacyPlugin)
 	ON_EN_CHANGE(IDC_EDIT_PLUGIN_CAPTION, &CAccessInfoPage::OnEnChangeEditPluginCaption)
 	ON_BN_CLICKED(IDC_CHECK_CUSTOM_PLUGIN_NAME, &CAccessInfoPage::OnBnClickedCheckCustomPluginNameTemplate)
 	ON_EN_CHANGE(IDC_EDIT_PLUGIN_ARCHIVE_TEMPLATE, &CAccessInfoPage::OnEnChangeEditPluginNameTemplate)
@@ -137,6 +138,7 @@ void CAccessInfoPage::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO_PL_DOMAIN, m_wndPlDomains);
 	DDX_Control(pDX, IDC_COMBO_API_DOMAIN, m_wndApiDomains);
 	DDX_Control(pDX, IDC_CHECK_EMBED, m_wndEmbed);
+	DDX_Control(pDX, IDC_CHECK_LEGACY_PLUGIN, m_wndLegacyPlugin);
 	DDX_Control(pDX, IDC_COMBO_CONFIGS, m_wndConfigs);
 	DDX_Control(pDX, IDC_EDIT_PLUGIN_ARCHIVE_TEMPLATE, m_wndPluginNameTemplate);
 	DDX_Control(pDX, IDC_CHECK_CUSTOM_PLUGIN_NAME, m_wndCustomPluginName);
@@ -179,6 +181,7 @@ BOOL CAccessInfoPage::OnInitDialog()
 	AddTooltip(IDC_COMBO_PROFILE, IDS_STRING_COMBO_PROFILE);
 	AddTooltip(IDC_COMBO_QUALITY, IDS_STRING_QUALITY_ID);
 	AddTooltip(IDC_CHECK_EMBED, IDS_STRING_CHECK_EMBED);
+	AddTooltip(IDC_CHECK_LEGACY_PLUGIN, IDS_STRING_CHECK_LEGACY_PLUGIN);
 	AddTooltip(IDC_CHECK_CUSTOM_PLUGIN_LOGO, IDS_STRING_EDIT_ICON);
 	AddTooltip(IDC_MFCEDITBROWSE_PLUGIN_LOGO, IDS_STRING_EDIT_ICON);
 	AddTooltip(IDC_CHECK_CUSTOM_PLUGIN_BGND, IDS_STRING_EDIT_BACKGROUND);
@@ -238,6 +241,7 @@ BOOL CAccessInfoPage::OnInitDialog()
 		REPL_TIMESTAMP,
 		REPL_VERSION,
 		REPL_VERSION_INDEX,
+		REPL_PLUGIN_KIND,
 	};
 
 	m_wndPluginNameTemplate.SetTemplateParams(macroses);
@@ -759,6 +763,7 @@ void CAccessInfoPage::UpdateOptionalControls(BOOL enable)
 	m_wndPlDomains.EnableWindow(enable);
 	m_wndApiDomains.EnableWindow(enable);
 	m_wndEmbed.EnableWindow(enable);
+	m_wndLegacyPlugin.EnableWindow(enable);
 	m_wndCustomLogo.EnableWindow(enable);
 	m_wndCustomBackground.EnableWindow(enable);
 	m_wndCustomCaption.EnableWindow(enable);
@@ -910,6 +915,8 @@ void CAccessInfoPage::UpdateOptionalControls(BOOL enable)
 		m_wndApiDomains.SetCurSel(selected->api_domain_id);
 	}
 	m_wndApiDomains.EnableWindow(m_api_domains.size() > 1 && enable);
+
+	m_wndLegacyPlugin.SetCheck(selected->legacy_plugin);
 
 	m_wndCustomCaption.SetCheck(selected->custom_caption);
 	m_wndCaption.EnableWindow(selected->custom_caption && enable);
@@ -1195,6 +1202,20 @@ void CAccessInfoPage::OnCbnSelchangeComboApiDomain()
 void CAccessInfoPage::OnBnClickedCheckEmbed()
 {
 	GetCheckedAccount()->embed = m_wndEmbed.GetCheck();
+}
+
+void CAccessInfoPage::OnBnClickedCheckLegacyPlugin()
+{
+	UpdateData(TRUE);
+
+	auto selected = GetCheckedAccount();
+	selected->legacy_plugin = m_wndLegacyPlugin.GetCheck();
+
+	// names can contain the plugin kind
+	m_pluginName = std::format(L"dune_plugin_{:s}.zip", m_plugin->compile_name_template(m_pluginNameTemplate.GetString(), *selected)).c_str();
+	m_updateName = m_plugin->compile_name_template(m_updateNameTemplate.GetString(), *selected).c_str();
+
+	UpdateData(FALSE);
 }
 
 void CAccessInfoPage::OnBnClickedCheckCustomPluginCaption()

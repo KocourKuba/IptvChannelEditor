@@ -31,6 +31,8 @@
 /Updates
 /VerGIT.h
 /dune_plugin.pkg
+/dune_plugin_legacy.pkg
 /dune_plugin/hash.md
+/dune_plugin_legacy/hash.md
 stream_info.bin
 SrcSrvOut.txt

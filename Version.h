@@ -31,8 +31,8 @@ DEALINGS IN THE SOFTWARE.
 
 #include "VerGIT.h"
 
-#define MAJOR	9
-#define MINOR	4
+#define MAJOR	10
+#define MINOR	0
 #define SPECIAL 0
 
 #define FILEVER        MAJOR,MINOR,BUILD,SPECIAL

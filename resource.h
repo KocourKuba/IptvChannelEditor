@@ -439,6 +439,8 @@
 #define IDS_STRINGERR_EPG_NOT_FOUND     639
 #define IDS_STRING_ERR_EPG_NOT_FOUND    639
 #define IDS_STRING_CHECK_LOCKED         640
+#define IDS_STRING_CHECK_LEGACY_PLUGIN  641
+#define IDS_STRING_ASK_PLUGIN_KIND      642
 #define IDC_BUTTON_ABOUT                1001
 #define IDC_CHECK_CASE_HIDE             1002
 #define IDC_CHECK_REGEX_HIDE            1003
@@ -788,6 +790,7 @@
 #define ID_NEXT_PLUGIN                  32810
 #define ID_PREV_PLUGIN                  32811
 #define IDC_CHECK_LOCKED                1350
+#define IDC_CHECK_LEGACY_PLUGIN         1351
 
 // Next default values for new objects
 //
@@ -795,7 +798,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        283
 #define _APS_NEXT_COMMAND_VALUE         32812
-#define _APS_NEXT_CONTROL_VALUE         1351
+#define _APS_NEXT_CONTROL_VALUE         1352
 #define _APS_NEXT_SYMED_VALUE           1180
 #endif
 #endif

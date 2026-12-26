@@ -402,11 +402,12 @@ BEGIN
     PUSHBUTTON      "...",IDC_BUTTON_EDIT_CONFIG,123,107,19,16,BS_ICON
     CONTROL         "",IDC_LIST_INFO,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_ALIGNLEFT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,7,126,260,51
     CONTROL         "",IDC_LIST_CHANNELS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,270,126,262,51
+    CONTROL         "Legacy plugin",IDC_CHECK_LEGACY_PLUGIN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,180,75,10
     CONTROL         "Custom Plugin Caption",IDC_CHECK_CUSTOM_PLUGIN_CAPTION,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,181,133,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,105,180,133,10
     EDITTEXT        IDC_EDIT_PLUGIN_CAPTION,7,193,135,12,ES_AUTOHSCROLL
     CONTROL         "Custom plugin file name",IDC_CHECK_CUSTOM_PLUGIN_NAME,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,147,181,138,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,245,180,140,10
     LTEXT           "dune_plugin_",IDC_STATIC,147,195,41,8
     EDITTEXT        IDC_EDIT_PLUGIN_ARCHIVE_TEMPLATE,190,193,157,12,ES_AUTOHSCROLL
     LTEXT           ".zip",IDC_STATIC,348,195,15,8
@@ -1096,6 +1097,7 @@ BEGIN
     0, 50, 0, 0,
     0, 50, 50, 50,
     50, 50, 50, 50,
+    0, 100, 0, 0,
     0, 100, 0, 0,
     0, 100, 0, 0,
     0, 100, 0, 0,
@@ -1868,7 +1870,7 @@ BEGIN
     IDS_STRING_COMBO_CHANNELS "Choose channel list to edit"
     IDS_STRING_COMBO_PLAYLIST "Choose a playlist to import"
     IDS_STRING_BUTTON_ADD_NEW_CHANNELS_LIST "Create new Channels list"
-    IDS_STRING_EDIT_SEARCH  "Search in channels. Use \\ prefix to find by ID"
+    IDS_STRING_EDIT_SEARCH  "Search in channels. Use \ prefix to find by ID"
     IDS_STRING_BUTTON_SEARCH_NEXT "Search next"
     IDS_STRING_EDIT_URL_ID  "Channel ID"
     IDS_STRING_BUTTON_TEST_EPG "View channel EPG in browser"
@@ -1890,7 +1892,7 @@ BEGIN
     IDS_STRING_ACCOUNT_SETTINGS "Account settings"
     IDS_STRING_BUTTON_DOWNLOAD_PLAYLIST "Save downloaded playlist to disk"
     IDS_STRING_EDIT_PL_SEARCH 
-                            "Search in the playlist. Use \\ prefix to find by ID"
+                            "Search in the playlist. Use \ prefix to find by ID"
     IDS_STRING_BUTTON_PL_SEARCH_NEXT "Search next"
     IDS_STRING_BUTTON_PL_FILTER "Filter the playlist"
     IDS_STRING_STATIC_ICON  "Click to change the icon"
@@ -1983,7 +1985,7 @@ BEGIN
     IDS_STRING_CHECK_SHOW_DUPLICATES 
                             "Show duplicated channels in the different categories"
     IDS_STRING_BUTTON_EDIT_EXT_FILES 
-                            "Add additional files into plugin \\bin folder"
+                            "Add additional files into plugin \bin folder"
     IDS_STRING_BUTTON_CHECK_UPDATE "Check for update"
     IDS_STRING_BUTTON_CHANGELOG "View change log"
     IDS_STRING_NOUPDATE_AVAILABLE "Application is up to date"
@@ -2180,13 +2182,13 @@ BEGIN
     IDS_STRING_BUTTON_VOD_TEMPLATE "Try to download and show VOD playlist."
     IDS_STRING_COMBO_PLAYLIST_TEMPLATE 
                             "Select playlist template that will be used in plugin config."
-    IDS_STRING_VOD_YEAR     "\\b Year: \\b0 {:s}\\par "
-    IDS_STRING_VOD_COUNTRY  "\\b Country: \\b0 {:s}\\par "
-    IDS_STRING_VOD_DIRECTOR "\\b Director: \\b0 {:s}\\par "
-    IDS_STRING_VOD_ACTORS   "\\b Actors: \\b0 {:s}\\par "
-    IDS_STRING_VOD_AGE      "\\b Age: \\b0 {:s}\\par "
-    IDS_STRING_VOD_MIN      "\\b Time: \\b0 {:d} min"
-    IDS_STRING_VOD_HOUR_MIN "\\b Time: \\b0 {:d} hour(s) {:d} min"
+    IDS_STRING_VOD_YEAR     "\b Year: \b0 {:s}\par "
+    IDS_STRING_VOD_COUNTRY  "\b Country: \b0 {:s}\par "
+    IDS_STRING_VOD_DIRECTOR "\b Director: \b0 {:s}\par "
+    IDS_STRING_VOD_ACTORS   "\b Actors: \b0 {:s}\par "
+    IDS_STRING_VOD_AGE      "\b Age: \b0 {:s}\par "
+    IDS_STRING_VOD_MIN      "\b Time: \b0 {:d} min"
+    IDS_STRING_VOD_HOUR_MIN "\b Time: \b0 {:d} hour(s) {:d} min"
     IDS_STRING_EDIT_DUNE_PARAMS 
                             "Additional Dune player parameters separated by comma for information see: Dune SDK"
     IDS_STRING_ERR_NO_CHANNELS_SEL 
@@ -2196,7 +2198,7 @@ END
 STRINGTABLE
 BEGIN
     IDS_STRING_EDIT_PLUGIN_CLASS_NAME 
-                            "PHP class name used to override default_config class methods. In case when need to write our own implementation of base methods for the plugin. PHP script must be placed in the 'dune_plugin\\configs' folder. By default used 'default_config' class name."
+                            "PHP class name used to override default_config class methods. In case when need to write our own implementation of base methods for the plugin. PHP script must be placed in the 'dune_plugin\configs' folder. By default used 'default_config' class name."
     IDS_STRING_ENTRY        "Entry"
     IDS_STRING_VALUE        "Value"
     IDS_STRING_BUTTON_EDIT_MANIFEST 
@@ -2251,6 +2253,10 @@ END
 STRINGTABLE
 BEGIN
     IDS_STRING_CHECK_LOCKED "Lock channel for update"
+    IDS_STRING_CHECK_LEGACY_PLUGIN 
+                            "Create the legacy plugin for firmware older than r22.\nWithout the check mark the new plugin for firmware r22 and newer is created."
+    IDS_STRING_ASK_PLUGIN_KIND 
+                            "The editor now creates two kinds of plugins: the new one for firmware r22 and newer and the legacy one for older firmware.\n\nDo all your Dune HD boxes have firmware r22 or newer?\n\nYes - existing accounts get the new plugin.\nNo - existing accounts keep the legacy plugin.\n\nThe kind can be changed in the settings of every account."
 END
 
 #endif    // English (United States) resources

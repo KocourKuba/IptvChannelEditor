@@ -561,7 +561,7 @@
     <None Include="res\IPTVChannelEditor.rc2">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="dune_plugin\changelog.md" />
+    <None Include="changelog.md" />
     <None Include="Readme.md" />
     <None Include="PropertySheet.props" />
     <None Include="make_icon_package.cmd" />

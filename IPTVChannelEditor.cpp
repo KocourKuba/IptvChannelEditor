@@ -391,6 +391,8 @@ BOOL CIPTVChannelEditorApp::InitInstance()
 		return FALSE;
 	}
 
+	AskPluginKind();
+
 	int res = CheckPluginConsistency(m_bDev);
 
 	// cleanup old files
@@ -610,16 +612,26 @@ int CIPTVChannelEditorApp::CheckPluginConsistency(bool isDev)
 		return 2;
 	}
 
-	// Iterate <tv_category> nodes
+	bool downloaded = false;
+	// Iterate <file> nodes
 	for (auto file_node = pkg_node->first_node("file"); file_node != nullptr; file_node = file_node->next_sibling("file"))
 	{
 		const auto& name = rapidxml::get_value_wstring(file_node->first_attribute("name"));
-		if (name != utils::PLUGIN_PACKAGE && name != utils::PICONS_PACKAGE) continue;
+		if (name != utils::PLUGIN_PACKAGE && name != utils::PLUGIN_LEGACY_PACKAGE && name != utils::PICONS_PACKAGE) continue;
 
 		int crc = rapidxml::get_value_int(file_node->first_attribute("hash"));
 		const auto& target = GetAppPath(name.c_str());
 		if (!std::filesystem::exists(target) || file_crc32(target) != crc)
 		{
+			const auto& cached = GetAppPath(utils::UPDATES_FOLDER) + name;
+			if (!downloaded && (!std::filesystem::exists(cached) || file_crc32(cached) != crc))
+			{
+				// package was not downloaded with the update
+				downloaded = true;
+				LOG_PROTOCOL(std::format(L"Package {:s} is missing, try to download", name));
+				RequestToUpdateServer(L"download");
+			}
+
 			std::error_code err;
 			std::filesystem::copy(GetAppPath(utils::UPDATES_FOLDER) + name, target, std::filesystem::copy_options::overwrite_existing, err);
 			if (err.value() != 0)
@@ -843,8 +855,8 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 	constexpr auto skip = std::filesystem::copy_options::skip_existing;
 
 	// extract plugin package
-	const auto& plugin_dir = utils::PLUGIN_ROOT;
-	const auto& plugin_root = std::filesystem::temp_directory_path() / utils::PLUGIN_ROOT;
+	const auto& plugin_dir = creds->legacy_plugin ? utils::PLUGIN_LEGACY_ROOT : utils::PLUGIN_ROOT;
+	const auto& plugin_root = std::filesystem::temp_directory_path() / plugin_dir;
 	auto dir_status = std::filesystem::symlink_status(plugin_dir).type();
 
 	// cleanup if exist
@@ -857,6 +869,20 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 #endif // _DEBUG
 	{
 		std::filesystem::copy(plugin_dir, plugin_root, recursive_copy | overwrite, err);
+		if (err.value() == 0)
+		{
+			// files common for both plugins are stored in the repository root, plugin_dir can be a link to the repository
+			const auto& source_root = std::filesystem::canonical(std::filesystem::path(plugin_dir).parent_path(), err).parent_path();
+			if (err.value() == 0)
+			{
+				std::filesystem::copy(source_root / utils::PLUGINS_IMAGE_FOLDER, plugin_root / utils::PLUGINS_IMAGE_FOLDER, recursive_copy | overwrite, err);
+			}
+			if (err.value() == 0)
+			{
+				std::filesystem::copy_file(source_root / utils::CHANGELOG_NAME, plugin_root / utils::CHANGELOG_NAME, overwrite, err);
+			}
+		}
+
 		if (err.value() != 0)
 		{
 			const auto& msg = load_string_resource_fmt(IDS_STRING_ERR_COPY, err.value(), plugin_dir, plugin_root.wstring());
@@ -874,7 +900,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 	else
 	{
 		auto& extractor = m_archiver.GetExtractor();
-		const auto& plugin_package = GetAppPath(utils::PLUGIN_PACKAGE);
+		const auto& plugin_package = GetAppPath(creds->legacy_plugin ? utils::PLUGIN_LEGACY_PACKAGE : utils::PLUGIN_PACKAGE);
 		extractor.SetArchivePath(plugin_package);
 		extractor.DetectCompressionFormat();
 		if (!extractor.ExtractArchive(plugin_root))
@@ -1715,6 +1741,49 @@ void ConvertAccounts()
 		GetConfig().delete_setting(false, REG_PROFILE_ID);
 		GetConfig().delete_setting(false, REG_EMBED_INFO);
 		GetConfig().delete_setting(false, REG_CREDENTIALS);
+	}
+
+	GetConfig().set_plugin_type(old_plugin_type);
+}
+
+void AskPluginKind()
+{
+	constexpr auto key = "legacy_plugin";
+	const auto old_plugin_type = GetConfig().get_plugin_type();
+
+	std::map<std::string, nlohmann::json> accounts;
+	for (const auto& pair : GetPluginFactory().get_all_configs())
+	{
+		GetConfig().set_plugin_type(pair.first);
+		const auto& data = GetConfig().get_string(false, REG_ACCOUNT_DATA);
+		if (data.empty()) continue;
+
+		auto creds = nlohmann::json::parse(utils::utf16_to_utf8(data), nullptr, false);
+		if (creds.is_discarded() || !creds.is_array()) continue;
+
+		if (std::any_of(creds.begin(), creds.end(), [key](const auto& item) { return item.is_object() && !item.empty() && !item.contains(key); }))
+		{
+			accounts.emplace(pair.first, std::move(creds));
+		}
+	}
+
+	if (!accounts.empty())
+	{
+		const int legacy = AfxMessageBox(IDS_STRING_ASK_PLUGIN_KIND, MB_YESNO | MB_ICONQUESTION) == IDYES ? 0 : 1;
+		for (auto& [type, creds] : accounts)
+		{
+			for (auto& item : creds)
+			{
+				if (item.is_object() && !item.empty() && !item.contains(key))
+				{
+					item[key] = legacy;
+				}
+			}
+
+			GetConfig().set_plugin_type(type);
+			GetConfig().set_string(false, REG_ACCOUNT_DATA, utils::utf8_to_utf16(nlohmann::to_string(creds)));
+		}
+		GetConfig().SaveSettings();
 	}
 
 	GetConfig().set_plugin_type(old_plugin_type);

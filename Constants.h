@@ -180,6 +180,7 @@ constexpr auto REPL_TYPE               = L"{TYPE}";          // Plugin type temp
 constexpr auto REPL_NAME               = L"{NAME}";          // Plugin name template, used to compile plugin file/package
 constexpr auto REPL_COMMENT            = L"{COMMENT}";       // Account comment, used to compile plugin file/package
 constexpr auto REPL_VERSION            = L"{VERSION}";       // Plugin version template, used to compile plugin file/package
+constexpr auto REPL_PLUGIN_KIND        = L"{PLUGIN_KIND}";   // new or legacy, used to compile plugin file/package
 constexpr auto REPL_VERSION_INDEX      = L"{VERSION_INDEX}"; // Plugin version index template, used to compile plugin file/package
 
 constexpr auto CU_START			       = L"${start}";

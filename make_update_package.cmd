@@ -68,15 +68,12 @@ copy "%ROOT%BugTrap\bin\%BUGTRAP%.dll"					"%build_pkg%" >nul
 copy "%ROOT%BugTrap\pkg\dbghelp.dll"					"%build_pkg%" >nul
 copy "%ROOT%defaults_%MAJOR%.%MINOR%.json"				"%build_pkg%" >nul
 copy "%ROOT%readme.md"									"%build_pkg%" >nul
-copy "%ROOT%dune_plugin\changelog.md"					"%build_pkg%" >nul
+copy "%ROOT%changelog.md"					"%build_pkg%" >nul
 
-copy "%ROOT%dune_plugin\changelog.md" 					"%pkg%\changelog.md" >nul
+copy "%ROOT%changelog.md" 					"%pkg%\changelog.md" >nul
 
-echo build dune_plugin package...
-del %build_pkg%\dune_plugin.pkg >nul 2>&1
-pushd dune_plugin
-7z a %build_pkg%\dune_plugin.pkg >nul
-popd
+call :build_plugin dune_plugin "%build_pkg%\dune_plugin.pkg"
+call :build_plugin dune_plugin_legacy "%build_pkg%\dune_plugin_legacy.pkg"
 
 echo build picons package...
 del %build_pkg%\picons.pkg >nul 2>&1
@@ -103,6 +100,7 @@ call :add_node changelog.md
 call :add_node Readme.md
 call :add_node defaults_%MAJOR%.%MINOR%.json
 call :add_node dune_plugin.pkg
+call :add_node dune_plugin_legacy.pkg
 call :add_node picons.pkg
 call :add_node ChannelsLists.pkg
 echo ^</package^> >>update.xml
@@ -118,6 +116,7 @@ echo changelog.md					>>packing.lst
 echo Readme.md						>>packing.lst
 echo defaults_%MAJOR%.%MINOR%.json	>>packing.lst
 echo dune_plugin.pkg				>>packing.lst
+echo dune_plugin_legacy.pkg		>>packing.lst
 echo picons.pkg						>>packing.lst
 echo ChannelsLists.pkg				>>packing.lst
 
@@ -171,6 +170,16 @@ git tag %FULL_VER%
 git push --force --tags  -- "github" master:master
 
 echo done!
+goto :EOF
+
+:build_plugin
+echo build %1 package...
+del "%~2" >nul 2>&1
+pushd %1
+7z a -mtm=off "%~2" >nul
+popd
+rem files common for both plugins
+7z a -mtm=off "%~2" plugins_image changelog.md >nul
 goto :EOF
 
 :add_node

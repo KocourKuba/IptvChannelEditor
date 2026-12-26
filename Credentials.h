@@ -127,6 +127,7 @@ public:
 		SERIALIZE_STRUCT(j, c, domain_id);
 		SERIALIZE_STRUCT(j, c, api_domain_id);
 		SERIALIZE_STRUCT(j, c, embed);
+		SERIALIZE_STRUCT(j, c, legacy_plugin);
 		SERIALIZE_STRUCT(j, c, ch_list);
 		SERIALIZE_STRUCT(j, c, m_direct_links);
 		SERIALIZE_STRUCT(j, c, use_dropbox); //-V601
@@ -168,6 +169,7 @@ public:
 		SERIALIZE_STRUCT_P(j, c, domain_id);
 		SERIALIZE_STRUCT_P(j, c, api_domain_id);
 		SERIALIZE_STRUCT_P(j, c, embed);
+		SERIALIZE_STRUCT_P(j, c, legacy_plugin);
 		SERIALIZE_STRUCT_P(j, c, ch_list);
 		SERIALIZE_STRUCT_P(j, c, m_direct_links);
 		SERIALIZE_STRUCT_P(j, c, use_dropbox); //-V601
@@ -209,6 +211,8 @@ public:
 		DESERIALIZE_STRUCT(j, c, domain_id);
 		DESERIALIZE_STRUCT(j, c, api_domain_id);
 		DESERIALIZE_STRUCT(j, c, embed);
+		c.legacy_plugin = 1; // account saved before 10.0: works on any firmware
+		DESERIALIZE_STRUCT(j, c, legacy_plugin);
 		DESERIALIZE_STRUCT(j, c, ch_list);
 		DESERIALIZE_STRUCT(j, c, m_direct_links);
 		DESERIALIZE_STRUCT(j, c, use_dropbox);
@@ -250,6 +254,8 @@ public:
 		DESERIALIZE_STRUCT_P(j, c, domain_id);
 		DESERIALIZE_STRUCT_P(j, c, api_domain_id);
 		DESERIALIZE_STRUCT_P(j, c, embed);
+		c->legacy_plugin = 1; // account saved before 10.0: works on any firmware
+		DESERIALIZE_STRUCT_P(j, c, legacy_plugin);
 		DESERIALIZE_STRUCT_P(j, c, ch_list);
 		DESERIALIZE_STRUCT_P(j, c, m_direct_links);
 		DESERIALIZE_STRUCT_P(j, c, use_dropbox);
@@ -290,6 +296,7 @@ public:
 	int domain_id = 0; // zero based index
 	int api_domain_id = 0; // zero based index
 	int embed = 0;
+	int legacy_plugin = 0; // 1 - plugin for firmware older than r22
 
 	bool invalid = false;
 	bool use_dropbox = false;

@@ -61,6 +61,7 @@ protected:
 	afx_msg void OnBnClickedButtonRemove();
 	afx_msg void OnBnClickedButtonNewFromUrl();
 	afx_msg void OnBnClickedCheckEmbed();
+	afx_msg void OnBnClickedCheckLegacyPlugin();
 	afx_msg void OnBnClickedButtonEditConfig();
 	afx_msg void OnBnClickedButtonBrowseDirectLink();
 	afx_msg void OnBnClickedButtonBrowseUpdateDesc();
@@ -116,6 +117,7 @@ protected:
 	CButton m_wndRemove;
 	CButton m_wndNewFromUrl;
 	CButton m_wndEmbed;
+	CButton m_wndLegacyPlugin;
 	CButton m_wndEditConfig;
 	CButton m_wndUseDropboxUpdate;
 	CComboBox m_wndServers;

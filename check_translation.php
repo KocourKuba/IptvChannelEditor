@@ -36,7 +36,8 @@ function glob_recursive($base, $pattern, $flags = 0) {
     return $files;
 }
 
-$plugin_path = "dune_plugin";
+// usage: php check_translation.php [dune_plugin|dune_plugin_legacy]
+$plugin_path = isset($argv[1]) ? $argv[1] : "dune_plugin";
 $translation_path = "$plugin_path/translations";
 
 // load translations

@@ -525,6 +525,7 @@ std::wstring base_plugin::compile_name_template(std::wstring packed_name, const 
 	utils::string_replace_inplace<wchar_t>(packed_name, REPL_COMMENT, cred.get_comment());
 	utils::string_replace_inplace<wchar_t>(packed_name, REPL_VERSION, utils::utf8_to_utf16(std::string_view(STRPRODUCTVER)));
 	utils::string_replace_inplace<wchar_t>(packed_name, REPL_VERSION_INDEX, version_index);
+	utils::string_replace_inplace<wchar_t>(packed_name, REPL_PLUGIN_KIND, cred.legacy_plugin ? L"legacy" : L"new");
 
 	return packed_name;
 }
