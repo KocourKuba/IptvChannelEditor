@@ -10,6 +10,12 @@ class jellyfin_api
     // kept for compatibility
     const TVSHOWS = self::TVSHOWS_TYPE;
 
+    // the server of Mir Kino accepts only known clients and gives a promo clip instead of the movie
+    // to a user agent with 'DuneHD'
+    const CLIENT_NAME = 'Jellyfin for Android TV';
+    const CLIENT_VERSION = '0.20.3';
+    const USER_AGENT = 'Jellyfin for Android TV/0.20.3 via jellyfin-sdk-kotlin (OkHttp/5.3.2)';
+
     // keys of the access info array passed to login(), same as in ProIPTV
     const ACCESS_LOGIN = '{LOGIN}';
     const ACCESS_PASSWORD = '{PASSWORD}';
@@ -65,17 +71,21 @@ class jellyfin_api
     /**
      * @param Default_Dune_Plugin $plugin
      * @param string $baseUrl
-     * @param string $appVersion
      * @return void
      */
-    public function init($plugin, $baseUrl, $appVersion = '1.0.0')
+    public function init($plugin, $baseUrl)
     {
         $this->plugin = $plugin;
         $this->deviceId = get_serial_number();
         $this->baseUrl = rtrim($baseUrl, '/');
-        // the server of Mir Kino accepts only known clients
-        $this->base_auth_string = sprintf('MediaBrowser Client="Jellyfin Web", Device="dunehd", DeviceId="%s", Version="%s"',
-            $this->deviceId, $appVersion);
+        // the device is the full model name, as the Android TV client sends it; a quote would break the header
+        $device = get_dune_model();
+        if ($device === 'Unknown model') {
+            $device = 'Dune HD ' . get_product_id();
+        }
+        $device = str_replace(array('"', "\r", "\n"), array("'", ' ', ' '), $device);
+        $this->base_auth_string = sprintf('MediaBrowser Client="%s", Device="%s", DeviceId="%s", Version="%s"',
+            self::CLIENT_NAME, $device, $this->deviceId, self::CLIENT_VERSION);
         $this->curl_wrapper = new Curl_Wrapper();
     }
 
@@ -458,13 +468,14 @@ class jellyfin_api
     }
 
     /**
-     * Clear state of the previous request and apply timeouts from plugin settings
+     * Clear state of the previous request, apply timeouts from plugin settings and the user agent of the client
      *
      * @return void
      */
     private function reset_curl()
     {
         $this->curl_wrapper->reset();
+        $this->curl_wrapper->set_user_agent(self::USER_AGENT);
         $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30));
         $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120));
     }

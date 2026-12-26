@@ -1265,6 +1265,8 @@ class Default_Dune_Plugin implements DunePlugin
         }
         $param_pos = strpos($url, '|||dune_params');
         $url = $param_pos !== false ? substr($url, 0, $param_pos) : $url;
+        // the prefixes are known only to the Dune player
+        $url = preg_replace('#^(https?://)(?:ts|mp4)://#', '$1', $url);
         $cmd = 'am start -d ' . shell_quote($url) . ' -t "video/*" -a android.intent.action.VIEW 2>&1';
         hd_debug_print("play movie in the external player: $cmd");
         /** @var array $output */

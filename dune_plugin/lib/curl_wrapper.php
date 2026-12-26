@@ -61,6 +61,13 @@ class Curl_Wrapper
     private $is_post = false;
 
     /**
+     * User agent of the request, empty - the plugin user agent
+     *
+     * @var string
+     */
+    private $user_agent = '';
+
+    /**
      * @var int
      */
     private static $http_code;
@@ -96,6 +103,7 @@ class Curl_Wrapper
         $this->send_headers = array();
         $this->is_post = false;
         $this->post_data = null;
+        $this->user_agent = '';
         // options of the previous request (CURLOPT_INFILE...) must not turn the next one into an upload
         $this->options = array();
     }
@@ -103,6 +111,15 @@ class Curl_Wrapper
     public static function getInstance()
     {
         return new self();
+    }
+
+    /**
+     * @param string $user_agent empty - the plugin user agent
+     * @return void
+     */
+    public function set_user_agent($user_agent)
+    {
+        $this->user_agent = $user_agent;
     }
 
     /**
@@ -565,7 +582,7 @@ class Curl_Wrapper
         $config_data[] = "--max-redirs 5";
         $config_data[] = "--compressed";
         $config_data[] = "--write-out " . self::quote_config_value("RESPONSE_CODE: %{response_code}");
-        $config_data[] = "--user-agent " . self::quote_config_value(HD::get_dune_user_agent());
+        $config_data[] = "--user-agent " . self::quote_config_value(empty($this->user_agent) ? HD::get_dune_user_agent() : $this->user_agent);
         $config_data[] = "--url " . self::quote_config_value($url);
 
         foreach ($this->send_headers as $header) {
@@ -751,7 +768,7 @@ class Curl_Wrapper
         $opts[CURLOPT_FOLLOWLOCATION] = 1;
         $opts[CURLOPT_MAXREDIRS] = 5;
         $opts[CURLOPT_FILETIME] = 1;
-        $opts[CURLOPT_USERAGENT] = HD::get_dune_user_agent();
+        $opts[CURLOPT_USERAGENT] = empty($this->user_agent) ? HD::get_dune_user_agent() : $this->user_agent;
         $opts[CURLOPT_HEADERFUNCTION] = 'Curl_Wrapper::http_header_function';
         $opts[CURLOPT_ENCODING] = "";
 

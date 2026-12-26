@@ -38,7 +38,11 @@ DEALINGS IN THE SOFTWARE.
 #endif
 
 constexpr auto SESSION_TOKEN_TEMPLATE = "session_token_{:s}";
-constexpr auto AUTH_HEADER = R"(Authorization: MediaBrowser Client="IPTV Channel Editor", Device="PC", DeviceId="{:s}", Version="{:s}")";
+// the server accepts only known clients, others get 403
+constexpr auto AUTH_HEADER = R"(Authorization: MediaBrowser Client="Jellyfin Web", Device="Edge Chromium", DeviceId="{:s}", Version="10.11.10")";
+constexpr auto CLIENT_USER_AGENT = L"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
+constexpr auto DEVICE_ID_FILE = L"device_id";
+constexpr time_t DEVICE_ID_LIFETIME = 10LL * 365 * 24 * 3600;
 constexpr auto ACCEPT_JSON_HEADER = "Accept: application/json";
 constexpr auto ITEM_MOVIE = "Movie";
 constexpr auto ITEM_SERIES = "Series";
@@ -100,6 +104,19 @@ std::wstring get_stream_extension(const std::wstring& container)
 
 	return {};
 }
+
+// same as Jellyfin Web does: base64 of "user agent|time in ms", '=' replaced by '1'
+std::string generate_device_id()
+{
+	const auto& now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
+	const auto& key = std::format("{:s}|{:d}", utils::utf16_to_utf8(CLIENT_USER_AGENT), now.count());
+
+	utils::CBase64Coder enc;
+	enc.Encode(key.c_str(), (int)key.size());
+	auto id = enc.GetResultAsString();
+	std::replace(id.begin(), id.end(), '=', '1');
+	return id;
+}
 }
 
 bool plugin_mirkino::get_vod_api_token(TemplateParams& params, std::string& api_token)
@@ -140,7 +157,19 @@ bool plugin_mirkino::login(const TemplateParams& params, bool force /*= false*/)
 		user_id.clear();
 	}
 
-	device_id = utils::utf8_to_utf16(utils::md5_hash_hex(params.creds->login));
+	// generated once and then kept, as the browser keeps it in the local storage
+	if (device_id.empty())
+	{
+		auto id = get_file_cookie(DEVICE_ID_FILE);
+		if (id.empty())
+		{
+			id = generate_device_id();
+			set_file_cookie(DEVICE_ID_FILE, id, time(nullptr) + DEVICE_ID_LIFETIME);
+			// saved session belongs to another device
+			force = true;
+		}
+		device_id = utils::utf8_to_utf16(id);
+	}
 
 	if (force)
 	{
@@ -220,7 +249,7 @@ bool plugin_mirkino::login(const TemplateParams& params, bool force /*= false*/)
 
 std::vector<std::string> plugin_mirkino::build_headers(bool auth) const
 {
-	auto authorization = std::format(AUTH_HEADER, utils::utf16_to_utf8(device_id), STRPRODUCTVER);
+	auto authorization = std::format(AUTH_HEADER, utils::utf16_to_utf8(device_id));
 	if (auth && !access_token.empty())
 	{
 		authorization += std::format(R"(, Token="{:s}")", access_token);
@@ -232,6 +261,7 @@ std::vector<std::string> plugin_mirkino::build_headers(bool auth) const
 nlohmann::json plugin_mirkino::jellyfin_request(utils::http_request& req) const
 {
 	nlohmann::json result;
+	req.user_agent = CLIENT_USER_AGENT;
 	if (utils::DownloadFile(req))
 	{
 		JSON_ALL_TRY

@@ -99,15 +99,21 @@ class mirkino_config extends default_config
         if (safe_get_value($source, 'SupportsDirectStream', false)) {
             // original file as is: no load on server, all audio tracks are selectable in player.
             // HLS is not used when possible, it fails for alternate versions (other qualities) of the movie
-            $url = $jfc->getStreamUrl($media_url->id, $query, self::get_stream_extension(safe_get_value($source, 'Container', '')));
+            $url = $jfc->getStreamUrl($media_url->id, $query);
+            hd_debug_print("Stream url: $url", true);
+            // ts:// and no file extension: for an http file r25 probes the url with its own ffmpeg and a fixed
+            // 'DuneHD' user agent before the player starts (dune_params http_headers do not reach it) and takes the
+            // picture window from that answer.
+            $url = preg_replace(TS_REPL_PATTERN, '$1ts://$2', $url);
         } else {
             $query['AudioCodec'] = self::HLS_AUDIO_CODECS;
             $url = $jfc->getPlayUrlMaster($media_url->id, $query);
+            hd_debug_print("Stream url: $url", true);
+            $url = HD::make_ts($url);
         }
-        hd_debug_print("Stream url: $url", true);
 
-        $url = $this->UpdateVodUrlParams(HD::make_ts($url));
-        return $this->UpdateDuneParams($url, Plugin_Constants::HLS);
+        $url = $this->UpdateDuneParams($this->UpdateVodUrlParams($url), Plugin_Constants::HLS);
+        return self::set_stream_user_agent($url, jellyfin_api::USER_AGENT);
     }
 
     /**
@@ -417,7 +423,7 @@ class mirkino_config extends default_config
 
         unset($this->jfc);
         $jfc = new jellyfin_api();
-        $jfc->init($this->plugin, $vod_url, $this->plugin_info['app_version']);
+        $jfc->init($this->plugin, $vod_url);
 
         // saved session: hash|token|user_id
         list($saved_hash, $token, $user_id) = explode('|', $this->plugin->get_credentials(Ext_Params::M_S_TOKEN)) + array('', '', '');
@@ -550,25 +556,32 @@ class mirkino_config extends default_config
     }
 
     /**
-     * Extension for the direct stream url. Jellyfin reports container as ffprobe format names,
-     * for example "mov,mp4,m4a,3gp,3g2,mj2" or "matroska,webm"
+     * Set the User-Agent header in the dune_params of the url, a custom one is replaced.
+     * In http_headers a single comma separates the headers, a comma inside of a value is doubled
      *
-     * @param string $container
+     * @param string $url
+     * @param string $user_agent
      * @return string
      */
-    protected static function get_stream_extension($container)
+    protected static function set_stream_user_agent($url, $user_agent)
     {
-        $formats = explode(',', strtolower($container));
-        if (in_array('mp4', $formats)) {
-            return 'mp4';
+        list($stream_url, $dune_params) = explode(HD::DUNE_PARAMS_MAGIC, $url, 2) + array('', '');
+
+        $headers = '';
+        $params = array();
+        foreach (preg_split('/(?<!,),(?!,)/', $dune_params, -1, PREG_SPLIT_NO_EMPTY) as $param) {
+            if (strpos(ltrim($param), 'http_headers:') === 0) {
+                $headers = rawurldecode(substr(ltrim($param), strlen('http_headers:')));
+            } else {
+                $params[] = $param;
+            }
         }
-        if (in_array('matroska', $formats) || in_array('mkv', $formats)) {
-            return 'mkv';
-        }
-        if (in_array('mov', $formats)) {
-            return 'mov';
-        }
-        return '';
+
+        $headers = trim(preg_replace('/(?:^|(?<!,),(?!,))User-Agent:.*?(?=(?<!,),(?!,)|$)/i', '', $headers), ',');
+        $headers = ($headers === '' ? '' : "$headers,") . "User-Agent: $user_agent";
+        $params[] = 'http_headers:' . rawurlencode($headers);
+
+        return $stream_url . HD::DUNE_PARAMS_MAGIC . implode(',', $params);
     }
 
     /**
