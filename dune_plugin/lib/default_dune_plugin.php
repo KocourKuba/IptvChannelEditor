@@ -392,7 +392,7 @@ class Default_Dune_Plugin implements DunePlugin
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * The media library can be shown in NewUI, as an item of the top menu (r25+)
+     * The media library can be shown in NewUI (r25+): the item of the top menu, the search called by other plugins
      *
      * @return bool
      */
@@ -414,7 +414,7 @@ class Default_Dune_Plugin implements DunePlugin
             // the pane of the top menu item
             $screen_id = Starnet_Vod_Catalog_Screen::ID;
         } else if (Starnet_Vod::is_newui_url($media_url)) {
-            // opened from that pane, the classic interface opens the classic screens
+            // opened from that pane or by the search of other plugins, the classic interface opens the classic screens
             if ($screen_id === Starnet_Vod_List_Screen::ID) {
                 $screen_id = Starnet_Vod_Rows_Screen::ID;
             } else if ($screen_id === Starnet_Vod_Movie_Screen::ID) {

@@ -25,7 +25,7 @@ class Starnet_Vod_List_Screen extends Abstract_Regular_Screen
      *
      * @param Default_Dune_Plugin $plugin
      * @param string $search_string plain string or json encoded array with title and original_title
-     * @param bool $newui the search of the NewUI media library
+     * @param bool $newui the search of the NewUI media library or of other plugins
      * @return array
      */
     public static function make_search_action($plugin, $search_string, $newui = false)

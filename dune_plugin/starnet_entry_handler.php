@@ -194,6 +194,7 @@ class Starnet_Entry_Handler implements User_Input_Handler
     /**
      * Search in VOD called by other plugins (Play in apps) through public_actions/vod_search.
      * Param: search - plain string or json encoded array with title, original_title (results of both are merged)
+     * The found movies open in the NewUI view when NewUI is on (r25+), otherwise in the classic one
      *
      * @param object $user_input
      * @return array
@@ -250,7 +251,7 @@ class Starnet_Entry_Handler implements User_Input_Handler
             }
         }
 
-        return Starnet_Vod_List_Screen::make_search_action($this->plugin, $search_string);
+        return Starnet_Vod_List_Screen::make_search_action($this->plugin, $search_string, $this->plugin->is_vod_newui_supported());
     }
 
     private function get_resume_mediaurl()
