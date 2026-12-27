@@ -641,6 +641,29 @@ time_t parse_xmltv_date(const char* sz_date, size_t full_len)
 	return result;
 }
 
+bool AskSendCrashReport(const wchar_t* text, const wchar_t* title)
+{
+	struct Question
+	{
+		const wchar_t* text;
+		const wchar_t* title;
+	} question{ text, title };
+
+	HANDLE hThread = CreateThread(nullptr, 0, [](LPVOID param) -> DWORD
+								  {
+									  const auto* q = static_cast<const Question*>(param);
+									  return MessageBoxW(nullptr, q->text, q->title, MB_YESNO | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+								  }, &question, 0, nullptr);
+	if (!hThread)
+		return false;
+
+	DWORD answer = IDNO;
+	WaitForSingleObject(hThread, INFINITE);
+	GetExitCodeThread(hThread, &answer);
+	CloseHandle(hThread);
+	return answer == IDYES;
+}
+
 std::wstring& ensure_backslash(std::wstring& src)
 {
 	if (!src.empty() && src.ends_with('\\'))

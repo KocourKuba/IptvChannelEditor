@@ -1,4 +1,4 @@
-/*
+﻿/*
 IPTV Channel Editor
 
 The MIT License (MIT)
@@ -110,6 +110,18 @@ std::wstring GetAppPath(const wchar_t* szSubFolder = nullptr)
 	return std::filesystem::absolute(fileName);
 }
 
+static void CALLBACK AskSendReport(INT_PTR)
+{
+	const bool is_russian = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN;
+	const wchar_t* text = is_russian
+		? L"В программе произошёл сбой. Отправить отчёт об ошибке разработчику?\n\nОтчёт содержит сведения о программе и системе."
+		: L"The program has crashed. Send the error report to the developer?\n\nThe report contains information about the program and the system.";
+	if (!utils::AskSendCrashReport(text, L"IPTV Channel Editor Updater"))
+	{
+		BT_SetActivityType(BTA_SAVEREPORT);
+	}
+}
+
 static void SetupExceptionHandler()
 {
 	// Setup exception handler
@@ -126,8 +138,11 @@ static void SetupExceptionHandler()
 						| MiniDumpWithUnloadedModules);
 
 	BT_SetAppName(std::format(L"Updater{:d}_{:d}_{:d}", MAJOR, MINOR, BUILD).c_str());
-	BT_SetFlags(BTF_DETAILEDMODE | BTF_LISTPROCESSES | BTF_ATTACHREPORT | BTF_SHOWADVANCEDUI | BTF_INTERCEPTSUEF);
-	BT_SetActivityType(BTA_SHOWUI);
+	BT_SetFlags(BTF_DETAILEDMODE | BTF_LISTPROCESSES | BTF_ATTACHREPORT | BTF_INTERCEPTSUEF | BTF_HTTPPUT);
+	// the report is sent if the user agrees, otherwise or if sending fails it is saved to the application folder
+	BT_SetActivityType(BTA_SENDREPORT);
+	BT_SetPreErrHandler(AskSendReport, 0);
+	BT_SetSupportServer(utils::CRASH_REPORT_SERVER, 443);
 	BT_SetDumpType(dwDumpType);
 	BT_SetReportFilePath(GetAppPath().c_str());
 	// required for VS 2005 & 2008

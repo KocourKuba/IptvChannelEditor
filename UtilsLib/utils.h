@@ -101,8 +101,13 @@ static constexpr auto UPDATES_FOLDER = L"Updates\\";
 static constexpr auto UPDATE_NAME = L"update.xml";
 static constexpr auto UPDATE_NAME_DEV = L"updatedev.xml";
 static constexpr auto UPDATE_SERVER1 = L"http://iptv.proiptv.info/update_editor";
+static constexpr auto CRASH_REPORT_SERVER = L"https://iptv.proiptv.info/upload/";
 //static constexpr auto UPDATE_SERVER2 = L"http://igores.ru/sharky72";
 
+
+// Yes/No question from the crash handler. The message box has its own thread,
+// so the window procedures of the crashed thread are not called while it is open.
+bool AskSendCrashReport(const wchar_t* text, const wchar_t* title);
 
 // simulation of Windows GetTickCount()
 std::chrono::milliseconds ChronoGetTickCount();

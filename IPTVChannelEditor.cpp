@@ -66,6 +66,27 @@ static LPCTSTR g_sz_Run_GUID = _T("Global\\IPTVChannelEditor.{E4DC62B5-45AD-47AA
 static HANDLE g_hAppRunningMutex = nullptr;
 std::string g_szServerPath = "http://iptv.proiptv.info";
 
+// The release build always has the dll next to the exe, also with /Dev (it changes only DEV_PATH)
+static std::wstring GetPackDllPath()
+{
+#ifdef _DEBUG
+	return GetDevAppPath(CIPTVChannelEditorApp::PACK_DLL_PATH.c_str()) + PACK_DLL;
+#else
+	return GetAppPath(CIPTVChannelEditorApp::PACK_DLL_PATH.c_str()) + PACK_DLL;
+#endif // _DEBUG
+}
+
+static void CALLBACK AskSendReport(INT_PTR)
+{
+	// no heap here, it can be damaged by the crash
+	wchar_t text[1024]{};
+	LoadStringW(AfxGetResourceHandle(), IDS_STRING_ASK_SEND_REPORT, text, _countof(text));
+	if (!utils::AskSendCrashReport(text, L"IPTV Channel Editor"))
+	{
+		BT_SetActivityType(BTA_SAVEREPORT);
+	}
+}
+
 static void SetupExceptionHandler()
 {
 	// Setup exception handler
@@ -82,8 +103,11 @@ static void SetupExceptionHandler()
 						| MiniDumpWithUnloadedModules);
 
 	BT_SetAppName(std::format(L"IPTVChannelEditor_v{:d}_{:d}_{:d}", MAJOR, MINOR, BUILD).c_str());
-	BT_SetFlags(BTF_DETAILEDMODE | BTF_LISTPROCESSES | BTF_ATTACHREPORT | BTF_SHOWADVANCEDUI | BTF_INTERCEPTSUEF);
-	BT_SetActivityType(BTA_SAVEREPORT);
+	BT_SetFlags(BTF_DETAILEDMODE | BTF_LISTPROCESSES | BTF_ATTACHREPORT | BTF_INTERCEPTSUEF | BTF_HTTPPUT);
+	// the report is sent if the user agrees, otherwise or if sending fails it is saved to the application folder
+	BT_SetActivityType(BTA_SENDREPORT);
+	BT_SetPreErrHandler(AskSendReport, 0);
+	BT_SetSupportServer(utils::CRASH_REPORT_SERVER, 443);
 	BT_SetDumpType(dwDumpType);
 	BT_SetReportFilePath(GetAppPath().c_str());
 	const auto& export_path = std::filesystem::temp_directory_path().wstring() + L"\\export.reg";
@@ -251,12 +275,7 @@ BOOL CIPTVChannelEditorApp::InitInstance()
 		g_hAppRunningMutex = CreateMutex(nullptr, FALSE, g_sz_Run_GUID);
 	}
 
-#ifdef _DEBUG
-	const auto& pack_dll = GetDevAppPath(CIPTVChannelEditorApp::PACK_DLL_PATH.c_str()) + PACK_DLL;
-#else
-	const auto& pack_dll = GetAppPath((CIPTVChannelEditorApp::PACK_DLL_PATH).c_str()) + PACK_DLL;
-#endif // _DEBUG
-
+	const auto& pack_dll = GetPackDllPath();
 	if (!std::filesystem::exists(pack_dll))
 	{
 		AfxMessageBox(IDS_STRING_ERR_DLL_MISSING, MB_OK | MB_ICONSTOP);
@@ -705,7 +724,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 									   bool noEmbed /*= false*/,
 									   bool noCustom /*= false*/)
 {
-	const std::wstring& pack_dll = GetAppPath((CIPTVChannelEditorApp::DEV_PATH + CIPTVChannelEditorApp::PACK_DLL_PATH).c_str()) + PACK_DLL;
+	const std::wstring& pack_dll = GetPackDllPath();
 	if (!std::filesystem::exists(pack_dll))
 	{
 		if (showMessage)
@@ -870,18 +889,22 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 	constexpr auto skip = std::filesystem::copy_options::skip_existing;
 
 	// extract plugin package
-	const auto& plugin_dir = creds->legacy_plugin ? utils::PLUGIN_LEGACY_ROOT : utils::PLUGIN_ROOT;
-	const auto& plugin_root = std::filesystem::temp_directory_path() / plugin_dir;
-	auto dir_status = std::filesystem::symlink_status(plugin_dir).type();
+	const auto& plugin_folder = creds->legacy_plugin ? utils::PLUGIN_LEGACY_ROOT : utils::PLUGIN_ROOT;
+	const auto& plugin_root = std::filesystem::temp_directory_path() / plugin_folder;
+	std::wstring plugin_dir = plugin_folder;
+	const auto dir_status = std::filesystem::symlink_status(plugin_dir, err).type();
+	bool use_sources = dir_status == std::filesystem::file_type::junction || dir_status == std::filesystem::file_type::symlink;
+	if (theApp.m_bDev && std::filesystem::is_directory(GetDevAppPath(plugin_folder), err))
+	{
+		// started from the development tree, there is no plugin package next to the exe
+		plugin_dir = GetDevAppPath(plugin_folder);
+		use_sources = true;
+	}
 
 	// cleanup if exist
 	std::filesystem::remove_all(plugin_root, err);
 
-#ifdef _DEBUG
-	if (true)
-#else
-	if (dir_status == std::filesystem::file_type::junction || dir_status == std::filesystem::file_type::symlink)
-#endif // _DEBUG
+	if (use_sources)
 	{
 		std::filesystem::copy(plugin_dir, plugin_root, recursive_copy | overwrite, err);
 		if (err.value() == 0)
