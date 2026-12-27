@@ -308,34 +308,17 @@ class Starnet_Epfs_Handler
             }
         }
 
-        $group = self::get_vod_topmenu_group();
-        $items = array(array(
+        $changed = self::update_shell_topmenu(array(
             'type' => 'plugin',
             'name' => self::$epf_id,
             'epf_id' => self::VOD_EPF_ID,
-            'caption' => self::$plugin->config->plugin_info['app_caption'],
-            'left' => 50,
-        ));
-
-        // the sub items first: the shell reads them when it finds the group
-        $changed = self::write_file_if_changed(self::get_vod_topmenu_items_path(),
-            json_format_readable(array('rows_menu_items' => $items)));
-
-        return self::update_shell_topmenu(array(
-            'type' => 'group',
-            'name' => $group,
             // the translations of a plugin are in the dictionary of the shell as <plugin>_plugin_<key>
             'caption_t_key' => self::$epf_id . '_plugin_plugin_vod',
             'icon_url' => 'plugin_file://%' . self::$epf_id . '%/img/vod_logo.png',
             'left' => 50,
-            // a strip of text items
-            'sub_height' => 100,
-            'sub_small_icon_height' => 0,
-            'sub_caption_with_small_icon' => false,
-            'sub_items_from_file' => true,
-            // the shell requires the sub items of a group; they are used only when the file above is missing
-            'sub_items' => $items,
-        )) || $changed;
+        ));
+        safe_unlink(self::get_vod_topmenu_items_path());
+        return $changed;
     }
 
     /**
@@ -345,7 +328,6 @@ class Starnet_Epfs_Handler
      */
     public static function remove_vod_topmenu()
     {
-        // the group first: an item without its file would show the sub items of its own config line
         $removed = self::update_shell_topmenu(null);
         safe_unlink(self::get_vod_topmenu_items_path());
         safe_unlink(self::get_epfs_path(self::VOD_EPF_ID));
@@ -454,6 +436,8 @@ class Starnet_Epfs_Handler
     }
 
     /**
+     * The first test builds of 10.0 added a group with this name and a file with its only sub item
+     *
      * @return string
      */
     private static function get_vod_topmenu_group()
@@ -470,10 +454,10 @@ class Starnet_Epfs_Handler
     }
 
     /**
-     * Adds, replaces or removes the own group in the top menu file of the shell: it goes after the TV item, the other
+     * Adds, replaces or removes the own item in the top menu file of the shell: it goes after the TV item, the other
      * items stay as they are. The file is only rewritten, never removed, other plugins keep their items there
      *
-     * @param array|null $item the group, null to remove it
+     * @param array|null $item the item, null to remove it
      * @return bool true - the file has been changed
      */
     private static function update_shell_topmenu($item)
@@ -495,7 +479,12 @@ class Starnet_Epfs_Handler
         $items = array();
         $tv_pos = 0;
         foreach ($config->rows_menu_items as $menu_item) {
-            if (isset($menu_item->type, $menu_item->name) && $menu_item->type === 'group' && $menu_item->name === $group) continue;
+            if (isset($menu_item->type, $menu_item->name)) {
+                if ($menu_item->type === 'group' && $menu_item->name === $group) continue;
+
+                if ($menu_item->type === 'plugin' && $menu_item->name === self::$epf_id
+                    && isset($menu_item->epf_id) && $menu_item->epf_id === self::VOD_EPF_ID) continue;
+            }
 
             $items[] = $menu_item;
             // the TV item of the shell, not an item of another plugin with the same epf_id
