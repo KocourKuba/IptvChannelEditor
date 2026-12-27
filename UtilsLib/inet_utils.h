@@ -83,6 +83,7 @@ struct http_request
 	std::string post_data;
 	std::wstring error_message;
 	bool verb_post = false;
+	int status_code = 0; // http status of the last response, 0 - no response or it is taken from cache
 	std::stringstream body;
 	std::stop_token stop_token;
 	std::function<void(const progress_info&)> progress_callback = nullptr;

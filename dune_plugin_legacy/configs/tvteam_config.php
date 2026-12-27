@@ -21,6 +21,18 @@ class tvteam_config extends default_config
     protected $packages = array();
 
     /**
+     * The media library of the provider is supported by the new plugin only, the config file is common
+     *
+     * @inheritDoc
+     */
+    public function load_config_parameters()
+    {
+        parent::load_config_parameters();
+        $this->features[Plugin_Constants::VOD_ENGINE] = "None";
+        $this->features[Plugin_Constants::VOD_FILTER_SUPPORTED] = false;
+    }
+
+    /**
      * @inheritDoc
      */
     public function set_server_id($server)

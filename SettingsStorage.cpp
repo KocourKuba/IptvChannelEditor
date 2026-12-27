@@ -124,7 +124,8 @@ static std::set<std::wstring> all_settings_keys = {
 	REG_CUSTOM_XMLTV_SOURCE,
 	REG_EPG_ID_IDX,
 	REG_EPG_SOURCE_IDX,
-	REG_HIGHLIGHT_STREAM
+	REG_HIGHLIGHT_STREAM,
+	REG_VOD_TOKENS
 };
 
 void SettingsStorage::SaveSettings()

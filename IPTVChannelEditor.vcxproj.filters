@@ -195,6 +195,9 @@
     <ClInclude Include="NewConfigDlg.h">
       <Filter>Header Files\Dialogs</Filter>
     </ClInclude>
+    <ClInclude Include="VodCodeDlg.h">
+      <Filter>Header Files\Dialogs</Filter>
+    </ClInclude>
     <ClInclude Include="MenuEdit.h">
       <Filter>Header Files\Controls</Filter>
     </ClInclude>
@@ -441,6 +444,9 @@
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="NewConfigDlg.cpp">
+      <Filter>Source Files\Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="VodCodeDlg.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="MenuEdit.cpp">

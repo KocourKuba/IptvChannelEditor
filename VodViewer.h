@@ -83,6 +83,7 @@ private:
 	void LoadPlaylist(bool use_cache = true);
 	void LoadM3U8Playlist(bool use_cache = true);
 	void LoadJsonPlaylist(bool use_cache = true);
+	bool AuthorizeVod(TemplateParams& params);
 	void FillCategories();
 	void FillSeasons(const std::shared_ptr<vod_movie_def>& movie);
 	void FillEpisodes(const std::shared_ptr<vod_movie_def>& movie);

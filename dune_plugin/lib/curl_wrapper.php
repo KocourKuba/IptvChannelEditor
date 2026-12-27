@@ -83,6 +83,13 @@ class Curl_Wrapper
     private static $error_desc;
 
     /**
+     * Body of the last response with an error http code
+     *
+     * @var string
+     */
+    private static $error_response = '';
+
+    /**
      * @var array|null
      */
     private static $http_response_headers = null;
@@ -283,6 +290,13 @@ class Curl_Wrapper
         return self::$error_desc;
     }
 
+    /**
+     * @return string
+     */
+    public function get_error_response()
+    {
+        return self::$error_response;
+    }
 
     /////////////////////////////////////////////////////////////
     /// static functions
@@ -519,6 +533,7 @@ class Curl_Wrapper
         self::$error_no = 0;
         self::$error_desc = '';
         self::$http_response_headers = null;
+        self::$error_response = '';
 
         $opts[CURLOPT_URL] = $url;
         $opts[CURLOPT_SSL_VERIFYPEER] = 0;
@@ -631,6 +646,7 @@ class Curl_Wrapper
         if (self::$http_code < 200 || (self::$http_code >= 300 && self::$http_code != 301 && self::$http_code != 304)) {
             hd_debug_print("HTTP request failed (" . self::$http_code . ")");
             hd_debug_print("HTTP response " . $content);
+            self::$error_response = is_string($content) ? $content : '';
             safe_unlink($tmp_file);
             return false;
         }

@@ -247,6 +247,11 @@ class Starnet_Vod_Catalog_Screen extends Starnet_Vod_Rows_Screen
         }
 
         if ($tail === self::ITEM_NOTE) {
+            $auth_action = $this->get_auth_action();
+            if (!is_null($auth_action)) {
+                return $auth_action;
+            }
+
             $this->ensure_catalog_rows();
             // the row is not loaded: the next view asks for it again. A row that is not known is the note of a pane
             // without the catalog
@@ -289,13 +294,22 @@ class Starnet_Vod_Catalog_Screen extends Starnet_Vod_Rows_Screen
         $this->clear_catalog();
 
         if (is_null($this->plugin->vod->get_categories())) {
-            return Action_Factory::show_title_dialog(TR::t('err_load_vod'));
+            $auth_action = $this->get_auth_action();
+            return is_null($auth_action) ? Action_Factory::show_title_dialog(TR::t('err_load_vod')) : $auth_action;
         }
 
         // the row list of the saved pane stays after an invalidation, so the pane is saved again
         return Starnet_Epfs_Handler::store_vod_epf($plugin_cookies)
             ? Action_Factory::reread_all_epfs(true, Action_Factory::invalidate_folders(array(), null, true))
             : Action_Factory::invalidate_folders(array(), null, true);
+    }
+
+    /**
+     * @return array|null the dialog that asks the one-time code, the catalog is read again after it
+     */
+    protected function get_auth_action()
+    {
+        return $this->plugin->config->get_vod_auth_action(User_Input_Handler_Registry::create_action($this, ACTION_RELOAD));
     }
 
     /**

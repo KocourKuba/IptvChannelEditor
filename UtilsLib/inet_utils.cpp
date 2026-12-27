@@ -110,6 +110,7 @@ bool CrackUrl(const std::wstring& url, CrackedUrl* st /*= nullptr*/)
 bool DownloadFile(http_request& request)
 {
 	request.error_message.clear();
+	request.status_code = 0;
 	if (request.url.empty())
 	{
 		return false;
@@ -277,6 +278,8 @@ bool DownloadFile(http_request& request)
 				break;
 			}
 
+			request.status_code = static_cast<int>(dwStatusCode);
+
 			dwSize = 0;
 			BOOL bRes = WinHttpQueryHeaders(hRequest,
 											WINHTTP_QUERY_RAW_HEADERS_CRLF,
@@ -380,6 +383,7 @@ bool DownloadFile(http_request& request)
 				}
 
 				case 200:
+				case 201:
 				{
 					request.max_redirect = 5;
 					bResults = true;

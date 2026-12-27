@@ -776,6 +776,8 @@ void CIPTVChannelEditorDlg::SwitchPlugin()
 	m_plugin->configure_plugin();
 	m_plugin->configure_provider_plugin();
 
+	m_wndBtnVod.ShowWindow(m_plugin->is_vod_available(*cur_account) ? SW_SHOW : SW_HIDE);
+
 	TemplateParams params
 	{
 		.creds = cur_account
@@ -797,8 +799,6 @@ void CIPTVChannelEditorDlg::SwitchPlugin()
 	}
 
 	const auto& streams = m_plugin->get_supported_streams();
-
-	m_wndBtnVod.ShowWindow(m_plugin->get_vod_engine() != VodEngine::enNone ? SW_SHOW : SW_HIDE);
 
 	// saved value is a stream type (item data), not a combobox index
 	int saved_type = GetConfig().get_int(false, REG_STREAM_TYPE, 0);
@@ -1689,6 +1689,7 @@ void CIPTVChannelEditorDlg::FillTreeChannels(LPCWSTR select /*= nullptr*/)
 	m_channelsTreeMap.clear();
 	m_categoriesTreeMap.clear();
 
+	const bool vod_available = m_plugin->is_vod_available(*GetCurrentAccount());
 	for (auto& [key, value] : m_categoriesMap)
 	{
 		TVINSERTSTRUCTW tvCategory = { nullptr };
@@ -1699,7 +1700,7 @@ void CIPTVChannelEditorDlg::FillTreeChannels(LPCWSTR select /*= nullptr*/)
 		// higher value and will be added later and it will be first in the tree
 		tvCategory.hInsertAfter = value.category->is_not_movable() ? TVI_FIRST : nullptr;
 
-		if (m_plugin->get_vod_engine() == VodEngine::enNone && value.category->is_vod()) continue;
+		if (!vod_available && value.category->is_vod()) continue;
 
 		auto hParent = m_wndChannelsTree.InsertItem(&tvCategory);
 		m_wndChannelsTree.SetItemColor(hParent, value.category->is_disabled() ? m_gray : m_normal);

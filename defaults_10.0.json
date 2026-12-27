@@ -3118,7 +3118,23 @@
           "uri_template": "{SCHEME}://{DOMAIN}/{ID}/mpegts?token={TOKEN}"
         }
       ],
-      "title": "TV Team"
+      "title": "TV Team",
+      "vod_engine": "Json",
+      "vod_filter": true,
+      "vod_filters": [
+        "kind",
+        "genre",
+        "country",
+        "order"
+      ],
+      "vod_quality": true,
+      "vod_season": true,
+      "vod_templates": [
+        {
+          "name": "Standard",
+          "pl_template": "https://teamplay.city/vod-lab/api"
+        }
+      ]
     },
     "uspeh": {
       "access_type": "pin",

@@ -199,6 +199,23 @@ public:
 	virtual bool get_vod_api_token(TemplateParams& params, std::string& api_token) { return get_api_token(params, api_token); };
 
 	/// <summary>
+	/// media library is available in the plugin selected in the account (new or legacy)
+	/// </summary>
+	virtual bool is_vod_available(const Credentials& creds) const { return get_vod_engine() != VodEngine::enNone; }
+
+	/// <summary>
+	/// get_vod_api_token failed because the media library must be authorized by one-time code
+	/// </summary>
+	virtual bool is_vod_code_required() const { return false; }
+
+	/// <summary>
+	/// authorize media library by one-time code
+	/// </summary>
+	/// <param name="params">parameters used to download url, error_string is filled if code is not accepted</param>
+	/// <param name="code">one-time code entered by user</param>
+	virtual bool exchange_vod_code(TemplateParams& params, const std::wstring& code) { return false; }
+
+	/// <summary>
 	/// parse vod
 	/// </summary>
 	virtual void parse_vod(const ThreadConfig& config) { SendNotifyParent(config.m_parent, WM_END_LOAD_JSON_PLAYLIST); }

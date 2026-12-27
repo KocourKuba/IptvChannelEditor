@@ -35,6 +35,7 @@ DEALINGS IN THE SOFTWARE.
 #include "IconCache.h"
 #include "SettingsStorage.h"
 #include "Constants.h"
+#include "VodCodeDlg.h"
 
 #include "UtilsLib\inet_utils.h"
 
@@ -241,6 +242,13 @@ void CVodViewer::LoadJsonPlaylist(bool /*= true*/)
 
 	if (!m_current_vod.empty())
 	{
+		// list is already loaded, but session of the media library is expired
+		if (m_plugin->is_vod_code_required())
+		{
+			TemplateParams params{ .creds = m_account };
+			AuthorizeVod(params);
+		}
+
 		m_total = m_current_vod.get(load_string_resource(IDS_STRING_ALL))->movies.size();
 
 		FillCategories();
@@ -259,8 +267,7 @@ void CVodViewer::LoadJsonPlaylist(bool /*= true*/)
 	cfg->m_hStop = m_evtStop;
 	cfg->m_params.creds = m_account;
 	cfg->progress_callback = std::bind(&CVodViewer::ProgressCallbackJsonParse, this, std::placeholders::_1);
-	std::string api_token;
-	if (m_plugin->get_vod_api_token(cfg->m_params, api_token))
+	if (AuthorizeVod(cfg->m_params))
 	{
 		m_plugin->update_provider_params(cfg->m_params);
 		cfg->m_url = m_plugin->get_vod_url(m_wndPlaylist.GetCurSel(), cfg->m_params);
@@ -274,6 +281,34 @@ void CVodViewer::LoadJsonPlaylist(bool /*= true*/)
 		m_wndBtnReload.EnableWindow(TRUE);
 		m_wndPlaylist.EnableWindow(m_wndPlaylist.GetCount() > 1);
 	}
+}
+
+bool CVodViewer::AuthorizeVod(TemplateParams& params)
+{
+	std::string api_token;
+	if (m_plugin->get_vod_api_token(params, api_token)) return true;
+
+	while (m_plugin->is_vod_code_required())
+	{
+		CVodCodeDlg dlg(this);
+		if (dlg.DoModal() != IDOK) return false;
+
+		CWaitCursor cur;
+		params.error_string.clear();
+		if (m_plugin->exchange_vod_code(params, dlg.m_code.GetString())) return true;
+
+		if (!params.error_string.empty())
+		{
+			AfxMessageBox(params.error_string.c_str(), MB_ICONERROR | MB_OK);
+		}
+	}
+
+	if (!params.error_string.empty())
+	{
+		AfxMessageBox(params.error_string.c_str(), MB_ICONERROR | MB_OK);
+	}
+
+	return false;
 }
 
 LRESULT CVodViewer::OnEndLoadJsonPlaylist(WPARAM wParam /*= 0*/, LPARAM /*= 0*/)

@@ -517,6 +517,30 @@ class default_config extends dynamic_config
     }
 
     /**
+     * The dialog that asks the one-time code of the media library
+     *
+     * @param array|null $post_action run when the code is accepted
+     * @return array|null null - the media library does not need the code
+     */
+    public function get_vod_auth_action($post_action = null)
+    {
+        return null;
+    }
+
+    /**
+     * Authorizes the media library by the one-time code
+     *
+     * @param string $code
+     * @param string $error why the code is not accepted
+     * @return bool
+     */
+    public function exchange_vod_code($code, &$error)
+    {
+        $error = TR::load('err_vod_not_available');
+        return false;
+    }
+
+    /**
      * VOD only provider does not have tv playlist
      *
      * @return bool

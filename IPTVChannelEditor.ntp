@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="642">
+<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="652">
   <lang id="ru"/>
   <node class="TVisualCppSource" name="x64\Release Unicode\IPTVChannelEditor.exe" fullpath="D:\Works\Development\IPTVChannelEditor\x64\Release Unicode\IPTVChannelEditor.exe" original="en-US" lastmodified="20261216T155009Z" encoding="windows-1252" platforms="[ptWin64]" hassignatureread="1">
     <node class="TWindowsBinaryFolder" name="&quot;AFX_DIALOG_LAYOUT&quot;" resname="AFX_DIALOG_LAYOUT" excluded="1"/>
@@ -3993,6 +3993,53 @@ Pavel Abakanov (sharky72)</prev>
           AJUEAABNAGYAYwBDAG8AbABvAHIAQgB1AHQAdABvAG4AAAAAAAAA
         </data>
       </node>
+      <node class="TWindowsDialogNode" name="649" type="DIALOGEX" resid="649" langid="1033" extended="1" created="20261227T130000Z">
+        <font id="Font" name="MS Shell Dlg" size="8"/>
+        <row id="Text" si="649">
+          <value>Media library authorization</value>
+          <lang id="ru" time="20261227T130000Z">Авторизация медиатеки</lang>
+        </row>
+        <row id="X">0</row>
+        <row id="Y">0</row>
+        <row id="CX">215</row>
+        <row id="CY">74</row>
+        <item name="STATIC_0" type="LTEXT" id="-1">
+          <row id="Text" si="650">
+            <value>The media library of the provider needs authorization. Enter the one-time 6-digit code from your provider account.</value>
+            <lang id="ru" time="20261227T130000Z">Медиатека провайдера требует авторизации. Введите одноразовый 6-значный код из личного кабинета провайдера.</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">7</row>
+          <row id="CX">201</row>
+          <row id="CY">24</row>
+        </item>
+        <item name="1352" type="EDITTEXT" id="1352">
+          <row id="X">77</row>
+          <row id="Y">33</row>
+          <row id="CX">60</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="1" type="DEFPUSHBUTTON" id="1">
+          <row id="Text" si="651">
+            <value>OK</value>
+            <lang id="ru" time="20261227T130000Z">OK</lang>
+          </row>
+          <row id="X">53</row>
+          <row id="Y">53</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="2" type="PUSHBUTTON" id="2">
+          <row id="Text" si="652">
+            <value>Cancel</value>
+            <lang id="ru" time="20261227T130000Z">Отмена</lang>
+          </row>
+          <row id="X">111</row>
+          <row id="Y">53</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+      </node>
     </node>
     <node class="TWindowsDlgInitFolder" name="DlgInit" created="20260330T163817Z">
       <node class="TWindowsDlgInitNode" name="102" resid="102" langid="1033">
@@ -5763,6 +5810,34 @@ The kind can be changed in the settings of every account.</value>
 Нет - для существующих аккаунтов останется старый плагин.
 
 Вариант можно изменить в настройках каждого аккаунта.</lang>
+        </row>
+        <row id="643" si="643">
+          <value>The code must have 6 digits.</value>
+          <lang id="ru" time="20261227T130000Z">Код должен состоять из 6 цифр.</lang>
+        </row>
+        <row id="644" si="644">
+          <value>The code is not accepted: it is wrong or already used.
+Get a new code in your provider account.</value>
+          <lang id="ru" time="20261227T130000Z">Код не принят: неверный или уже использован.
+Получите новый код в личном кабинете провайдера.</lang>
+        </row>
+        <row id="645" si="645">
+          <value>Failed to load the media library!
+{:s}</value>
+          <lang id="ru" time="20261227T130000Z">Не удалось загрузить медиатеку!
+{:s}</lang>
+        </row>
+        <row id="646" si="646">
+          <value>Movies</value>
+          <lang id="ru" time="20261227T130000Z">Фильмы</lang>
+        </row>
+        <row id="647" si="647">
+          <value>Series</value>
+          <lang id="ru" time="20261227T130000Z">Сериалы</lang>
+        </row>
+        <row id="648" si="648">
+          <value>Collections</value>
+          <lang id="ru" time="20261227T130000Z">Коллекции</lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="2051" resid="2051" langid="1033">

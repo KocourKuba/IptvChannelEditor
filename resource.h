@@ -441,6 +441,13 @@
 #define IDS_STRING_CHECK_LOCKED         640
 #define IDS_STRING_CHECK_LEGACY_PLUGIN  641
 #define IDS_STRING_ASK_PLUGIN_KIND      642
+#define IDS_STRING_VOD_CODE_INVALID     643
+#define IDS_STRING_VOD_CODE_REJECTED    644
+#define IDS_STRING_ERR_LOAD_VOD         645
+#define IDS_STRING_VOD_MOVIES           646
+#define IDS_STRING_VOD_SERIES           647
+#define IDS_STRING_VOD_COLLECTIONS      648
+#define IDD_DIALOG_VOD_CODE             649
 #define IDC_BUTTON_ABOUT                1001
 #define IDC_CHECK_CASE_HIDE             1002
 #define IDC_CHECK_REGEX_HIDE            1003
@@ -791,6 +798,7 @@
 #define ID_PREV_PLUGIN                  32811
 #define IDC_CHECK_LOCKED                1350
 #define IDC_CHECK_LEGACY_PLUGIN         1351
+#define IDC_EDIT_VOD_CODE               1352
 
 // Next default values for new objects
 //
@@ -798,7 +806,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        283
 #define _APS_NEXT_COMMAND_VALUE         32812
-#define _APS_NEXT_CONTROL_VALUE         1352
+#define _APS_NEXT_CONTROL_VALUE         1353
 #define _APS_NEXT_SYMED_VALUE           1180
 #endif
 #endif

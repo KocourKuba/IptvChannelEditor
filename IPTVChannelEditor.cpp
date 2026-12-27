@@ -977,6 +977,18 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		}
 	}
 
+	// channels list saved before the provider got VOD does not contain VOD special group and its icon
+	if (plugin->is_vod_available(*creds))
+	{
+		const auto& vod_icon = std::filesystem::path(utils::CATEGORIES_LOGO_PATH) / L"vod.png";
+		std::filesystem::create_directories((packFolder / vod_icon).parent_path(), err);
+		std::filesystem::copy(image_cache_path / vod_icon, packFolder / vod_icon, skip, err);
+		if (err.value() != 0)
+		{
+			LOG_PROTOCOL(std::format(L"error copy {:s}", (image_cache_path / vod_icon).native()));
+		}
+	}
+
 	const std::filesystem::path www_path = LR"(www\cgi-bin\)";
 	const std::filesystem::path bin_path = LR"(bin\)";
 	const std::filesystem::path arm_path = LR"(.platform.87xx\bin\)";
@@ -1153,7 +1165,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		"    </public_actions>";
 
 	utils::string_replace_inplace(config_data, "{public_actions}",
-								  plugin->get_vod_engine() != VodEngine::enNone ? public_actions_vod : "<public_actions/>");
+								  plugin->is_vod_available(*creds) ? public_actions_vod : "<public_actions/>");
 
 	// copy plugin config class if they exist
 	const auto& src_config_file = utils::utf8_to_utf16(plugin->get_class_name() + ".php");

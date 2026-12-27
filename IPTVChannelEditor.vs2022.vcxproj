@@ -200,6 +200,7 @@ call $(SolutionDir)_ProjectScripts\localize.cmd $(ProjectDir) $(ProjectName)
     <ClInclude Include="MenuEdit.h" />
     <ClInclude Include="MySplitButton.h" />
     <ClInclude Include="NewConfigDlg.h" />
+    <ClInclude Include="VodCodeDlg.h" />
     <ClInclude Include="PlaylistParseJsonThread.h" />
     <ClInclude Include="PluginConfigPage.h" />
     <ClInclude Include="ResizedPropertySheet.h" />
@@ -260,6 +261,7 @@ call $(SolutionDir)_ProjectScripts\localize.cmd $(ProjectDir) $(ProjectName)
     <ClCompile Include="MenuEdit.cpp" />
     <ClCompile Include="MySplitButton.cpp" />
     <ClCompile Include="NewConfigDlg.cpp" />
+    <ClCompile Include="VodCodeDlg.cpp" />
     <ClCompile Include="PlaylistParseJsonThread.cpp" />
     <ClCompile Include="NewChannelsListDlg.cpp" />
     <ClCompile Include="PlaylistParseM3U8Thread.cpp" />

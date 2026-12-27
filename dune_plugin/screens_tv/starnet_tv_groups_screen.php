@@ -110,6 +110,15 @@ class Starnet_Tv_Groups_Screen extends Abstract_Preloaded_Regular_Screen
 
             case ACTION_OPEN_FOLDER:
             case ACTION_PLAY_FOLDER:
+                if (isset($user_input->selected_media_url)
+                    && MediaURL::decode($user_input->selected_media_url)->screen_id === Starnet_Vod_Category_List_Screen::ID) {
+                    $auth_action = $this->plugin->config->get_vod_auth_action(
+                        Action_Factory::open_folder($user_input->selected_media_url, TR::t(Default_Group::VOD_GROUP_CAPTION)));
+                    if (!is_null($auth_action)) {
+                        return $auth_action;
+                    }
+                }
+
                 $post_action = $user_input->control_id === ACTION_OPEN_FOLDER ? Action_Factory::open_folder() : Action_Factory::tv_play();
                 $has_error = $this->plugin->config->get_last_error();
                 if (!empty($has_error)) {

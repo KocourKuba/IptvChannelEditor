@@ -25,6 +25,7 @@ require_once 'screens_vod/starnet_vod_history_screen.php';
 require_once 'screens_vod/starnet_vod_rows_screen.php';
 require_once 'screens_vod/starnet_vod_catalog_screen.php';
 require_once 'screens_vod/starnet_vod_movie_card_screen.php';
+require_once 'screens_vod/starnet_vod_auth_dialog.php';
 require_once 'screens_setup/starnet_setup_screen.php';
 require_once 'screens_setup/starnet_channels_setup_screen.php';
 require_once 'screens_setup/starnet_interface_setup_screen.php';
@@ -67,6 +68,7 @@ class Starnet_Plugin extends Default_Dune_Plugin
         $this->create_screen(new Starnet_Folder_Screen($this));
 
         if ($this->config->get_feature(Plugin_Constants::VOD_ENGINE) !== "None") {
+            User_Input_Handler_Registry::get_instance()->register_handler(new Starnet_Vod_Auth_Dialog($this));
             $this->create_screen(new Starnet_Vod_Favorites_Screen($this));
             $this->create_screen(new Starnet_Vod_History_Screen($this));
             $this->create_screen(new Starnet_Vod_Category_List_Screen($this));

@@ -229,6 +229,12 @@ class Starnet_Entry_Handler implements User_Input_Handler
 
         hd_debug_print("search: $search_string");
 
+        $auth_action = $this->plugin->config->get_vod_auth_action(User_Input_Handler_Registry::create_action($this,
+            self::ACTION_EXTERNAL_SEARCH, null, array('search' => $search_string)));
+        if (!is_null($auth_action)) {
+            return $auth_action;
+        }
+
         if ($this->plugin->config->is_vod_account_required()) {
             // account info, provider token etc.
             $this->plugin->tv->load_channels();

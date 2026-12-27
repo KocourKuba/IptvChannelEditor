@@ -1117,10 +1117,8 @@ class Default_Dune_Plugin implements DunePlugin
      */
     public function set_credentials($type, $val)
     {
-        if (is_null($this->credentials)) {
-            $this->credentials = array();
-        }
-
+        // the other saved credentials are kept
+        $this->get_credentials($type);
         $this->credentials[$type] = $val;
         hd_debug_print("Save: credentials.settings", true);
         HD::put_data_items("credentials.settings", $this->credentials);
