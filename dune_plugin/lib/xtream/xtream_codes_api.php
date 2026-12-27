@@ -57,16 +57,23 @@ class xtream_codes_api
      */
     protected $cache;
 
+    /**
+     * @var default_config
+     */
+    protected $config;
+
     ///////////////////////////////////////////////////////////////////////////////
 
     /**
      * @param string $base_url
      * @param string $username
      * @param string $password
+     * @param default_config $config gives curl with the timeouts from the plugin settings
      * @return void
      */
-    public function init($base_url, $username, $password)
+    public function init($base_url, $username, $password, $config)
     {
+        $this->config = $config;
         $this->base_url = $base_url;
         $this->username = $username;
         $this->password = $password;
@@ -120,7 +127,7 @@ class xtream_codes_api
         }
         safe_unlink($tmp_file);
 
-        $cached_data = Curl_Wrapper::decodeJsonResponse(false, Curl_Wrapper::getInstance()->download_content($url));
+        $cached_data = Curl_Wrapper::decodeJsonResponse(false, $this->config->setup_curl()->download_content($url));
         if ($cached_data !== false) {
             store_to_json_file($tmp_file, $cached_data);
         }

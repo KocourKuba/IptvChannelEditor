@@ -70,6 +70,7 @@ const PARAM_SHOW_FAVORITES = 'show_favorites';
 const PARAM_SHOW_HISTORY = 'show_history';
 const PARAM_SHOW_VOD = 'show_vod';
 const PARAM_VOD_LAST = 'vod_last';
+const PARAM_VOD_TOPMENU = 'vod_topmenu';
 const PARAM_SQUARE_ICONS = 'square_icons';
 const PARAM_ICONS_IN_ROW = 'icons_in_row';
 const PARAM_SHOW_CHANNEL_CAPTION = 'show_channel_caption';
@@ -124,6 +125,12 @@ const PARAM_NAME = 'name';
 const PARAM_TYPE = 'type';
 const PARAM_CURL_CONNECT_TIMEOUT = 'curl_connect_timeout';
 const PARAM_CURL_DOWNLOAD_TIMEOUT = 'curl_download_timeout';
+const PARAM_CURL_XMLTV_TIMEOUT = 'curl_xmltv_timeout';
+
+// default timeouts, sec
+const DEF_CURL_CONNECT_TIMEOUT = 10;
+const DEF_CURL_DOWNLOAD_TIMEOUT = 120;
+const DEF_CURL_XMLTV_TIMEOUT = 120;
 
 const EPG_SOURCES_SEPARATOR_TAG = 'special_source_separator_tag';
 const ENGINE_JSON = 'json';
@@ -151,6 +158,10 @@ const TS_REPL_PATTERN = '/^(https?:\/\/)(.+)$/';
 # Mounted storages path
 const DUNE_MOUNTED_STORAGES_PATH = '/tmp/mnt/storage';
 const DUNE_APK_STORAGE_PATH = '/sdcard/DuneHD/Dune_backup';
+
+// posters converted by www/cgi-bin/webp, in the plugin data folder
+const WEBP_CACHE_SUBDIR = 'webp_cache';
+const WEBP_CACHE_MAX_AGE_DAYS = 14;
 
 const JSON_ENCODE_STANDARD = 0;
 const JSON_ENCODE_RAW = 1;

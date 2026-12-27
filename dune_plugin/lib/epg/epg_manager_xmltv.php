@@ -29,8 +29,7 @@ require_once 'lib/tr.php';
 require_once 'lib/epg/ext_epg_program.php';
 require_once 'lib/curl_wrapper.php';
 
-require_once 'epg_indexer_classic.php';
-require_once 'epg_indexer_sql.php';
+require_once 'epg_indexer.php';
 
 class Epg_Manager_Xmltv
 {
@@ -126,12 +125,7 @@ class Epg_Manager_Xmltv
      */
     public function init_indexer($cache_dir)
     {
-        if (class_exists('SQLite3')) {
-            $this->indexer = new Epg_Indexer_Sql();
-        } else {
-            $this->indexer = new Epg_Indexer_Classic();
-        }
-
+        $this->indexer = new Epg_Indexer();
         $this->indexer->init($cache_dir);
         if ($this->plugin) {
             $flags = 0;
@@ -228,9 +222,11 @@ class Epg_Manager_Xmltv
 
                             $length = $pos['end'] - $pos['start'];
                             if ($length <= 0) continue;
-                            if (fseek($handle, $pos['start']) !== 0) continue;
 
-                            $xml_str = "<tv>" . fread($handle, $length) . "</tv>";
+                            $block = Epg_Indexer::read_block($handle, $cached_file, $pos['start'], $length);
+                            if ($block === false) continue;
+
+                            $xml_str = "<tv>$block</tv>";
 
                             $xml_node = new DOMDocument();
                             $use_errors = libxml_use_internal_errors(true);
@@ -348,7 +344,7 @@ class Epg_Manager_Xmltv
      * The downloaded copy lives DESC_PARSER_CACHE_TTL; when it expires and the download fails
      * it is kept for DESC_PARSER_RETRY_TTL more. Without a downloaded copy the installed one is used
      * and a failed download is retried after DESC_PARSER_RETRY_TTL. The times are kept in the data folder,
-     * so they survive a reboot (old firmware also starts a new php process for every request).
+     * so they survive a reboot.
      *
      * @return void
      */

@@ -96,6 +96,15 @@ class Starnet_Interface_NewUI_Setup_Screen extends Abstract_Controls_Screen
         Control_Factory::add_image_button($defs, $this, PARAM_SHOW_CHANNEL_CAPTION,
             TR::t('setup_show_caption'), SwitchOnOff::translate($show_caption), SwitchOnOff::to_image($show_caption));
 
+        //////////////////////////////////////
+        // Media library in the top menu
+        if ($this->plugin->is_vod_newui_supported()) {
+            $vod_topmenu = $this->plugin->get_setting(PARAM_VOD_TOPMENU, SwitchOnOff::off);
+            hd_debug_print(PARAM_VOD_TOPMENU . ": $vod_topmenu", true);
+            Control_Factory::add_image_button($defs, $this, PARAM_VOD_TOPMENU,
+                TR::t('setup_vod_topmenu'), SwitchOnOff::translate($vod_topmenu), SwitchOnOff::to_image($vod_topmenu));
+        }
+
         return $defs;
     }
 
@@ -120,6 +129,19 @@ class Starnet_Interface_NewUI_Setup_Screen extends Abstract_Controls_Screen
                 // applied at once: the shell reads the epfs files again, no restart needed
                 return Starnet_Epfs_Handler::apply_newui_setting($this->plugin, $plugin_cookies,
                     Action_Factory::reset_controls($this->do_get_control_defs($plugin_cookies)));
+
+            case PARAM_VOD_TOPMENU:
+                $this->plugin->toggle_setting($control_id, false);
+                $post_action = Action_Factory::reset_controls($this->do_get_control_defs($plugin_cookies));
+                if (Starnet_Epfs_Handler::update_vod_topmenu($plugin_cookies)) {
+                    return Action_Factory::update_rows_menu($post_action);
+                }
+
+                if ($this->plugin->get_bool_setting(PARAM_VOD_TOPMENU, false) && !Starnet_Epfs_Handler::is_tv_section_plugin()) {
+                    return Action_Factory::show_title_dialog(TR::t('setup_vod_topmenu'), TR::t('setup_vod_topmenu_not_tv'), $post_action);
+                }
+
+                return $post_action;
 
             case PARAM_CHANNEL_POSITION:
             case PARAM_ICONS_IN_ROW:

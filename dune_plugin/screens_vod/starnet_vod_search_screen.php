@@ -50,7 +50,8 @@ class Starnet_Vod_Search_Screen extends Abstract_Preloaded_Regular_Screen
 
                 $media_url = MediaURL::decode($user_input->selected_media_url);
                 if ($media_url->genre_id !== Vod_Category::FLAG_SEARCH && $user_input->{ACTION_SEARCH} === ACTION_OPEN_FOLDER) {
-                    return Starnet_Vod_List_Screen::make_search_action($this->plugin, $media_url->genre_id);
+                    return Starnet_Vod_List_Screen::make_search_action($this->plugin, $media_url->genre_id,
+                        Starnet_Vod::is_newui_url($user_input->parent_media_url));
                 }
 
                 if ($user_input->{ACTION_SEARCH} === ACTION_ITEMS_EDIT) {
@@ -79,7 +80,8 @@ class Starnet_Vod_Search_Screen extends Abstract_Preloaded_Regular_Screen
                 $search_items = new Ordered_Array(HD::get_data_items(self::VOD_SEARCH_LIST));
                 $search_items->insert_item($search_string, false);
                 HD::put_data_items(self::VOD_SEARCH_LIST, $search_items->get_order());
-                $action = Starnet_Vod_List_Screen::make_search_action($this->plugin, $search_string);
+                $action = Starnet_Vod_List_Screen::make_search_action($this->plugin, $search_string,
+                    Starnet_Vod::is_newui_url($user_input->parent_media_url));
 
                 return Action_Factory::invalidate_folders(array($user_input->parent_media_url), $action);
 
@@ -108,7 +110,7 @@ class Starnet_Vod_Search_Screen extends Abstract_Preloaded_Regular_Screen
                 }
 
                 HD::put_data_items(self::VOD_SEARCH_LIST, $filter_items->get_order());
-                return Action_Factory::invalidate_folders(array(self::get_media_url_str()));
+                return Action_Factory::invalidate_folders(array($user_input->parent_media_url));
 
             case GUI_EVENT_KEY_POPUP_MENU:
                 if (isset($user_input->selected_media_url)

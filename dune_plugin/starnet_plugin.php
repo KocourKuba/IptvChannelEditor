@@ -22,6 +22,9 @@ require_once 'screens_vod/starnet_vod_seasons_list_screen.php';
 require_once 'screens_vod/starnet_vod_series_list_screen.php';
 require_once 'screens_vod/starnet_vod_favorites_screen.php';
 require_once 'screens_vod/starnet_vod_history_screen.php';
+require_once 'screens_vod/starnet_vod_rows_screen.php';
+require_once 'screens_vod/starnet_vod_catalog_screen.php';
+require_once 'screens_vod/starnet_vod_movie_card_screen.php';
 require_once 'screens_setup/starnet_setup_screen.php';
 require_once 'screens_setup/starnet_channels_setup_screen.php';
 require_once 'screens_setup/starnet_interface_setup_screen.php';
@@ -55,9 +58,7 @@ class Starnet_Plugin extends Default_Dune_Plugin
         $this->create_screen(new Starnet_Setup_Screen($this));
         $this->create_screen(new Starnet_Channels_Setup_Screen($this));
         $this->create_screen(new Starnet_Interface_Setup_Screen($this));
-        if (HD::rows_api_support()) {
-            $this->create_screen(new Starnet_Interface_NewUI_Setup_Screen($this));
-        }
+        $this->create_screen(new Starnet_Interface_NewUI_Setup_Screen($this));
         $this->create_screen(new Starnet_Epg_Setup_Screen($this));
         $this->create_screen(new Starnet_Streaming_Setup_Screen($this));
         $this->create_screen(new Starnet_Provider_Setup_Screen($this));
@@ -74,6 +75,10 @@ class Starnet_Plugin extends Default_Dune_Plugin
             $this->create_screen(new Starnet_Vod_Seasons_List_Screen($this));
             $this->create_screen(new Starnet_Vod_Series_List_Screen($this));
             $this->create_screen(new Starnet_Vod_Search_Screen($this));
+            // NewUI views of the screens above (r25+), see Default_Dune_Plugin::get_screen_by_url()
+            $this->create_screen(new Starnet_Vod_Catalog_Screen($this));
+            $this->create_screen(new Starnet_Vod_Rows_Screen($this));
+            $this->create_screen(new Starnet_Vod_Movie_Card_Screen($this));
         }
 
         if ($this->config->get_feature(Plugin_Constants::VOD_FILTER_SUPPORTED)) {

@@ -83,7 +83,8 @@ class Starnet_Vod_Filter_Screen extends Abstract_Preloaded_Regular_Screen
                 return Action_Factory::invalidate_folders(
                     array($user_input->parent_media_url),
                     Action_Factory::open_folder(
-                        Starnet_Vod_List_Screen::get_media_url_string(Vod_Category::FLAG_FILTER, $filter_string),
+                        Starnet_Vod::newui_url(Starnet_Vod_List_Screen::get_media_url_string(Vod_Category::FLAG_FILTER, $filter_string),
+                            Starnet_Vod::is_newui_url($user_input->parent_media_url)),
                         TR::t('filter')
                     )
                 );
@@ -120,7 +121,7 @@ class Starnet_Vod_Filter_Screen extends Abstract_Preloaded_Regular_Screen
                 }
 
                 HD::put_data_items(self::VOD_FILTER_LIST, $filter_items->get_order());
-                return Action_Factory::invalidate_folders(array(self::get_media_url_str()));
+                return Action_Factory::invalidate_folders(array($user_input->parent_media_url));
         }
 
         return null;
@@ -165,7 +166,8 @@ class Starnet_Vod_Filter_Screen extends Abstract_Preloaded_Regular_Screen
                         ViewItemParams::item_caption_font_size => FONT_SIZE_NORMAL,
                         ViewItemParams::item_caption_width => 1100
                     ),
-                    PluginRegularFolderItem::media_url => Starnet_Vod_List_Screen::get_media_url_string(Vod_Category::FLAG_FILTER, $item)
+                    PluginRegularFolderItem::media_url => Starnet_Vod::newui_url(
+                        Starnet_Vod_List_Screen::get_media_url_string(Vod_Category::FLAG_FILTER, $item), Starnet_Vod::is_newui_url($media_url))
                 );
             }
         }

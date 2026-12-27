@@ -159,12 +159,17 @@ class Movie implements User_Input_Handler
         return self::ID . '_handler';
     }
 
-    public function get_action_map()
+    /**
+     * @param bool $newui the movie is started from the NewUI media library
+     * @return array
+     */
+    public function get_action_map($newui = false)
     {
         User_Input_Handler_Registry::get_instance()->register_handler($this);
 
         $actions = array();
-        $actions[GUI_EVENT_PLAYBACK_STOP] = User_Input_Handler_Registry::create_action($this, GUI_EVENT_PLAYBACK_STOP);
+        $actions[GUI_EVENT_PLAYBACK_STOP] = User_Input_Handler_Registry::create_action($this, GUI_EVENT_PLAYBACK_STOP, null,
+            $newui ? array(Starnet_Vod::PARAM_NEWUI => 1) : null);
 
         return $actions;
     }
@@ -210,6 +215,11 @@ class Movie implements User_Input_Handler
                 self::WATCHED_DURATION => $user_input->plugin_vod_duration,
                 self::WATCHED_DATE => $user_input->plugin_vod_stop_tm
             ));
+
+        if (isset($user_input->{Starnet_Vod::PARAM_NEWUI})) {
+            // the watched part of the movie is shown by the card, the lists and the catalog
+            return Action_Factory::invalidate_folders(array(), null, true);
+        }
 
         $urls[] = Starnet_Vod_History_Screen::get_media_url_str();
         if (empty($episode->season_id)) {
@@ -334,7 +344,7 @@ class Movie implements User_Input_Handler
             PluginMovie::name => $this->name,
             PluginMovie::name_original => $this->name_original,
             PluginMovie::description => $this->description,
-            PluginMovie::poster_url => $this->poster_url,
+            PluginMovie::poster_url => get_webp_proxy_url($this->poster_url),
             PluginMovie::length_min => $this->length_min,
             PluginMovie::year => $this->year,
             PluginMovie::directors_str => $this->directors_str,
@@ -505,11 +515,11 @@ class Movie implements User_Input_Handler
             PluginVodInfo::id => $this->id,
             PluginVodInfo::name => $this->name,
             PluginVodInfo::description => $this->description,
-            PluginVodInfo::poster_url => $this->poster_url,
+            PluginVodInfo::poster_url => get_webp_proxy_url($this->poster_url),
             PluginVodInfo::series => $series_array,
             PluginVodInfo::initial_series_ndx => $initial_series_ndx,
             PluginVodInfo::buffering_ms => (int)$this->plugin->get_setting(PARAM_BUFFERING_TIME,1000),
-            PluginVodInfo::actions => $this->get_action_map(),
+            PluginVodInfo::actions => $this->get_action_map(Starnet_Vod::is_newui_url($media_url)),
             PluginVodInfo::initial_position_ms => $initial_start,
         );
     }

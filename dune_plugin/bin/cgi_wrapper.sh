@@ -4,8 +4,6 @@
 # Begin
 ################################################################################
 
-source "$FS_PREFIX/tmp/run/versions.txt"
-
 thisdir=$(dirname "$0")
 plugin_root=$(builtin cd "$thisdir/.." && pwd)
 plugin_name=$(basename "$plugin_root")
@@ -31,11 +29,7 @@ else
   export PLUGIN_DATA_DIR_PATH=
 fi
 
-if [ "$platform_kind" = android ]; then
-  php_cgi="$FS_PREFIX/firmware_ext/php/php-cgi"
-else
-  php_cgi="$PLUGIN_INSTALL_DIR_PATH/bin/php-cgi"
-fi
+php_cgi="$FS_PREFIX/firmware_ext/php/php-cgi"
 
 [ -f "$php_cgi" ] || exit 1
 

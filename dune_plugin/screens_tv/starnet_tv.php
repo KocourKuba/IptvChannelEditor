@@ -183,6 +183,8 @@ class Starnet_Tv implements User_Input_Handler
         $this->channels = null;
         $this->groups = null;
         $this->special_groups = null;
+        // the account or the provider settings could be changed, the media library depends on them too
+        $this->plugin->vod->clear_categories();
         $this->plugin->set_need_update_epfs();
     }
 
@@ -704,13 +706,8 @@ class Starnet_Tv implements User_Input_Handler
 
             PluginTvInfo::actions => $this->get_action_map(),
             PluginTvInfo::timer => Action_Factory::timer(1000),
+            PluginTvInfo::epg_day_use_local_tz => USE_TZ_LOCAL,
         );
-
-        if (is_r20_or_higher()) {
-            $tv_info[PluginTvInfo::epg_day_use_local_tz] = USE_TZ_LOCAL;
-        } else {
-            $tv_info[PluginTvInfo::epg_day_shift_sec] = -get_local_time_zone_offset();
-        }
 
         if ($ext_epg_enabled) {
             $app_name = $this->plugin->config->plugin_info['app_type_name'];

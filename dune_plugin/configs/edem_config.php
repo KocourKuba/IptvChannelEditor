@@ -293,7 +293,7 @@ class edem_config extends default_config
                     $entry->request->fid,
                     $entry->title,
                     $entry->imglr,
-                    TR::t('vod_screen_movie_info__3', $entry->title, $entry->year)
+                    TR::t('vod_screen_movie_info_year__2', $entry->title, $entry->year)
                 );
                 $movie->big_poster_url = $entry->img;
                 $movies[] = $movie;

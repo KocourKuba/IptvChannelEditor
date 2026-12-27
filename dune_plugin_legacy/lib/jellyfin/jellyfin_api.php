@@ -476,8 +476,8 @@ class jellyfin_api
     {
         $this->curl_wrapper->reset();
         $this->curl_wrapper->set_user_agent(self::USER_AGENT);
-        $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30));
-        $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120));
+        $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT));
+        $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT));
     }
 
     /**

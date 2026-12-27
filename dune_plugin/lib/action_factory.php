@@ -45,16 +45,16 @@ class Action_Factory
             )
         );
 
-        if (!is_null($id) && defined('PluginOpenFolderActionData::id'))
+        if (!is_null($id))
             $action[GuiAction::data][PluginOpenFolderActionData::id] = $id;
 
-        if (!is_null($sel_id) && defined('PluginOpenFolderActionData::sel_id'))
+        if (!is_null($sel_id))
             $action[GuiAction::data][PluginOpenFolderActionData::sel_id] = $sel_id;
 
-        if (!is_null($post_action) && defined('PluginOpenFolderActionData::post_action'))
+        if (!is_null($post_action))
             $action[GuiAction::data][PluginOpenFolderActionData::post_action] = $post_action;
 
-        if ($keep_osd_context && defined('PluginOpenFolderActionData::keep_osd_context'))
+        if ($keep_osd_context)
             $action[GuiAction::data][PluginOpenFolderActionData::keep_osd_context] = $keep_osd_context;
 
         return $action;
@@ -623,25 +623,13 @@ class Action_Factory
             exec('reboot');
         }
 
-        if (defined('CHANGE_SETTINGS_ACTION_ID')) {
-            return array(
-                GuiAction::handler_string_id => CHANGE_SETTINGS_ACTION_ID,
-                GuiAction::data => array(
-                    ChangeSettingsActionData::restart_gui => true,
-                    ChangeSettingsActionData::post_action => null
-                )
-            );
-        }
-
-        if (defined('RESTART_ACTION_ID')) {
-            return array(
-                GuiAction::handler_string_id => RESTART_ACTION_ID,
-                GuiAction::data => array(RestartActionData::reboot => false)
-            );
-        }
-
-        exec('killall shell');
-        return array();
+        return array(
+            GuiAction::handler_string_id => CHANGE_SETTINGS_ACTION_ID,
+            GuiAction::data => array(
+                ChangeSettingsActionData::restart_gui => true,
+                ChangeSettingsActionData::post_action => null
+            )
+        );
     }
 
     public static function clear_rows_info_cache($post_action = null)
@@ -656,7 +644,8 @@ class Action_Factory
     }
 
     public static function update_rows_info($folder_key, $item_id, $info_defs,
-                                            $bg_url = null, $nl_bg_url = null, $mask_url = null, $playback_urls = null, $post_action = null)
+                                            $bg_url = null, $nl_bg_url = null, $mask_url = null, $playback_urls = null, $post_action = null,
+                                            $bg_poster_mode = false)
     {
         $info = array(
             PluginRowsInfo::folder_key => $folder_key,
@@ -667,6 +656,9 @@ class Action_Factory
             PluginRowsInfo::mask_url => $mask_url,
             PluginRowsInfo::playback_urls => $playback_urls
         );
+        if ($bg_poster_mode) {
+            $info[PluginRowsInfo::bg_poster_mode] = true;
+        }
 
         return array(
             GuiAction::handler_string_id => PLUGIN_UPDATE_ROWS_INFO_ACTION_ID,
@@ -689,10 +681,6 @@ class Action_Factory
      */
     public static function update_epf_mapping($epf_id, $mapped_plugin_name, $sync_epfs, $post_action = null)
     {
-        if (!defined('PLUGIN_UPDATE_EPF_MAPPING_ACTION_ID')) {
-            return $post_action;
-        }
-
         return array(
             GuiAction::handler_string_id => PLUGIN_UPDATE_EPF_MAPPING_ACTION_ID,
             GuiAction::data => array(
@@ -716,12 +704,51 @@ class Action_Factory
         return self::update_epf_mapping(null, null, $sync_epfs, $post_action);
     }
 
-    public static function refresh_entry_points($post_action = null)
+    /**
+     * The shell reads the top menu and the epfs files again (r25)
+     *
+     * @param array|null $post_action
+     * @return array
+     */
+    public static function update_rows_menu($post_action = null)
     {
-        if (!defined('PLUGIN_REFRESH_ENTRY_POINTS_ACTION_ID')) {
-            return $post_action;
+        return array(
+            GuiAction::handler_string_id => PLUGIN_UPDATE_ROWS_MENU_ACTION_ID,
+            GuiAction::data => array(
+                'reload_topmenu' => true,
+                PluginUpdateRowsMenuActionData::post_action => $post_action,
+            )
+        );
+    }
+
+    /**
+     * Changes the components of a gcomps screen
+     *
+     * @param array $change_defs from GComps_Factory::get_change_def()
+     * @param array|null $post_action
+     * @param string|null $sel_state
+     * @return array
+     */
+    public static function change_gcomps($change_defs, $post_action = null, $sel_state = null)
+    {
+        $data = array(
+            ChangeGCompsActionData::change_defs => $change_defs,
+            ChangeGCompsActionData::num_steps => 0,
+            ChangeGCompsActionData::post_action => $post_action,
+        );
+
+        if (!is_null($sel_state)) {
+            $data[ChangeGCompsActionData::sel_state] = $sel_state;
         }
 
+        return array(
+            GuiAction::handler_string_id => CHANGE_GCOMPS_ACTION_ID,
+            GuiAction::data => $data,
+        );
+    }
+
+    public static function refresh_entry_points($post_action = null)
+    {
         return array(
             GuiAction::handler_string_id => PLUGIN_REFRESH_ENTRY_POINTS_ACTION_ID,
             GuiAction::data => array(
@@ -732,10 +759,6 @@ class Action_Factory
 
     public static function bt_command($name, $params = null, $callback_action = null)
     {
-        if (!defined('BT_COMMAND_ACTION_ID')) {
-            return $callback_action;
-        }
-
         return array(
             GuiAction::handler_string_id => BT_COMMAND_ACTION_ID,
             GuiAction::data => array(

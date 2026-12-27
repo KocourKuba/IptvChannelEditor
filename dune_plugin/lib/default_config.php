@@ -12,12 +12,28 @@ require_once 'lib/epg/epg_manager_xmltv.php';
 
 class default_config extends dynamic_config
 {
+    // sec without a byte from the server of the TV playlist
+    const TV_PLAYLIST_STALL_TIME = 20;
+    const TV_PLAYLIST_RETRY_DELAY = 10;
+
     const VOD_FAVORITES_LIST = 'vod_favorite_items';
     const VOD_HISTORY_ITEMS = 'vod_history_items';
 
     // page counter for some plugins
     protected $pages = array();
     protected $is_entered = false;
+
+    /**
+     * @var int
+     */
+    protected $m3u_page_size = 5000;
+
+    /**
+     * VOD playlist of $vod_m3u_indexes
+     *
+     * @var string|null
+     */
+    protected $vod_m3u_file;
     protected $movie_counter = array();
     protected $filters = array();
 
@@ -55,6 +71,12 @@ class default_config extends dynamic_config
      * @var Entry[]
      */
     protected $tv_m3u_entries;
+
+    /**
+     * TV playlist url => time of the last failed download
+     * @var int[]
+     */
+    protected $tv_playlist_failed = array();
 
     /**
      * @var array[]
@@ -129,13 +151,15 @@ class default_config extends dynamic_config
     }
 
     /**
+     * Curl with the timeouts from the plugin settings: playlists, channels list, media library
+     *
      * @return Curl_Wrapper
      */
     public function setup_curl()
     {
         $curl_wrapper = Curl_Wrapper::getInstance();
-        $curl_wrapper->set_connect_timeout($this->get_parameter(PARAM_CURL_CONNECT_TIMEOUT, 30));
-        $curl_wrapper->set_download_timeout($this->get_parameter(PARAM_CURL_DOWNLOAD_TIMEOUT, 120));
+        $curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT));
+        $curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT));
         return $curl_wrapper;
     }
 
@@ -571,6 +595,51 @@ class default_config extends dynamic_config
         return strnatcasecmp($a->get_number(), $b->get_number());
     }
 
+    /**
+     * The state of the opened movie list (pages, counters). The catalog reads the first pages of the lists
+     * while a list can be opened over it, see set_list_state()
+     *
+     * @return array
+     */
+    public function get_list_state()
+    {
+        return array($this->is_entered, $this->pages, $this->movie_counter, $this->search_movie_ids);
+    }
+
+    /**
+     * @param array $state from get_list_state()
+     * @return void
+     */
+    public function set_list_state($state)
+    {
+        list($this->is_entered, $this->pages, $this->movie_counter, $this->search_movie_ids) = $state;
+    }
+
+    /**
+     * Movies in one page of the M3U VOD
+     *
+     * @param int $size
+     * @return int the previous size
+     */
+    public function set_m3u_page_size($size)
+    {
+        $previous = $this->m3u_page_size;
+        $this->m3u_page_size = $size;
+        return $previous;
+    }
+
+    /**
+     * The M3U parser is shared with the TV playlist: the VOD playlist is set again after a reload of the channels
+     *
+     * @return void
+     */
+    protected function select_vod_m3u()
+    {
+        if (!empty($this->vod_m3u_file)) {
+            $this->plugin->get_m3u_parser()->setupParser($this->vod_m3u_file);
+        }
+    }
+
     public function try_reset_pages()
     {
         if ($this->is_entered) {
@@ -974,6 +1043,10 @@ class default_config extends dynamic_config
         $stream_type = $this->get_format();
         $ext_params = $channel->get_ext_params();
         $channel_id = $channel->get_channel_id();
+        if (!isset($ext_params[Ext_Params::M_SCHEME])) {
+            // playlist is not loaded, some providers need nothing else from it
+            $ext_params[Ext_Params::M_SCHEME] = 'http';
+        }
         $ext_params[Plugin_Constants::CGI_BIN] = get_plugin_cgi_url();
         $ext_params[Plugin_Constants::CHANNEL_ID] = $channel_id;
         $ext_params[Stream_Params::CU_START] = $archive_ts;
@@ -1239,7 +1312,8 @@ class default_config extends dynamic_config
         $category_list = array();
         $category_index = array();
 
-        $this->plugin->get_m3u_parser()->setupParser($this->FetchM3U(false));
+        $this->vod_m3u_file = $this->FetchM3U(false);
+        $this->plugin->get_m3u_parser()->setupParser($this->vod_m3u_file);
 
         $this->vod_m3u_indexes = $this->plugin->get_m3u_parser()->indexFile();
         $all_indexes = array();
@@ -1290,6 +1364,7 @@ class default_config extends dynamic_config
         hd_debug_print($keyword);
 
         $this->perf->reset('start');
+        $this->select_vod_m3u();
 
         $vod_pattern = $this->get_vod_parse_title_pattern();
         $movies = array();
@@ -1351,10 +1426,11 @@ class default_config extends dynamic_config
             return $movies;
         }
         $indexes = $this->vod_m3u_indexes[$category_id];
+        $this->select_vod_m3u();
 
         $vod_pattern = $this->get_vod_parse_title_pattern();
         $max = count($indexes);
-        $ubound = min($max, $current_offset + 5000);
+        $ubound = min($max, $current_offset + $this->m3u_page_size);
         hd_debug_print("Read from: $current_offset to $ubound");
 
         $pos = $current_offset;
@@ -1389,6 +1465,7 @@ class default_config extends dynamic_config
         $movie = new Movie($movie_id, $this->plugin);
 
         $vod_pattern = $this->get_vod_parse_title_pattern();
+        $this->select_vod_m3u();
         $entry = $this->plugin->get_m3u_parser()->getEntryByIdx($movie_id);
         if ($entry === null) {
             hd_debug_print("Movie not found");
@@ -1533,8 +1610,8 @@ class default_config extends dynamic_config
         hd_debug_print("ApiCommandUrl: $command_url", true);
 
         $this->curl_wrapper->reset();
-        $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30));
-        $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120));
+        $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT));
+        $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT));
 
         if (!empty($curl_opt[CURLOPT_HTTPHEADER])) {
             $this->curl_wrapper->set_send_headers($curl_opt[CURLOPT_HTTPHEADER]);
@@ -1634,9 +1711,24 @@ class default_config extends dynamic_config
                     hd_debug_print("$type playlist not defined");
                     throw new Exception('$type playlist not defined');
                 }
+                // one start asks for the playlist several times, do not wait for a dead server each time
+                if ($is_tv && isset($this->tv_playlist_failed[$url])
+                    && abs(time() - $this->tv_playlist_failed[$url]) < self::TV_PLAYLIST_RETRY_DELAY) {
+                    hd_debug_print("$type playlist download has just failed, skipped");
+                    return $m3u_file;
+                }
+
                 $curl = $this->setup_curl();
+                if ($is_tv && (int)$this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT) === DEF_CURL_DOWNLOAD_TIMEOUT) {
+                    // the plugin does not open until the playlist is loaded: do not wait the whole timeout for a silent server.
+                    // a timeout changed by user in the settings is used as is
+                    $curl->set_options(array(CURLOPT_LOW_SPEED_LIMIT => 1, CURLOPT_LOW_SPEED_TIME => self::TV_PLAYLIST_STALL_TIME));
+                }
                 $content = $curl->download_content($url);
                 if ($content === false) {
+                    if ($is_tv) {
+                        $this->tv_playlist_failed[$url] = time();
+                    }
                     hd_debug_print("CURL errno: {$curl->get_error_no()} ({$curl->get_error_desc()}); HTTP error: {$curl->get_http_code()};");
                     throw new Exception("Can't download playlist");
                 }

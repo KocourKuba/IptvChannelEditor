@@ -21,6 +21,13 @@ class Short_Movie
      * @var string
      */
     public $big_poster_url;
+
+    /**
+     * The provider does not return the movie anymore
+     *
+     * @var bool
+     */
+    public $unavailable = false;
     /**
      * @var
      */

@@ -75,43 +75,12 @@ const CONTENT_TYPE_WWW_FORM_URLENCODED = 'Content-Type: application/x-www-form-u
 const ACCEPT_JSON = 'Accept: application/json';
 const AUTH_BEARER = "Authorization: Bearer ";
 
-# Hard-coded constants.
-if (!defined('FONT_SIZE_LARGE')) define('FONT_SIZE_LARGE', 4);
-if (!defined('ORIENTATION_VERTICAL')) define('ORIENTATION_VERTICAL', 0);
-if (!defined('ORIENTATION_HORIZONTAL')) define('ORIENTATION_HORIZONTAL', 1);
-if (!defined('CYCLE_MODE_GAP_AUTO')) define('CYCLE_MODE_GAP_AUTO', 0);
-if (!defined('CYCLE_MODE_GAP_YES')) define('CYCLE_MODE_GAP_YES', 1);
-if (!defined('CYCLE_MODE_GAP_NO')) define('CYCLE_MODE_GAP_NO', 2);
-
-# Gui Event Keys
-if (!defined('GUI_EVENT_KEY_FWD')) define('GUI_EVENT_KEY_FWD', 'key_fwd');
-if (!defined('GUI_EVENT_KEY_REW')) define('GUI_EVENT_KEY_REW', 'key_rew');
-if (!defined('GUI_EVENT_KEY_SLOW')) define('GUI_EVENT_KEY_SLOW', 'key_slow');
-if (!defined('GUI_EVENT_KEY_STOP')) define('GUI_EVENT_KEY_STOP', 'key_stop');
-if (!defined('GUI_EVENT_KEY_TOP_MENU')) define('GUI_EVENT_KEY_TOP_MENU', 'key_top_menu');
-if (!defined('GUI_EVENT_KEY_POWER')) define('GUI_EVENT_KEY_POWER', 'key_power');
-if (!defined('GUI_EVENT_KEY_EJECT')) define('GUI_EVENT_KEY_EJECT', 'key_eject');
-if (!defined('GUI_EVENT_KEY_MODE')) define('GUI_EVENT_KEY_MODE', 'key_mode');
-if (!defined('GUI_EVENT_KEY_VENDOR')) define('GUI_EVENT_KEY_VENDOR', 'key_vendor');
-if (!defined('GUI_EVENT_KEY_SHUFFLE')) define('GUI_EVENT_KEY_SHUFFLE', 'key_shuffle');
-if (!defined('GUI_EVENT_KEY_MUSIC')) define('GUI_EVENT_KEY_MUSIC', 'key_music');
-if (!defined('GUI_EVENT_KEY_MUTE')) define('GUI_EVENT_KEY_MUTE', 'key_mute');
-if (!defined('GUI_EVENT_KEY_V_PLUS')) define('GUI_EVENT_KEY_V_PLUS', 'key_v_plus');
-if (!defined('GUI_EVENT_KEY_V_MINUS')) define('GUI_EVENT_KEY_V_MINUS', 'key_v_minus');
-if (!defined('GUI_EVENT_KEY_SEARCH')) define('GUI_EVENT_KEY_SEARCH', 'key_search');
-if (!defined('GUI_EVENT_KEY_ZOOM')) define('GUI_EVENT_KEY_ZOOM', 'key_zoom');
-if (!defined('GUI_EVENT_KEY_SUBTITLE')) define('GUI_EVENT_KEY_SUBTITLE', 'key_subtitle');
-if (!defined('GUI_EVENT_KEY_REPEAT')) define('GUI_EVENT_KEY_REPEAT', 'key_repeat');
-if (!defined('GUI_EVENT_KEY_AUDIO')) define('GUI_EVENT_KEY_AUDIO', 'key_audio');
-if (!defined('GUI_EVENT_KEY_REC')) define('GUI_EVENT_KEY_REC', 'key_rec');
-if (!defined('GUI_EVENT_KEY_DUNE')) define('GUI_EVENT_KEY_DUNE', 'key_dune');
-if (!defined('GUI_EVENT_KEY_URL')) define('GUI_EVENT_KEY_URL', 'key_url');
+# Gui Event Keys absent in the firmware
 if (!defined('GUI_EVENT_KEY_KEYBRD')) define('GUI_EVENT_KEY_KEYBRD', 'key_keybrd');
 if (!defined('GUI_EVENT_KEY_MOUSE')) define('GUI_EVENT_KEY_MOUSE', 'key_mouse');
 if (!defined('GUI_EVENT_KEY_RECENT')) define('GUI_EVENT_KEY_RECENT', 'key_recent');
 if (!defined('GUI_EVENT_KEY_TV')) define('GUI_EVENT_KEY_TV', 'key_tv');
 if (!defined('GUI_EVENT_KEY_MOVIES')) define('GUI_EVENT_KEY_MOVIES', 'key_movies');
-if (!defined('GUI_EVENT_KEY_MUSIC')) define('GUI_EVENT_KEY_MUSIC', 'key_music');
 if (!defined('GUI_EVENT_KEY_ANGLE')) define('GUI_EVENT_KEY_ANGLE', 'key_angle');
 if (!defined('GUI_EVENT_KEY_FAVORITES')) define('GUI_EVENT_KEY_FAVORITES', 'key_favorites');
 # Discrete Power Control
@@ -696,17 +665,8 @@ function get_platform_info()
         } else {
             $ini_arr = @parse_ini_file(getenv('FS_PREFIX') . '/tmp/run/versions.txt');
             if ($ini_arr !== false && isset($ini_arr['platform_kind'])) {
-                if ($ini_arr['platform_kind'] === 'android') {
-                    $platform['platform'] = $ini_arr['platform_kind'];
-                    if (isset($ini_arr['android_platform'])) {
-                        $platform['type'] = $ini_arr['android_platform'];
-                    } else {
-                        $platform['type'] = "not android";
-                    }
-                } else {
-                    $platform['platform'] = 'sigma';
-                    $platform['type'] = $ini_arr['platform_kind'];
-                }
+                $platform['platform'] = $ini_arr['platform_kind'];
+                $platform['type'] = isset($ini_arr['android_platform']) ? $ini_arr['android_platform'] : 'unknown';
             } else {
                 $platform['platform'] = 'unknown';
                 $platform['type'] = 'unknown';
@@ -714,47 +674,6 @@ function get_platform_info()
         }
     }
     return $platform;
-}
-
-function get_platform_curl()
-{
-    static $curl = null;
-    if (is_null($curl)) {
-        $v = get_platform_info();
-        hd_debug_print("platform: " . $v['platform']);
-        hd_debug_print("type: " . $v['type']);
-        $curl = "curl";
-        if ($v['platform'] === 'android') {
-            $curl = getenv('FS_PREFIX') . "/firmware/bin/curl";
-        } else if ($v['platform'] === 'sigma') {
-            $short3 = substr($v['type'], 0, 3);
-            if (strpos($v['type'], '87') === 0) {
-                $curl = get_install_path("/bin/curl.87xx");
-            } else if ($short3 === '864') {
-                $curl = get_install_path("/bin/curl.864x");
-            } else if ($short3 === '865') {
-                $curl = get_install_path("/bin/curl.865x");
-            } else if ($short3 === '867') {
-                $curl = get_install_path("/bin/curl.867x");
-            }
-        }
-        hd_debug_print("used curl: $curl");
-    }
-
-    return $curl;
-}
-
-function get_bug_platform_kind()
-{
-    static $bug_platform_kind = null;
-
-    if (is_null($bug_platform_kind)) {
-        $v = get_platform_info();
-        if ($v['platform'] !== 'android') {
-            $bug_platform_kind = ($v['type'] === '8672' || $v['type'] === '8673' || $v['type'] === '8758');
-        }
-    }
-    return $bug_platform_kind;
 }
 
 /**
@@ -856,32 +775,22 @@ function get_serial_number()
  */
 function get_ip_address()
 {
-    $v = get_platform_info();
-    if ($v['type'] === '8670') {
-        $active_network_connection = parse_ini_file('/tmp/run/active_network_connection.txt', 0, INI_SCANNER_RAW);
-        $ip = isset($active_network_connection['ip']) ? trim($active_network_connection['ip']) : '';
-    } else {
-        $ip = trim(shell_exec('ifconfig eth0 2>/dev/null | head -2 | tail -1 | sed "s/^.*inet addr:\([^ ]*\).*$/\1/"'));
-        if (!is_numeric(preg_replace('/\s|\./', '', $ip))) {
-            $ip = trim(shell_exec('ifconfig wlan0 2>/dev/null | head -2 | tail -1 | sed "s/^.*inet addr:\([^ ]*\).*$/\1/"'));
-            if (!is_numeric(preg_replace('/\s|\./', '', $ip))) {
-                $ip = '';
-            }
+    foreach (array('eth0', 'wlan0') as $interface) {
+        $ip = trim(shell_exec("ifconfig $interface 2>/dev/null | head -2 | tail -1 | sed \"s/^.*inet addr:\\([^ ]*\\).*$/\\1/\""));
+        if (is_numeric(preg_replace('/\s|\./', '', $ip))) {
+            return $ip;
         }
     }
 
-    return $ip;
+    return '';
 }
+
 /**
  * @return string
  */
 function get_dns_address()
 {
-    if (is_android()) {
-        $dns = explode(PHP_EOL, shell_exec('getprop | grep "net.dns"'));
-    } else {
-        $dns = explode(PHP_EOL, shell_exec('cat /etc/resolv.conf | grep "nameserver"'));
-    }
+    $dns = explode(PHP_EOL, shell_exec('getprop | grep "net.dns"'));
 
     $addr = '';
     /** @var array $m */
@@ -990,12 +899,10 @@ function getTimeZone()
         $local_tz = "Unknown";
     }
 
-    if (is_android()) {
-        /** @var array $tz */
-        /** @var int $rc */
-        exec('getprop persist.sys.timezone', $tz, $rc);
-        $tz_name = (($rc !== 0) || (count($tz) !== 1)) ? '' : $tz[0];
-    }
+    /** @var array $tz */
+    /** @var int $rc */
+    exec('getprop persist.sys.timezone', $tz, $rc);
+    $tz_name = (($rc !== 0) || (count($tz) !== 1)) ? '' : $tz[0];
 
     if (empty($tz_name)) {
         $tz_name = date('e');
@@ -1005,6 +912,8 @@ function getTimeZone()
 }
 
 /**
+ * Dune box with its own firmware, false in the Android TV application
+ *
  * @return bool
  */
 function is_android()
@@ -1954,15 +1863,15 @@ function get_plugin_manifest_info()
 
 function is_updater_proxy_needs()
 {
-    $pl = get_platform_info();
-    $plugin_info = get_plugin_manifest_info();
+    // the first builds of r22 can not check the update by https
     $ver = get_parsed_firmware_ver();
-    if ($ver['rev_number'] > 21 && $ver['build_date'] > 250101) {
+    if ($ver['build_date'] > 250101) {
         return false;
     }
 
-    return (strpos($plugin_info['app_update_path'], '.dropbox') !== false
-        || (strpos($pl['type'], '86') !== 0 &&  strpos($plugin_info['app_update_path'], 'https://') === 0));
+    $plugin_info = get_plugin_manifest_info();
+    return strpos($plugin_info['app_update_path'], '.dropbox') !== false
+        || strpos($plugin_info['app_update_path'], 'https://') === 0;
 }
 
 /**
@@ -2043,21 +1952,6 @@ function is_rev_or_higher($rev)
     return safe_get_value(get_parsed_firmware_ver(), 'rev_number', 0) >= $rev;
 }
 
-function is_r11_or_higher()
-{
-    return is_rev_or_higher(11);
-}
-
-function is_r20_or_higher()
-{
-    return is_rev_or_higher(20);
-}
-
-function is_r21_or_higher()
-{
-    return is_rev_or_higher(21);
-}
-
 function is_r22_or_higher()
 {
     return is_rev_or_higher(22);
@@ -2068,10 +1962,172 @@ function is_r24_or_higher()
     return is_rev_or_higher(24);
 }
 
+function is_r25_or_higher()
+{
+    return is_rev_or_higher(25);
+}
+
+/**
+ * ffmpeg for bin/media_check.sh
+ *
+ * Firmware r25 and newer ships its own ffmpeg 7.1 (null muxer, https), so the bundled
+ * build is only needed on older firmware. The path is absolute because a command passed
+ * to the shell does not get FS_PREFIX added the way php file functions do.
+ *
+ * @return string
+ */
+function get_ffmpeg_path()
+{
+    if (is_r25_or_higher()) {
+        $system_ffmpeg = getenv('FS_PREFIX') . '/firmware/bin/ffmpeg';
+        if (file_exists($system_ffmpeg)) {
+            return $system_ffmpeg;
+        }
+    }
+
+    return get_install_path('bin/ffmpeg-7.1.3');
+}
+
+/**
+ * Loader a binary of the plugin's bin/ has to be started through, empty when it runs directly.
+ *
+ * The Android TV app (limited apk) may not exec files from its data dir, where the plugin is installed
+ * (SELinux, exit code 126). The system loader maps such a binary like a library, which is allowed:
+ * '/system/bin/linker <binary> args'. The bundled binaries are 32-bit arm, so it is the 32-bit loader.
+ * Binaries of the app itself (firmware/bin, links into the apk's lib dir) run directly.
+ *
+ * @param string $binary absolute path
+ * @return string
+ */
+function get_bin_loader($binary)
+{
+    if (is_limited_apk() && strpos($binary, get_install_path()) === 0) {
+        return '/system/bin/linker';
+    }
+
+    return '';
+}
+
+/**
+ * Shell command that starts a binary, escaped, with the loader when one is needed (see get_bin_loader()).
+ *
+ * @param string $binary absolute path
+ * @return string
+ */
+function get_bin_cmd($binary)
+{
+    $loader = get_bin_loader($binary);
+    return ($loader === '' ? '' : "$loader ") . shell_quote($binary);
+}
+
+/**
+ * Can ffmpeg be used on this box (media info, stream check)?
+ *
+ * Always on a Dune box. The ATV app has its own ffmpeg from r25, older versions start the bundled one
+ * through the loader; whether that works is probed once.
+ *
+ * @return bool
+ */
+function is_ffmpeg_available()
+{
+    static $available = null;
+
+    if ($available === null) {
+        $available = true;
+        if (is_limited_apk()) {
+            $out = (string)shell_exec(get_bin_cmd(get_ffmpeg_path()) . ' -hide_banner -version 2>&1');
+            $available = (strpos($out, 'ffmpeg version') === 0);
+            hd_debug_print('ffmpeg ' . get_ffmpeg_path() . ($available ? ' is available' : ' does not start: ' . substr(trim($out), 0, 200)));
+        }
+    }
+
+    return $available;
+}
+
+/**
+ * Poster url for the shell. Firmware older than r25 cannot show webp images, so on a Dune box with such
+ * firmware a webp url goes through www/cgi-bin/webp, which converts the image to jpeg with bin/webp2jpg
+ * and caches it. r25 and newer show webp themselves; the ATV app does not use the proxy (bundled binaries
+ * start there only through get_bin_loader(), not tried for the cgi), and its older versions get no posters
+ * (newer app versions exist) - the url stays as is there.
+ *
+ * @param string $url
+ * @return string
+ */
+function get_webp_proxy_url($url)
+{
+    static $use_proxy = null;
+
+    if ($use_proxy === null) {
+        $use_proxy = !is_limited_apk() && !is_r25_or_higher() && file_exists(get_install_path('bin/webp2jpg'));
+        hd_debug_print("webp posters through the converter: " . var_export($use_proxy, true), true);
+    }
+
+    if (!$use_proxy || !preg_match('#^https?://[^?\#]+\.webp(?:[?\#]|$)#i', $url)) {
+        return $url;
+    }
+
+    return get_plugin_cgi_url('webp?' . $url);
+}
+
+/**
+ * Removes the converted posters of www/cgi-bin/webp that were not requested for WEBP_CACHE_MAX_AGE_DAYS
+ * (the cgi refreshes the file time on every hit) and leftovers of interrupted conversions.
+ * Runs at most once a day. After a firmware upgrade to r25 the whole cache goes: r25 shows webp itself.
+ *
+ * @return void
+ */
+function clean_webp_cache()
+{
+    $dir = get_data_path(WEBP_CACHE_SUBDIR);
+    if (!is_dir($dir)) {
+        return;
+    }
+
+    if (is_r25_or_higher()) {
+        hd_debug_print("firmware r25 or newer shows webp itself, remove the webp poster cache: $dir");
+        delete_directory($dir);
+        return;
+    }
+
+    $now = time();
+    $marker = "$dir/.cleaned";
+    if (file_exists($marker) && $now - filemtime($marker) < 86400) {
+        return;
+    }
+    touch($marker);
+
+    $expired = $now - WEBP_CACHE_MAX_AGE_DAYS * 86400;
+    $removed = 0;
+    $left = 0;
+    $handle = opendir($dir);
+    if ($handle === false) {
+        return;
+    }
+    while (($name = readdir($handle)) !== false) {
+        if ($name[0] === '.') continue;
+
+        $path = "$dir/$name";
+        $mtime = filemtime($path);
+        // name.jpg.<pid> is a conversion in progress, older than an hour it was interrupted
+        $is_tmp = substr($name, -4) !== '.jpg';
+        if ($mtime !== false && $mtime < ($is_tmp ? $now - 3600 : $expired)) {
+            if (unlink($path)) {
+                $removed++;
+                continue;
+            }
+        }
+        $left++;
+    }
+    closedir($handle);
+
+    hd_debug_print("webp poster cache: removed $removed, kept $left");
+}
+
 function is_ext_epg_supported()
 {
     $apk_subst = getenv('FS_PREFIX');
-    return (defined('PluginTvInfo::ext_epg_channel_ids_url') && is_file( "$apk_subst/firmware_ext/plugins/ext_epg/dune_plugin.xml"));
+    return is_file("$apk_subst/firmware_ext/plugins/ext_epg/dune_plugin.xml");
 }
 
 function normalizePath($path) {
@@ -2207,10 +2263,8 @@ function print_sysinfo()
         'libCURL Version' => "{$values['version']} ({$values['host']}) {$values['ssl_version']} zlib/{$values['libz_version']})",
     );
 
-    if (class_exists("SQLite3")) {
-        $sqlite_ver = SQLite3::version();
-        $table['SQLite3 Version'] = $sqlite_ver['versionString'];
-    }
+    $sqlite_ver = SQLite3::version();
+    $table['SQLite3 Version'] = $sqlite_ver['versionString'];
 
     $table = safe_merge_array($table, DuneSystem::$properties);
 
@@ -2271,47 +2325,6 @@ function get_dune_model()
         'tv993a' => 'Ultra 4K',
         'tv994a' => 'Ultra 4K Vision',
         'tv989a' => 'Ultra 8K',
-
-        // sigma chipsets r11
-        // SMP8672
-        'tv303d' => 'TV 303D',
-        'tv303d2' => 'TV 303D v2',
-        'base3d' => 'Base3D',
-        'base3d2' => 'Base3D v2',
-        // SMP8674
-        'connect' => 'Connect',
-        'tv102' => 'TV 102',
-        'tv102v2' => 'TV 102 v2',
-        // SMP8756
-        'tv203' => 'TV 203',
-        'tv204' => 'TV 204',
-        // SMP8758
-        'tv205' => 'TV 205',
-        'tv206' => 'TV 206',
-        'solo4k' => 'Solo 4K',
-        'sololite' => 'Solo Lite',
-        'duo4k' => 'Duo 4K',
-        'duobase4k' => 'Duo Base 4K',
-        //
-        'hdduo' => 'HD Duo',
-        'hdmax' => 'HD Max',
-        'hdsmart_b1' => 'HD Smart B1',
-        'hdsmart_d1' => 'HD Smart D1',
-        'hdsmart_h1' => 'HD Smart H1',
-        'hdbase3' => 'HD Base 3.0',
-        'bdprime3' => 'HD Prime 3.0',
-
-        // sigma chipsets < r11 (not supported)
-        // SMP8670
-        'hdtv_301' => 'HD TV 301',
-        'hdtv_102p' => 'HD TV 102p',
-        'hdtv_101' => 'HD TV 101',
-        'hdlite_53d' => 'HD Lite 53D',
-        'hdbase2' => 'HD Base 2.0',
-        'hdcenter_sony' => 'HD Center',
-        'bdprime_sony' => 'BD Prime',
-        'hdmini' => 'HD Mini',
-        'hdultra' => 'HD Ultra',
     );
 
     $product_code = get_product_id();

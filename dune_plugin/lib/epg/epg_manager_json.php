@@ -386,8 +386,7 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
         // A curl error (timeout, connection reset) can come after the server already answered 200: the body
         // is then missing or cut off and says nothing about the server. 408/429 are temporary refusals too.
         // Only a complete answer may mark the server as 'no channels info' for CHANNELS_INFO_NOT_AVAILABLE_TTL.
-        // Error 22 is a complete answer: the shell curl (old firmware) runs with --fail and reports HTTP >= 400 so
-        if (($error_no !== 0 && $error_no !== 22) ||(empty($doc) && ($http_code === 0 || $http_code === 408 || $http_code === 429 || $http_code >= 500))) {
+        if ($error_no !== 0 || (empty($doc) && ($http_code === 0 || $http_code === 408 || $http_code === 429 || $http_code >= 500))) {
             // server not reachable or temporary failed, try again later
             hd_debug_print("Channels info is not available now (HTTP code: $http_code, curl error: $error_no): $channels_info_url");
             return null;

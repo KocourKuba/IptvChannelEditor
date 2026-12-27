@@ -14,6 +14,7 @@ require_once 'lib/cache_parameters.php';
 require_once 'lib/epg/epg_manager_xmltv.php';
 require_once 'lib/epg/epg_manager_json.php';
 require_once 'lib/epg/ext_epg_program.php';
+require_once 'lib/playback_points.php';
 
 class Default_Dune_Plugin implements DunePlugin
 {
@@ -45,10 +46,8 @@ class Default_Dune_Plugin implements DunePlugin
     const HISTORY_FOLDER = 'history/';
     const PARSE_CONFIG = "%s_parse_config.json";
 
-    /**
-     * @var bool
-     */
-    public $new_ui_support;
+    // how many seconds of the stream are read to measure its bitrate
+    const MEDIA_INFO_SAMPLE = 5;
 
     /**
      * @var array
@@ -130,7 +129,6 @@ class Default_Dune_Plugin implements DunePlugin
         ini_set('memory_limit', '256M');
 
         $this->screens = array();
-        $this->new_ui_support = HD::rows_api_support();
         $this->m3u_parser = new M3uParser();
     }
 
@@ -180,7 +178,6 @@ class Default_Dune_Plugin implements DunePlugin
         hd_print("Daylight             " . (date('I') ? 'yes' : 'no'));
         hd_print("Icon                 " . $plugin_info['app_logo']);
         hd_print("Background           " . $plugin_info['app_background']);
-        hd_print("New UI support       " . ($this->new_ui_support ? "yes" : "no"));
         hd_print("Ext EPG support:     " . var_export(is_ext_epg_supported(), true));
         hd_print("Max ch. list version " . $plugin_info['app_ch_list_version']);
 
@@ -228,6 +225,7 @@ class Default_Dune_Plugin implements DunePlugin
 
         $this->init_epg_manager();
         $this->create_screen_views();
+        clean_webp_cache();
 
         hd_debug_print("Init plugin done!");
         hd_debug_print_separator();
@@ -394,6 +392,16 @@ class Default_Dune_Plugin implements DunePlugin
     ///////////////////////////////////////////////////////////////////////////
 
     /**
+     * The media library can be shown in NewUI, as an item of the top menu (r25+)
+     *
+     * @return bool
+     */
+    public function is_vod_newui_supported()
+    {
+        return is_r25_or_higher() && Starnet_Epfs_Handler::$enabled && $this->config->is_vod_enabled();
+    }
+
+    /**
      * @param MediaURL $media_url
      * @return Screen
      * @throws Exception
@@ -401,6 +409,18 @@ class Default_Dune_Plugin implements DunePlugin
     protected function get_screen_by_url(MediaURL $media_url)
     {
         $screen_id = isset($media_url->screen_id) ? $media_url->screen_id : $media_url->get_raw_string();
+
+        if ($screen_id === Starnet_Epfs_Handler::VOD_EPF_ID) {
+            // the pane of the top menu item
+            $screen_id = Starnet_Vod_Catalog_Screen::ID;
+        } else if (Starnet_Vod::is_newui_url($media_url)) {
+            // opened from that pane, the classic interface opens the classic screens
+            if ($screen_id === Starnet_Vod_List_Screen::ID) {
+                $screen_id = Starnet_Vod_Rows_Screen::ID;
+            } else if ($screen_id === Starnet_Vod_Movie_Screen::ID) {
+                $screen_id = Starnet_Vod_Movie_Card_Screen::ID;
+            }
+        }
 
         return $this->get_screen_by_id($screen_id);
     }
@@ -423,6 +443,50 @@ class Default_Dune_Plugin implements DunePlugin
         $decoded_media_url = MediaURL::decode($media_url);
 
         return $this->get_screen_by_url($decoded_media_url)->get_folder_view($decoded_media_url, $plugin_cookies);
+    }
+
+    /**
+     * Called by the firmware instead of get_folder_view() when it has a selection state of the folder to restore
+     * (a rows or gcomps folder is reloaded)
+     *
+     * @param string $media_url
+     * @param string $sel_state
+     * @param $plugin_cookies
+     * @return array|null
+     * @throws Exception
+     */
+    public function get_folder_view_v2($media_url, $sel_state, &$plugin_cookies)
+    {
+        $decoded_media_url = MediaURL::decode($media_url);
+        $screen = $this->get_screen_by_url($decoded_media_url);
+
+        return method_exists($screen, 'get_folder_view_v2')
+            ? $screen->get_folder_view_v2($decoded_media_url, $sel_state, $plugin_cookies)
+            : $screen->get_folder_view($decoded_media_url, $plugin_cookies);
+    }
+
+    /**
+     * r25+: rows of a rows folder that were given as loading placeholders
+     *
+     * @param string $media_url
+     * @param array $row_ids
+     * @return array
+     * @throws Exception
+     */
+    public function get_folder_rows($media_url, $row_ids)
+    {
+        $decoded_media_url = MediaURL::decode($media_url);
+        $screen = $this->get_screen_by_url($decoded_media_url);
+        if (method_exists($screen, 'get_folder_rows')) {
+            return $screen->get_folder_rows($decoded_media_url, $row_ids);
+        }
+
+        // every asked id needs a row, otherwise the shell asks again endlessly
+        $rows = array();
+        foreach ($row_ids as $id) {
+            $rows[] = Rows_Factory::empty_reply_row((string)$id);
+        }
+        return array(PluginFolderRows::rows => $rows);
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -783,7 +847,15 @@ class Default_Dune_Plugin implements DunePlugin
     {
         hd_debug_print(null, true);
 
-        return User_Input_Handler_Registry::get_instance()->handle_user_input($user_input, $plugin_cookies);
+        $result = User_Input_Handler_Registry::get_instance()->handle_user_input($user_input, $plugin_cookies);
+
+        if (!is_null($this->vod) && $this->vod->local_changed) {
+            // on any screen: the media library in the top menu shows the favorites and the history too
+            $this->vod->local_changed = false;
+            $result = Starnet_Epfs_Handler::update_vod_epf_local_rows($plugin_cookies, $result);
+        }
+
+        return $result;
     }
 
     /**
@@ -895,6 +967,27 @@ class Default_Dune_Plugin implements DunePlugin
             if (LogSeverity::$is_debug) {
                 foreach ($this->settings as $key => $param) hd_debug_print("$key => $param");
             }
+            $this->upgrade_timeouts();
+        }
+    }
+
+    /**
+     * Settings of the versions with one download timeout for all: it becomes the XMLTV timeout too.
+     * 30 sec was the default connect timeout and was saved with the other settings even if user did not choose it
+     *
+     * @return void
+     */
+    private function upgrade_timeouts()
+    {
+        if (isset($this->settings[PARAM_CURL_XMLTV_TIMEOUT])) {
+            return;
+        }
+
+        $this->settings[PARAM_CURL_XMLTV_TIMEOUT] = isset($this->settings[PARAM_CURL_DOWNLOAD_TIMEOUT])
+            ? $this->settings[PARAM_CURL_DOWNLOAD_TIMEOUT] : DEF_CURL_XMLTV_TIMEOUT;
+
+        if (isset($this->settings[PARAM_CURL_CONNECT_TIMEOUT]) && (int)$this->settings[PARAM_CURL_CONNECT_TIMEOUT] === 30) {
+            $this->settings[PARAM_CURL_CONNECT_TIMEOUT] = DEF_CURL_CONNECT_TIMEOUT;
         }
     }
 
@@ -1404,8 +1497,8 @@ class Default_Dune_Plugin implements DunePlugin
                 'cache_dir' => $this->get_cache_dir(),
                 'current_xmltv_source' => $key,
                 'active_xmltv_sources' => $sources->to_array(),
-                'connect_timeout' => $this->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30),
-                'download_timeout' => $this->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120),
+                'connect_timeout' => $this->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT),
+                'download_timeout' => $this->get_setting(PARAM_CURL_XMLTV_TIMEOUT, DEF_CURL_XMLTV_TIMEOUT),
             );
             $config_file = get_temp_path(sprintf(self::PARSE_CONFIG, $key));
             hd_debug_print("Config: " . json_format_unescaped($config), true);
@@ -1448,7 +1541,7 @@ class Default_Dune_Plugin implements DunePlugin
             $epg_shift = format_duration_minutes($channel->get_timeshift_hours() * 60 + $channel->get_timeshift_mins());
             self::format_smart_label($defs, TR::load('time_shift'), $epg_shift . ' ' . TR::load('hours'));
         }
-        self::format_smart_label($defs, TR::load('icon'), $channel->get_icon_url());
+        self::format_smart_label($defs, TR::load('icon'), $channel->get_icon_url(true));
         Control_Factory::add_vgap($defs, 30);
 
         if (!empty($epg_ids)) {
@@ -1497,36 +1590,9 @@ class Default_Dune_Plugin implements DunePlugin
             Control_Factory::add_vgap($defs, 30);
         }
 
-        if (!empty($live_url) && !is_limited_apk()) {
-            $descriptors = array(
-                0 => array("pipe", "r"), // stdin
-                1 => array("pipe", "w"), // sdout
-                2 => array("pipe", "w"), // stderr
-            );
-
-            hd_debug_print("Get media info for: $live_url");
-            /** @var array $pipes */
-            $process = proc_open(
-                'sh ' . shell_quote(get_install_path("bin/media_check.sh")) . " " . shell_quote($live_url),
-                $descriptors,
-                $pipes);
-
-            if (is_resource($process)) {
-                $output = stream_get_contents($pipes[1]);
-
-                fclose($pipes[1]);
-                proc_close($process);
-
-                foreach(explode(PHP_EOL, $output) as $line) {
-                    $line = trim($line);
-                    if (empty($line)) continue;
-                    if (strpos($line, "Output") !== false) break;
-                    if (strpos($line, "Stream") !== false) {
-                        $line = substr($line, 7);
-                        $line = preg_replace("/ \(\[.*\)| \[.*]|, [0-9k.]+ tb[rcn]|, q=[0-9\-]+/", "", $line);
-                        self::format_smart_label($defs, TR::load('stream'), $line);
-                    }
-                }
+        if (!empty($live_url) && is_ffmpeg_available()) {
+            foreach ($this->get_streams_info($live_url) as $line) {
+                self::format_smart_label($defs, TR::load('stream'), htmlspecialchars($line));
             }
         }
 
@@ -1535,6 +1601,97 @@ class Default_Dune_Plugin implements DunePlugin
         Control_Factory::add_vgap($defs, 10);
 
         return Action_Factory::show_dialog(TR::t('channel_info_dlg'), $defs, true, 1750);
+    }
+
+    /**
+     * Video and audio streams of the url. bin/media_check.sh reads the stream for a few seconds,
+     * it is the only way to get the bitrate of a live stream.
+     *
+     * @param string $stream_url
+     * @return array
+     */
+    protected function get_streams_info($stream_url)
+    {
+        $ffmpeg = get_ffmpeg_path();
+        $loader = get_bin_loader($ffmpeg);
+        hd_debug_print("Get media info for: $stream_url, ffmpeg: $ffmpeg");
+
+        $cmd = sprintf('sh %s%s -f %s -d %d %s </dev/null 2>/dev/null',
+            shell_quote(get_install_path('bin/media_check.sh')),
+            $loader === '' ? '' : ' -x ' . shell_quote($loader),
+            shell_quote($ffmpeg),
+            self::MEDIA_INFO_SAMPLE,
+            shell_quote($stream_url));
+
+        return self::parse_streams_info((string)shell_exec($cmd));
+    }
+
+    /**
+     * Parse the ffmpeg output collected by bin/media_check.sh
+     *
+     * @param string $output
+     * @return array description of each detected stream with its measured bitrate
+     */
+    protected static function parse_streams_info($output)
+    {
+        // the progress report is separated by CR, turn it into regular lines
+        $output = str_replace("\r", "\n", $output);
+
+        $streams = array();  // input stream index => description
+        $mapping = array();  // output stream index => input stream index
+        $muxed = array();    // output stream index => bytes muxed
+        $duration = 0.0;     // how many seconds of the stream were really read
+        $in_header = true;   // everything before the 'Stream mapping' block describes the input
+
+        foreach (explode("\n", $output) as $line) {
+            $line = trim($line);
+            if (empty($line)) continue;
+
+            if ($in_header) {
+                if (strpos($line, 'Stream mapping') !== false || strpos($line, 'Output ') === 0) {
+                    $in_header = false;
+                } else if (preg_match('/^Stream #\d+:(\d+)\D/', $line, $m)) {
+                    $streams[(int)$m[1]] = substr($line, 7);
+                }
+                continue;
+            }
+
+            if (preg_match('/^Stream #\d+:(\d+) -> #\d+:(\d+)/', $line, $m)) {
+                $mapping[(int)$m[2]] = (int)$m[1];
+            } else if (preg_match('/Output stream #\d+:(\d+) \(\w+\): \d+ packets muxed \((\d+) bytes\)/', $line, $m)) {
+                $muxed[(int)$m[1]] = (float)$m[2];
+            } else if (preg_match('/\btime=(\d+):(\d+):(\d+(?:\.\d+)?)/', $line, $m)) {
+                // the last progress report tells how much of the stream was processed
+                $duration = $m[1] * 3600 + $m[2] * 60 + (float)$m[3];
+            }
+        }
+
+        // bytes muxed are reported per output stream, report them per input stream
+        $measured = array();
+        foreach ($muxed as $out_idx => $bytes) {
+            if (isset($mapping[$out_idx])) {
+                $measured[$mapping[$out_idx]] = $bytes;
+            }
+        }
+
+        $out = array();
+        foreach ($streams as $idx => $description) {
+            $description = preg_replace(
+                '/ \(\[.*?\)| \(\w+ \/ 0x[0-9A-Fa-f]+\)| \[.*?]|, \d+ reference frames?|, [0-9k.]+ tb[rcnf]|, start [0-9.]+|, q=[0-9\-]+/',
+                "", $description);
+            if ($duration > 0 && isset($measured[$idx])) {
+                $rate = sprintf(', ~%d kb/s', round($measured[$idx] * 8 / 1000 / $duration));
+                // some streams declare a bitrate, the measured one is what really comes over the wire
+                $replaced = preg_replace('/,\s*\d+\s*kb\/s/', $rate, $description, 1, $count);
+                $description = $count ? $replaced : $description . $rate;
+            }
+            $out[] = $description;
+        }
+
+        hd_debug_print("Detected streams: " . count($streams) . ", measured: " . count($measured)
+            . ", sampled: $duration sec", true);
+
+        return $out;
     }
 
     /**

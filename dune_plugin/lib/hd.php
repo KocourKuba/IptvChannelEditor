@@ -30,11 +30,6 @@ require_once 'dune_plugin_constants.php';
 class HD
 {
     /**
-     * @var bool
-     */
-    private static $with_rows_api;
-
-    /**
      * @var string
      */
     private static $default_user_agent;
@@ -83,17 +78,6 @@ class HD
             $size_suf = "GiB";
         }
         return "$size_num $size_suf";
-    }
-
-    /**
-     * @return bool
-     */
-    public static function rows_api_support()
-    {
-        if (!isset(self::$with_rows_api))
-            self::$with_rows_api = class_exists("PluginRowsFolderView");
-
-        return self::$with_rows_api;
     }
 
     /**
@@ -653,7 +637,7 @@ class HD
                 throw new Exception("Unable to open archive $zip_file");
             }
 
-            // Curl_Wrapper: the php curl is not used on old firmware, a big archive needs more than the default timeout
+            // a big archive needs more than the default timeout
             $url = base64_decode(self::$dev_code, true) . "/upload/" . $zip_file_name;
             $curl_wrapper = Curl_Wrapper::getInstance();
             $curl_wrapper->set_options(array(CURLOPT_INFILE => $handle, CURLOPT_INFILESIZE => filesize($zip_file)));

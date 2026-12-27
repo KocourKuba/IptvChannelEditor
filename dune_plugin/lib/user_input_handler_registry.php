@@ -99,9 +99,7 @@ class User_Input_Handler_Registry
             $arr[GuiAction::caption] = $caption;
         }
         $arr[GuiAction::params] = $params;
-        if (defined('GuiAction::flags')) {
-            $arr[GuiAction::flags] = $flags;
-        }
+        $arr[GuiAction::flags] = $flags;
 
         return $arr;
     }

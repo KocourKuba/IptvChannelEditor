@@ -178,11 +178,12 @@ class Default_Channel extends Json_Serializer implements Channel
     }
 
     /**
-     * @inheritDoc
+     * @param bool $original url as is in the channels list
+     * @return string
      */
-    public function get_icon_url()
+    public function get_icon_url($original = false)
     {
-        return $this->_icon_url;
+        return $original ? $this->_icon_url : get_webp_proxy_url($this->_icon_url);
     }
 
     /**

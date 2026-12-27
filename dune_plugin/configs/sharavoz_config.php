@@ -22,7 +22,7 @@ class sharavoz_config extends default_config
     public function GetAccountInfo($force = false)
     {
         // This is a dummy info taken from xtream codes api
-        $this->xtream->init($this->GetVodListUrl(), $this->get_password(), $this->get_password());
+        $this->xtream->init($this->GetVodListUrl(), $this->get_password(), $this->get_password(), $this);
         $this->xtream->reset_cache();
         hd_debug_print("Collect information from account: " . var_export($force, true));
         // {

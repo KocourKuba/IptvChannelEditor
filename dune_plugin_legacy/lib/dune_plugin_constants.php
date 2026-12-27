@@ -124,6 +124,12 @@ const PARAM_NAME = 'name';
 const PARAM_TYPE = 'type';
 const PARAM_CURL_CONNECT_TIMEOUT = 'curl_connect_timeout';
 const PARAM_CURL_DOWNLOAD_TIMEOUT = 'curl_download_timeout';
+const PARAM_CURL_XMLTV_TIMEOUT = 'curl_xmltv_timeout';
+
+// default timeouts, sec
+const DEF_CURL_CONNECT_TIMEOUT = 10;
+const DEF_CURL_DOWNLOAD_TIMEOUT = 120;
+const DEF_CURL_XMLTV_TIMEOUT = 120;
 
 const EPG_SOURCES_SEPARATOR_TAG = 'special_source_separator_tag';
 const ENGINE_JSON = 'json';

@@ -9,6 +9,7 @@ require_once 'lib/default_dune_plugin.php';
 
 class Starnet_Vod extends Abstract_Vod
 {
+    const PARAM_NEWUI = 'newui';
     const VOD_FAVORITES_LIST = 'vod_favorite_items';
     const VOD_HISTORY_ITEMS = 'vod_history_items';
 
@@ -26,6 +27,19 @@ class Starnet_Vod extends Abstract_Vod
      * @var array
      */
     protected $history_items;
+
+    /**
+     * The favorites or the history have changed: the catalog in the top menu has to be updated,
+     * see Default_Dune_Plugin::handle_user_input()
+     *
+     * @var bool
+     */
+    public $local_changed = false;
+
+    /**
+     * @var Vod_Category[]|null
+     */
+    protected $category_list;
 
     /**
      * @param Default_Dune_Plugin $plugin
@@ -58,6 +72,83 @@ class Starnet_Vod extends Abstract_Vod
 
         $this->fav_movie_ids = null;
         $this->history_items = null;
+    }
+
+    /**
+     * Categories of the provider for the NewUI catalog, read once. Unlike the category list screen it can be opened
+     * without the plugin screens before it (from the top menu), so the account data are requested here
+     *
+     * @return Vod_Category[]|null null - the media library is not available
+     */
+    public function get_categories()
+    {
+        if ($this->category_list !== null) {
+            return $this->category_list;
+        }
+
+        $config = $this->plugin->config;
+        if (!$config->is_vod_enabled()) {
+            hd_debug_print("VOD not supported or disabled");
+            return null;
+        }
+
+        try {
+            if ($config->is_vod_account_required()) {
+                if (!$this->plugin->is_account_set()) {
+                    hd_debug_print("Account data not set");
+                    return null;
+                }
+                // account info, provider token etc.
+                $this->plugin->tv->load_channels();
+            }
+
+            $category_list = null;
+            $category_index = null;
+            if (!$config->fetchVodCategories($category_list, $category_index) || empty($category_list)) {
+                hd_debug_print("Error: Fetch categories");
+                return null;
+            }
+        } catch (Exception $ex) {
+            print_backtrace_exception($ex);
+            return null;
+        }
+
+        $this->category_list = $category_list;
+        return $this->category_list;
+    }
+
+    /**
+     * The url of a VOD screen for the NewUI media library of the top menu: the same screens opened from the classic
+     * interface stay classic, see Default_Dune_Plugin::get_screen_by_url()
+     *
+     * @param string $media_url
+     * @param bool $newui false - the url is not changed
+     * @return string
+     */
+    public static function newui_url($media_url, $newui = true)
+    {
+        return $newui ? MediaURL::encode(array_merge(json_decode($media_url, true), array(self::PARAM_NEWUI => 1))) : $media_url;
+    }
+
+    /**
+     * @param MediaURL|string|null $media_url
+     * @return bool
+     */
+    public static function is_newui_url($media_url)
+    {
+        if (is_string($media_url)) {
+            $media_url = MediaURL::decode($media_url);
+        }
+
+        return !is_null($media_url) && isset($media_url->{self::PARAM_NEWUI});
+    }
+
+    /**
+     * @return void
+     */
+    public function clear_categories()
+    {
+        $this->category_list = null;
     }
 
     /**
@@ -178,10 +269,13 @@ class Starnet_Vod extends Abstract_Vod
                 return null;
         }
 
+        $this->local_changed = true;
+
         // Persist immediately: moves/deletes must survive leaving the screen without RETURN.
         $this->save_movie_favorites();
 
-        return Action_Factory::invalidate_folders(array(Starnet_Vod_Favorites_Screen::get_media_url_str()));
+        $url = Starnet_Vod_Favorites_Screen::get_media_url_str();
+        return Action_Factory::invalidate_folders(array($url, self::newui_url($url)));
     }
 
     /**
@@ -232,6 +326,7 @@ class Starnet_Vod extends Abstract_Vod
     public function set_history_movies($history_items)
     {
         $this->history_items = $history_items;
+        $this->local_changed = true;
         $this->do_save_history_movies();
     }
 
@@ -248,6 +343,68 @@ class Starnet_Vod extends Abstract_Vod
 
         while (count($history_items) > 64) {
             array_pop($history_items);
+        }
+
+        $this->set_history_movies($history_items);
+    }
+
+    /**
+     * @param string $movie_id
+     * @return array series id => viewing, Movie::WATCHED_*
+     */
+    public function get_movie_history($movie_id)
+    {
+        $history_items = $this->get_history_movies();
+        return isset($history_items[$movie_id]) && is_array($history_items[$movie_id]) ? $history_items[$movie_id] : array();
+    }
+
+    /**
+     * The last viewing of the movie
+     *
+     * @param string $movie_id
+     * @return array|null series id, viewing (Movie::WATCHED_*)
+     */
+    public function get_last_viewed($movie_id)
+    {
+        $last_id = null;
+        $last = null;
+        foreach ($this->get_movie_history($movie_id) as $series_id => $item) {
+            if (!is_array($item)) continue;
+
+            if (is_null($last) || safe_get_value($item, Movie::WATCHED_DATE, 0) > safe_get_value($last, Movie::WATCHED_DATE, 0)) {
+                $last_id = (string)$series_id;
+                $last = $item;
+            }
+        }
+
+        return is_null($last) ? null : array($last_id, $last);
+    }
+
+    /**
+     * @param array $item Movie::WATCHED_*
+     * @return array|null position, duration in seconds; null - watched to the end or nothing is known
+     */
+    public static function get_viewed_position($item)
+    {
+        $duration = (int)safe_get_value($item, Movie::WATCHED_DURATION, 0);
+        if (!empty($item[Movie::WATCHED_FLAG]) || $duration <= 0) {
+            return null;
+        }
+
+        return array(max(0, min((int)safe_get_value($item, Movie::WATCHED_POSITION, 0), $duration)), $duration);
+    }
+
+    /**
+     * @param string $movie_id
+     * @param string $series_id
+     * @return void
+     */
+    public function remove_series_from_history($movie_id, $series_id)
+    {
+        $history_items = $this->get_history_movies();
+        unset($history_items[$movie_id][$series_id]);
+        if (empty($history_items[$movie_id])) {
+            unset($history_items[$movie_id]);
         }
 
         $this->set_history_movies($history_items);

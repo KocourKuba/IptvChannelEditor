@@ -592,7 +592,7 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^https?:\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<password>.+)\\/.*$",
           "pl_parse_regex": "^https?:\\/\\/.+\\/m\\/(?<password>.+)\\/.*$",
           "pl_template": "http://crdtv.net/m/{PASSWORD}/crdtv.m3u"
         }

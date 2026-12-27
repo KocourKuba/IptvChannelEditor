@@ -239,15 +239,8 @@ class Starnet_Vod_Category_List_Screen extends Abstract_Preloaded_Regular_Screen
                 $category_id = $category->get_id();
                 if (!is_null($category->get_sub_categories())) {
                     $media_url_str = self::get_media_url_string($category_id);
-                } else if ($category_id === Vod_Category::FLAG_ALL_MOVIES
-                    || $category_id === Vod_Category::FLAG_SEARCH
-                    || $category_id === Vod_Category::FLAG_FILTER) {
-                    // special category id's
-                    $media_url_str = Starnet_Vod_List_Screen::get_media_url_string($category_id, null);
-                } else if ($category->get_parent() !== null) {
-                    $media_url_str = Starnet_Vod_List_Screen::get_media_url_string($category->get_parent()->get_id(), $category_id);
                 } else {
-                    $media_url_str = Starnet_Vod_List_Screen::get_media_url_string($category_id, null);
+                    $media_url_str = self::get_movies_media_url_string($category);
                 }
 
                 $items[] = array(
@@ -262,6 +255,24 @@ class Starnet_Vod_Category_List_Screen extends Abstract_Preloaded_Regular_Screen
         }
 
         return $items;
+    }
+
+    /**
+     * Movies of a category without sub categories
+     *
+     * @param Vod_Category $category
+     * @return string
+     */
+    public static function get_movies_media_url_string($category)
+    {
+        $category_id = $category->get_id();
+        $is_special = $category_id === Vod_Category::FLAG_ALL_MOVIES
+            || $category_id === Vod_Category::FLAG_SEARCH
+            || $category_id === Vod_Category::FLAG_FILTER;
+
+        return $is_special || $category->get_parent() === null
+            ? Starnet_Vod_List_Screen::get_media_url_string($category_id, null)
+            : Starnet_Vod_List_Screen::get_media_url_string($category->get_parent()->get_id(), $category_id);
     }
 
     /**
@@ -287,6 +298,7 @@ class Starnet_Vod_Category_List_Screen extends Abstract_Preloaded_Regular_Screen
     {
         unset($this->category_list, $this->category_index);
         $this->plugin->vod->clear_movie_cache();
+        $this->plugin->vod->clear_categories();
         $this->plugin->config->ClearPlaylistCache(false);
     }
 

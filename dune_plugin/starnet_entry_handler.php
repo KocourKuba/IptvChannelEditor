@@ -73,19 +73,15 @@ class Starnet_Entry_Handler implements User_Input_Handler
                 return Action_Factory::open_folder('channels_setup', TR::t('tv_screen_channels_setup'));
 
             case self::ACTION_DO_SEND_LOG:
-                if (is_r11_or_higher()) {
-                    $error_msg = '';
-                    $msg = HD::send_log_to_developer($error_msg) ? TR::t('entry_log_sent') : TR::load('entry_log_not_sent') . " $error_msg";
-                    return Action_Factory::show_title_dialog($msg);
-                }
-
-                return Action_Factory::show_title_dialog(TR::t('entry_log_not_sent_too_old'));
+                $error_msg = '';
+                $msg = HD::send_log_to_developer($error_msg) ? TR::t('entry_log_sent') : TR::load('entry_log_not_sent') . " $error_msg";
+                return Action_Factory::show_title_dialog($msg);
 
             case self::ACTION_DO_CLEAR_EPG:
                 $this->plugin->clear_all_epg_cache();
                 $this->plugin->tv->unload_channels();
                 $post_action = Action_Factory::show_title_dialog(TR::t('entry_epg_cache_cleared'));
-                return HD::rows_api_support() ? Action_Factory::clear_rows_info_cache($post_action) : $post_action;
+                return Action_Factory::clear_rows_info_cache($post_action);
 
             case self::ACTION_FORCE_OPEN:
                 hd_debug_print_separator();
@@ -115,9 +111,9 @@ class Starnet_Entry_Handler implements User_Input_Handler
 
                 hd_debug_print("plugin_entry $user_input->action_id");
 
-                if (!is_r11_or_higher()) {
+                if (!is_r22_or_higher()) {
                     hd_debug_print("Too old Dune HD firmware! " . get_raw_firmware_version());
-                    return  Action_Factory::show_error(true, TR::t('err_too_old_player'),
+                    return Action_Factory::show_error(true, TR::t('err_too_old_player'),
                         array(
                             TR::load('err_too_old_player'),
                             "Dune Product ID: " .get_product_id(),
@@ -151,7 +147,7 @@ class Starnet_Entry_Handler implements User_Input_Handler
                             $action = Action_Factory::open_folder();
                         }
 
-                        return $action;
+                        return Starnet_Epfs_Handler::remove_foreign_vod_topmenu() ? Action_Factory::update_rows_menu($action) : $action;
 
                     case self::ACTION_AUTO_RESUME:
                         hd_debug_print_separator();
@@ -167,18 +163,22 @@ class Starnet_Entry_Handler implements User_Input_Handler
 
                     case self::ACTION_UPDATE_EPFS:
                         $this->plugin->init_epg_manager();
-                        return Starnet_Epfs_Handler::update_all_epfs($plugin_cookies,
+                        $result = Starnet_Epfs_Handler::update_all_epfs($plugin_cookies,
                             isset($user_input->first_run_after_boot) || isset($user_input->restore_from_sleep));
+                        return Starnet_Epfs_Handler::update_vod_topmenu($plugin_cookies) ? Action_Factory::update_rows_menu($result) : $result;
 
                     case self::ACTION_INSTALL:
                     case self::ACTION_UPDATE:
                         $this->plugin->upgrade_old_settings($plugin_cookies);
                         toggle_updater_proxy($this->plugin->get_bool_setting(PARAM_USE_UPDATER_PROXY, false));
+                        Starnet_Epfs_Handler::expire_vod_epf();
                         return Action_Factory::refresh_entry_points();
 
                     case self::ACTION_UNINSTALL:
                         $this->plugin->clear_all_epg_cache();
-                        return Action_Factory::refresh_entry_points();
+                        // the item of the top menu would point to the removed plugin
+                        return Starnet_Epfs_Handler::remove_vod_topmenu()
+                            ? Action_Factory::update_rows_menu(Action_Factory::refresh_entry_points()) : Action_Factory::refresh_entry_points();
 
                     default:
                         break;
@@ -204,7 +204,7 @@ class Starnet_Entry_Handler implements User_Input_Handler
         hd_debug_print("EXTERNAL SEARCH");
         hd_debug_print_separator();
 
-        if (!is_r11_or_higher()) {
+        if (!is_r22_or_higher()) {
             hd_debug_print("Too old Dune HD firmware! " . get_raw_firmware_version());
             return Action_Factory::show_title_dialog(TR::t('err_too_old_player'));
         }

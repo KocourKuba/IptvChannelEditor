@@ -4,7 +4,6 @@ require_once 'lib/epfs/abstract_rows_screen.php';
 require_once 'lib/epfs/rows_factory.php';
 require_once 'lib/epfs/gcomps_factory.php';
 require_once 'lib/epfs/gcomp_geom.php';
-require_once 'lib/playback_points.php';
 
 class Starnet_Tv_Rows_Screen extends Abstract_Rows_Screen
 {

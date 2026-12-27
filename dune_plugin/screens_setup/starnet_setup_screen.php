@@ -68,12 +68,10 @@ class Starnet_Setup_Screen extends Abstract_Controls_Screen
         Control_Factory::add_image_button($defs, $this, self::CONTROL_INTERFACE_SCREEN, TR::t('setup_interface_title'),
             TR::t('setup_change_settings'), $setting_icon, Control_Factory::SCR_CONTROLS_WIDTH, $params);
 
-        if (HD::rows_api_support()) {
-            //////////////////////////////////////
-            // Interface NewUI settings 4
-            Control_Factory::add_image_button($defs, $this, self::CONTROL_INTERFACE_NEWUI_SCREEN, TR::t('setup_interface_newui_title'),
-                TR::t('setup_change_settings'), $setting_icon, Control_Factory::SCR_CONTROLS_WIDTH, $params);
-        }
+        //////////////////////////////////////
+        // Interface NewUI settings 4
+        Control_Factory::add_image_button($defs, $this, self::CONTROL_INTERFACE_NEWUI_SCREEN, TR::t('setup_interface_newui_title'),
+            TR::t('setup_change_settings'), $setting_icon, Control_Factory::SCR_CONTROLS_WIDTH, $params);
 
         //////////////////////////////////////
         // EPG settings

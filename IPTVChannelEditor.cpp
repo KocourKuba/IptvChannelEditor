@@ -925,6 +925,19 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 	for (const auto& path : { L"lib", L"img", L"screens_common", L"screens_setup", L"screens_tv", L"screens_vod", L"translations" })
 	{
 		std::filesystem::copy(plugin_root / path, packFolder / path, recursive_copy, err);
+		if (err.value() != 0)
+		{
+			const auto& msg = load_string_resource_fmt(IDS_STRING_ERR_COPY, err.value(), (plugin_root / path).wstring(), (packFolder / path).wstring());
+			if (showMessage)
+			{
+				AfxMessageBox(msg.c_str(), MB_OK | MB_ICONSTOP);
+			}
+			else
+			{
+				LOG_PROTOCOL(msg);
+			}
+			return false;
+		}
 	}
 
 	const std::filesystem::path image_cache_path = GetConfig().get_string(true, REG_SAVE_IMAGE_PATH);
@@ -968,19 +981,14 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 	const std::filesystem::path bin_path = LR"(bin\)";
 	const std::filesystem::path arm_path = LR"(.platform.87xx\bin\)";
 
-	static std::map<std::filesystem::path, std::vector<std::wstring>> mandatory =
+	std::map<std::filesystem::path, std::vector<std::wstring>> mandatory =
 	{
 		{
 			bin_path,
 			{
 				L"cgi_config.php",
 				L"cgi_wrapper.sh",
-				L"curl.864x",
-				L"curl.865x",
-				L"curl.867x",
-				L"curl.87xx",
 				L"index_epg.php",
-				L"php-cgi",
 				L"php.ini",
 				L"media_check.sh",
 				L"update_suppliers.sh"
@@ -993,14 +1001,26 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 				L"channels",
 				L"epg"
 			}
-		},
-		{
-			arm_path,
-			{
-				L"php-cgi"
-			}
 		}
 	};
+
+	if (creds->legacy_plugin)
+	{
+		// php and curl for the firmware without its own ones
+		for (const auto& name : { L"curl.864x", L"curl.865x", L"curl.867x", L"curl.87xx", L"php-cgi" })
+		{
+			mandatory[bin_path].emplace_back(name);
+		}
+		mandatory[arm_path].emplace_back(L"php-cgi");
+	}
+	else
+	{
+		for (const auto& name : { L"ffmpeg-7.1.3", L"webp2jpg", L"xmltv_indexer" })
+		{
+			mandatory[bin_path].emplace_back(name);
+		}
+		mandatory[www_path].emplace_back(L"webp");
+	}
 
 	// copy mandatory files
 	for (const auto& [key, value] : mandatory)
@@ -1079,18 +1099,17 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		plugin_bgnd = std::format(LR"({:s}plugins_image\{:s})", plugin_root.wstring(), plugin_bgnd.wstring());
 
 	const auto& packFolderIcons = packFolder / LR"(img\)";
-	std::filesystem::copy(plugin_logo, packFolderIcons, err);
-	std::filesystem::copy(plugin_bgnd, packFolderIcons, err);
-
-	if (!std::filesystem::exists(packFolderIcons / plugin_logo.filename()))
+	const auto copy_image = [&](std::filesystem::path& image, const std::wstring& default_name)
 	{
-		plugin_logo = "default_logo.png";
-	}
+		if (!std::filesystem::exists(image))
+		{
+			image = plugin_root / utils::PLUGINS_IMAGE_FOLDER / default_name;
+		}
+		std::filesystem::copy(image, packFolderIcons, err);
+	};
 
-	if (!std::filesystem::exists(packFolderIcons / plugin_bgnd.filename()))
-	{
-		plugin_bgnd = "default_bg.png";
-	}
+	copy_image(plugin_logo, L"default_logo.png");
+	copy_image(plugin_bgnd, L"default_bg.png");
 
 	const auto& logo_subst = utils::utf16_to_utf8(std::format(L"{:s}img/{:s}", utils::PLUGIN_SCHEME, plugin_logo.filename().wstring()));
 	const auto& bg_subst = utils::utf16_to_utf8(std::format(L"{:s}img/{:s}", utils::PLUGIN_SCHEME, plugin_bgnd.filename().wstring()));

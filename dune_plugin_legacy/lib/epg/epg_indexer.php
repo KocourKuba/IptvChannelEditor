@@ -473,7 +473,7 @@ abstract class Epg_Indexer implements Epg_Indexer_Interface
                         throw new Exception("Failed to unpack $tmp_filename (error code: $ret)\n$out");
                     }
                     if (empty($unpacked)) {
-                        throw new Exception(TR::t('err_empty_zip__1', $tmp_filename));
+                        throw new Exception(TR::load('err_empty_zip__1', $tmp_filename));
                     }
                     throw new Exception("Too many files in zip archive, wrong format??!\n" . implode(PHP_EOL, $unpacked));
                 }

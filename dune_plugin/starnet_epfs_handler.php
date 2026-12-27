@@ -38,6 +38,14 @@ class Starnet_Epfs_Handler
 {
     const EPFS_PATH = '/flashdata/plugins_epfs/';
 
+    // the shell takes the first file instead of the second one, it is shared with other plugins
+    const SHELL_MENU_CONFIG = '/config/rows_menu_config.json';
+    const FW_MENU_CONFIG = '/firmware/config/rows_menu_config.json';
+
+    // the pane of the media library in the top menu and how often it is built again on the start of the shell
+    const VOD_EPF_ID = 'vod_lib';
+    const VOD_EPF_MAX_AGE = 86400;
+
     /**
      * @var string
      */
@@ -57,6 +65,11 @@ class Starnet_Epfs_Handler
      * @var string
      */
     protected static $no_internet_epfs;
+
+    /**
+     * @var Default_Dune_Plugin
+     */
+    protected static $plugin;
 
     /**
      * @var Starnet_Tv_Rows_Screen
@@ -82,14 +95,11 @@ class Starnet_Epfs_Handler
      */
     public static function init(Default_Dune_Plugin $plugin, $plugin_cookies)
     {
-        $newui_enabled = get_cookie_bool_param($plugin_cookies, PARAM_COOKIE_ENABLE_NEWUI);
-        self::$enabled = HD::rows_api_support() && $newui_enabled;
+        self::$plugin = $plugin;
+        self::$enabled = get_cookie_bool_param($plugin_cookies, PARAM_COOKIE_ENABLE_NEWUI);
         self::$epf_id = $plugin->config->plugin_info['app_name'];
         self::$no_internet_epfs = self::$epf_id . '.no_internet';
         self::$dir_path = getenv('FS_PREFIX') . self::EPFS_PATH . self::$epf_id;
-
-        if (!HD::rows_api_support())
-            return;
 
         // The rows screen is registered even with NewUI off: the shell keeps the TV pane it has loaded until
         // its own restart, a removed epfs file does not drop it (DUNE8K r25). Without the handler the popup menu
@@ -118,9 +128,6 @@ class Starnet_Epfs_Handler
      */
     public static function apply_newui_setting(Default_Dune_Plugin $plugin, &$plugin_cookies, $post_action = null)
     {
-        if (!HD::rows_api_support())
-            return $post_action;
-
         self::$enabled = get_cookie_bool_param($plugin_cookies, PARAM_COOKIE_ENABLE_NEWUI);
         hd_debug_print("NewUI " . (self::$enabled ? "enabled" : "disabled"));
 
@@ -130,6 +137,10 @@ class Starnet_Epfs_Handler
             self::update_all_epfs($plugin_cookies, true);
         } else {
             self::clear_epfs_file();
+        }
+
+        if (self::update_vod_topmenu($plugin_cookies)) {
+            $post_action = Action_Factory::update_rows_menu($post_action);
         }
 
         return Action_Factory::reread_all_epfs(true, $post_action);
@@ -268,6 +279,264 @@ class Starnet_Epfs_Handler
                 safe_unlink($tmp_path);
             }
         }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////
+    // Media library in the top menu of the shell (r25+)
+
+    /**
+     * Adds the media library to the top menu, updates or removes it. The item exists only while this plugin is the
+     * application of the TV section, the media library is shown in NewUI and the item is turned on in the settings.
+     * The provider is asked only when the saved pane is missing or old, a provider that does not answer keeps it
+     *
+     * @param object $plugin_cookies
+     * @return bool true - the top menu has changed, see Action_Factory::update_rows_menu()
+     */
+    public static function update_vod_topmenu(&$plugin_cookies)
+    {
+        if (!self::is_vod_topmenu_enabled()) {
+            return self::remove_vod_topmenu();
+        }
+
+        $path = self::get_epfs_path(self::VOD_EPF_ID);
+        if (!is_file($path) || abs(time() - filemtime($path)) > self::VOD_EPF_MAX_AGE) {
+            if (!self::store_vod_epf($plugin_cookies) && !is_file($path)) {
+                $screen = self::get_catalog_screen();
+                self::write_epf_view(self::VOD_EPF_ID, $screen->get_empty_view_for_epf());
+                // the next start of the shell tries again
+                self::expire_vod_epf();
+            }
+        }
+
+        $group = self::get_vod_topmenu_group();
+        $items = array(array(
+            'type' => 'plugin',
+            'name' => self::$epf_id,
+            'epf_id' => self::VOD_EPF_ID,
+            'caption' => self::$plugin->config->plugin_info['app_caption'],
+            'left' => 50,
+        ));
+
+        // the sub items first: the shell reads them when it finds the group
+        $changed = self::write_file_if_changed(self::get_vod_topmenu_items_path(),
+            json_format_readable(array('rows_menu_items' => $items)));
+
+        return self::update_shell_topmenu(array(
+            'type' => 'group',
+            'name' => $group,
+            // the translations of a plugin are in the dictionary of the shell as <plugin>_plugin_<key>
+            'caption_t_key' => self::$epf_id . '_plugin_plugin_vod',
+            'icon_url' => 'plugin_file://%' . self::$epf_id . '%/img/vod_logo.png',
+            'left' => 50,
+            // a strip of text items
+            'sub_height' => 100,
+            'sub_small_icon_height' => 0,
+            'sub_caption_with_small_icon' => false,
+            'sub_items_from_file' => true,
+            // the shell requires the sub items of a group; they are used only when the file above is missing
+            'sub_items' => $items,
+        )) || $changed;
+    }
+
+    /**
+     * Removes the media library from the top menu and its pane
+     *
+     * @return bool true - the top menu has changed
+     */
+    public static function remove_vod_topmenu()
+    {
+        // the group first: an item without its file would show the sub items of its own config line
+        $removed = self::update_shell_topmenu(null);
+        safe_unlink(self::get_vod_topmenu_items_path());
+        safe_unlink(self::get_epfs_path(self::VOD_EPF_ID));
+        return $removed;
+    }
+
+    /**
+     * Another application may have been chosen for the TV section: the shell does not tell the previous one about it
+     *
+     * @return bool true - the top menu has changed
+     */
+    public static function remove_foreign_vod_topmenu()
+    {
+        return !self::is_vod_topmenu_enabled() && self::remove_vod_topmenu();
+    }
+
+    /**
+     * Builds the catalog again and saves it as the pane of the top menu item, the shell has to read it then
+     * (Action_Factory::reread_all_epfs())
+     *
+     * @param object $plugin_cookies
+     * @return bool true - the pane is saved
+     */
+    public static function store_vod_epf(&$plugin_cookies)
+    {
+        $screen = self::is_vod_topmenu_enabled() ? self::get_catalog_screen() : null;
+        $view = is_null($screen) ? null : $screen->get_folder_view_for_epf($plugin_cookies);
+        if (is_null($view)) {
+            hd_debug_print("the pane of the media library is not updated", true);
+            return false;
+        }
+
+        self::write_epf_view(self::VOD_EPF_ID, $view);
+        return true;
+    }
+
+    /**
+     * The saved pane is built again by the next update of the epfs files: the plugin is updated, the account is changed
+     *
+     * @return void
+     */
+    public static function expire_vod_epf()
+    {
+        $path = self::get_epfs_path(self::VOD_EPF_ID);
+        if (is_file($path)) {
+            touch($path, 1);
+        }
+    }
+
+    /**
+     * The favorites or the history have changed. Their rows are asked again after an invalidation of the pane, a row that
+     * has to appear or disappear needs a new pane
+     *
+     * @param object $plugin_cookies
+     * @param array|null $post_action
+     * @return array|null
+     */
+    public static function update_vod_epf_local_rows(&$plugin_cookies, $post_action)
+    {
+        $screen = self::get_catalog_screen();
+        if (is_null($screen)) {
+            return $post_action;
+        }
+
+        $screen->clear_local_rows();
+        $path = self::get_epfs_path(self::VOD_EPF_ID);
+        if (!self::is_vod_topmenu_enabled() || !is_file($path)) {
+            return $post_action;
+        }
+
+        if ($screen->get_shown_local_groups() !== Starnet_Vod_Catalog_Screen::get_saved_local_groups(file_get_contents($path))
+            && self::store_vod_epf($plugin_cookies)) {
+            return Action_Factory::reread_all_epfs(true, $post_action);
+        }
+
+        return Action_Factory::invalidate_folders(array(self::VOD_EPF_ID), $post_action);
+    }
+
+    /**
+     * @return bool
+     */
+    private static function is_vod_topmenu_enabled()
+    {
+        return !is_null(self::$plugin)
+            && self::$plugin->is_vod_newui_supported()
+            && self::$plugin->get_bool_setting(PARAM_VOD_TOPMENU, false)
+            && self::is_tv_section_plugin();
+    }
+
+    /**
+     * @return bool this plugin is the application of the TV section
+     */
+    public static function is_tv_section_plugin()
+    {
+        $mapping = (string)@file_get_contents(getenv('FS_PREFIX') . self::EPFS_PATH . 'epf_mapping.txt');
+        return preg_match('/^shell_ext:tv\s*=\s*(\S+)/m', $mapping, $m) && $m[1] === self::$epf_id;
+    }
+
+    /**
+     * @return Starnet_Vod_Catalog_Screen|null null - the provider has no media library
+     */
+    private static function get_catalog_screen()
+    {
+        $screen = User_Input_Handler_Registry::get_instance()->get_registered_handler(Starnet_Vod_Catalog_Screen::ID);
+        return $screen instanceof Starnet_Vod_Catalog_Screen ? $screen : null;
+    }
+
+    /**
+     * @return string
+     */
+    private static function get_vod_topmenu_group()
+    {
+        return self::$epf_id . '_vod';
+    }
+
+    /**
+     * @return string
+     */
+    private static function get_vod_topmenu_items_path()
+    {
+        return getenv('FS_PREFIX') . self::EPFS_PATH . 'rows_menu_config_' . self::get_vod_topmenu_group() . '.json';
+    }
+
+    /**
+     * Adds, replaces or removes the own group in the top menu file of the shell: it goes after the TV item, the other
+     * items stay as they are. The file is only rewritten, never removed, other plugins keep their items there
+     *
+     * @param array|null $item the group, null to remove it
+     * @return bool true - the file has been changed
+     */
+    private static function update_shell_topmenu($item)
+    {
+        $path = getenv('FS_PREFIX') . self::SHELL_MENU_CONFIG;
+        $exists = is_file($path);
+        if (!$exists && is_null($item)) {
+            return false;
+        }
+
+        // decoded into objects: an empty object {} of an item of another plugin must not become []
+        $config = json_decode((string)@file_get_contents($exists ? $path : getenv('FS_PREFIX') . self::FW_MENU_CONFIG));
+        if (!is_object($config) || !isset($config->rows_menu_items) || !is_array($config->rows_menu_items)) {
+            hd_debug_print("the top menu of the shell is not readable");
+            return false;
+        }
+
+        $group = self::get_vod_topmenu_group();
+        $items = array();
+        $tv_pos = 0;
+        foreach ($config->rows_menu_items as $menu_item) {
+            if (isset($menu_item->type, $menu_item->name) && $menu_item->type === 'group' && $menu_item->name === $group) continue;
+
+            $items[] = $menu_item;
+            // the TV item of the shell, not an item of another plugin with the same epf_id
+            if (isset($menu_item->name, $menu_item->epf_id) && $menu_item->name === 'shell_ext' && $menu_item->epf_id === 'tv') {
+                $tv_pos = count($items);
+            }
+        }
+
+        if (is_null($item)) {
+            if (count($items) === count($config->rows_menu_items)) {
+                return false;
+            }
+        } else {
+            array_splice($items, $tv_pos, 0, array((object)$item));
+        }
+
+        $config->rows_menu_items = $items;
+        return self::write_file_if_changed($path, json_format_readable($config));
+    }
+
+    /**
+     * @param string $path
+     * @param string $content
+     * @return bool true - the file has been rewritten
+     */
+    private static function write_file_if_changed($path, $content)
+    {
+        if (is_file($path) && file_get_contents($path) === $content) {
+            return false;
+        }
+
+        // the shell can read the file at any moment: rename replaces it at once
+        $tmp_path = "$path.tmp";
+        if (file_put_contents($tmp_path, $content) === false || !rename($tmp_path, $path)) {
+            hd_debug_print("Failed to write: $path");
+            safe_unlink($tmp_path);
+            return false;
+        }
+
+        hd_debug_print("written: $path", true);
+        return true;
     }
 
     public static function warmed_up_path()

@@ -14,6 +14,7 @@ require_once 'lib/cache_parameters.php';
 require_once 'lib/epg/epg_manager_xmltv.php';
 require_once 'lib/epg/epg_manager_json.php';
 require_once 'lib/epg/ext_epg_program.php';
+require_once 'lib/playback_points.php';
 
 class Default_Dune_Plugin implements DunePlugin
 {
@@ -832,6 +833,27 @@ class Default_Dune_Plugin implements DunePlugin
             if (LogSeverity::$is_debug) {
                 foreach ($this->settings as $key => $param) hd_debug_print("$key => $param");
             }
+            $this->upgrade_timeouts();
+        }
+    }
+
+    /**
+     * Settings of the versions with one download timeout for all: it becomes the XMLTV timeout too.
+     * 30 sec was the default connect timeout and was saved with the other settings even if user did not choose it
+     *
+     * @return void
+     */
+    private function upgrade_timeouts()
+    {
+        if (isset($this->settings[PARAM_CURL_XMLTV_TIMEOUT])) {
+            return;
+        }
+
+        $this->settings[PARAM_CURL_XMLTV_TIMEOUT] = isset($this->settings[PARAM_CURL_DOWNLOAD_TIMEOUT])
+            ? $this->settings[PARAM_CURL_DOWNLOAD_TIMEOUT] : DEF_CURL_XMLTV_TIMEOUT;
+
+        if (isset($this->settings[PARAM_CURL_CONNECT_TIMEOUT]) && (int)$this->settings[PARAM_CURL_CONNECT_TIMEOUT] === 30) {
+            $this->settings[PARAM_CURL_CONNECT_TIMEOUT] = DEF_CURL_CONNECT_TIMEOUT;
         }
     }
 
@@ -1369,8 +1391,8 @@ class Default_Dune_Plugin implements DunePlugin
                 'cache_dir' => $this->get_cache_dir(),
                 'current_xmltv_source' => $key,
                 'active_xmltv_sources' => $sources->to_array(),
-                'connect_timeout' => $this->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30),
-                'download_timeout' => $this->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120),
+                'connect_timeout' => $this->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT),
+                'download_timeout' => $this->get_setting(PARAM_CURL_XMLTV_TIMEOUT, DEF_CURL_XMLTV_TIMEOUT),
             );
             $config_file = get_temp_path(sprintf(self::PARSE_CONFIG, $key));
             hd_debug_print("Config: " . json_format_unescaped($config), true);

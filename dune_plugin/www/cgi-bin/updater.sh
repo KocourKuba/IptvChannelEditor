@@ -13,21 +13,7 @@ then
 fi
 script_path="http://127.0.0.1:$HD_HTTP_LOCAL_PORT/cgi-bin/plugins/$plugin_name/updater.sh"
 
-source $FS_PREFIX/tmp/run/versions.txt
-
-CURL=""
-if [ "$platform_kind" == android ]
-then
-  CURL="$FS_PREFIX/firmware/bin/curl"
-elif (echo $platform_kind | grep -E -q "864."); then
-  CURL="$plugin_root/bin/curl.864x"
-elif (echo $platform_kind | grep -E -q "865."); then
-  CURL="$plugin_root/bin/curl.865x"
-elif (echo $platform_kind | grep -E -q "867."); then
-  CURL="$plugin_root/bin/curl.867x"
-elif (echo $platform_kind | grep -E -q "87.."); then
-  CURL="$plugin_root/bin/curl.87xx"
-fi
+CURL="$FS_PREFIX/firmware/bin/curl"
 
 echo "used curl: $CURL" >> $log_path
 echo "query: $QUERY_STRING" >> $log_path

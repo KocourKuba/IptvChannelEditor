@@ -25,9 +25,10 @@ class Starnet_Vod_List_Screen extends Abstract_Regular_Screen
      *
      * @param Default_Dune_Plugin $plugin
      * @param string $search_string plain string or json encoded array with title and original_title
+     * @param bool $newui the search of the NewUI media library
      * @return array
      */
-    public static function make_search_action($plugin, $search_string)
+    public static function make_search_action($plugin, $search_string, $newui = false)
     {
         $movies = $plugin->config->prefetchSearchList($search_string);
         if (empty($movies)) {
@@ -42,12 +43,13 @@ class Starnet_Vod_List_Screen extends Abstract_Regular_Screen
             hd_debug_print("Only one movie found, open it: $movie->id");
             $plugin->vod->set_cached_short_movie($movie);
             return Action_Factory::open_folder(
-                Starnet_Vod_Movie_Screen::get_media_url_string($movie->id, $movie->name, $movie->poster_url, $movie->info),
+                Starnet_Vod::newui_url(
+                    Starnet_Vod_Movie_Screen::get_media_url_string($movie->id, $movie->name, $movie->poster_url, $movie->info), $newui),
                 $movie->name
             );
         }
 
-        return Action_Factory::open_folder(static::get_media_url_string(Vod_Category::FLAG_SEARCH, $search_string),
+        return Action_Factory::open_folder(Starnet_Vod::newui_url(static::get_media_url_string(Vod_Category::FLAG_SEARCH, $search_string), $newui),
             TR::t('search__1', implode(' / ', default_config::decode_search_keywords($search_string))));
     }
 
@@ -173,7 +175,7 @@ class Starnet_Vod_List_Screen extends Abstract_Regular_Screen
                 PluginRegularFolderItem::media_url => $media_url_str,
                 PluginRegularFolderItem::caption => $movie->name,
                 PluginRegularFolderItem::view_item_params => array(
-                    ViewItemParams::icon_path => $movie->poster_url,
+                    ViewItemParams::icon_path => get_webp_proxy_url($movie->poster_url),
                     ViewItemParams::item_detailed_info => $movie->info,
                     ViewItemParams::item_caption_color => DEF_LABEL_TEXT_COLOR_WHITE,
                 ),

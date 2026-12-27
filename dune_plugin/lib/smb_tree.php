@@ -453,12 +453,7 @@ class smb_tree
     {
         $cmd = '&&$FS_PREFIX/firmware_ext/smbserver/bin/nmblookup --configfile=$FS_PREFIX/etc/samba/smb.conf';
         if (file_exists("/firmware_ext/smbserver/lib")) {
-            // android
             $path = 'export LD_LIBRARY_PATH=$FS_PREFIX/firmware_ext/smbserver/lib:$FS_PREFIX/firmware/lib:$LD_LIBRARY_PATH';
-        } else if (file_exists("/firmware/bin/nmblookup")) {
-            // sigma
-            $path = 'export LD_LIBRARY_PATH=/firmware/lib:$LD_LIBRARY_PATH';
-            $cmd = '&&/firmware/bin/nmblookup';
         } else {
             $path = 'export LD_LIBRARY_PATH=$FS_PREFIX/lib:$FS_PREFIX/firmware/lib:$LD_LIBRARY_PATH';
         }

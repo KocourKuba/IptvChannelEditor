@@ -111,10 +111,11 @@ class Starnet_Vod_Favorites_Screen extends Abstract_Preloaded_Regular_Screen
             }
 
             $items[] = array(
-                PluginRegularFolderItem::media_url => Starnet_Vod_Movie_Screen::get_media_url_string($movie_id),
+                PluginRegularFolderItem::media_url => Starnet_Vod::newui_url(
+                    Starnet_Vod_Movie_Screen::get_media_url_string($movie_id), Starnet_Vod::is_newui_url($media_url)),
                 PluginRegularFolderItem::caption => $caption,
                 PluginRegularFolderItem::view_item_params => array(
-                    ViewItemParams::icon_path => $poster_url,
+                    ViewItemParams::icon_path => get_webp_proxy_url($poster_url),
                 )
             );
         }

@@ -103,19 +103,27 @@ class Starnet_Ext_Setup_Screen extends Abstract_Controls_Screen
 
         //////////////////////////////////////
         // Curl connect timeout
+        $time_range = array();
         foreach (array(30, 60, 90, 120, 180, 240, 300) as $sec) {
             $time_range[$sec] = $sec;
         }
+        $connect_range = array(10 => 10, 20 => 20) + $time_range;
         $params = array();
         Control_Factory::add_combobox($defs, $this, PARAM_CURL_CONNECT_TIMEOUT, TR::t('setup_connect_timeout'),
-            $this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30),
+            $this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT),
+            $connect_range, $params);
+
+        //////////////////////////////////////
+        // Download timeout of playlists, channels list and media library
+        Control_Factory::add_combobox($defs, $this, PARAM_CURL_DOWNLOAD_TIMEOUT, TR::t('setup_download_timeout'),
+            $this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT),
             $time_range, $params);
 
         //////////////////////////////////////
-        // Curl download timeout
-        Control_Factory::add_combobox($defs, $this, PARAM_CURL_DOWNLOAD_TIMEOUT, TR::t('setup_download_timeout'),
-            $this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120),
-            $time_range, $params, true);
+        // Download timeout of XMLTV sources
+        Control_Factory::add_combobox($defs, $this, PARAM_CURL_XMLTV_TIMEOUT, TR::t('setup_xmltv_timeout'),
+            $this->plugin->get_setting(PARAM_CURL_XMLTV_TIMEOUT, DEF_CURL_XMLTV_TIMEOUT),
+            $time_range, $params);
 
         //////////////////////////////////////
         // debugging
@@ -283,6 +291,7 @@ class Starnet_Ext_Setup_Screen extends Abstract_Controls_Screen
 
             case PARAM_CURL_CONNECT_TIMEOUT:
             case PARAM_CURL_DOWNLOAD_TIMEOUT:
+            case PARAM_CURL_XMLTV_TIMEOUT:
                 $this->plugin->set_setting($control_id, $user_input->{$control_id});
                 break;
 

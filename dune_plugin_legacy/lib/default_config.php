@@ -12,6 +12,10 @@ require_once 'lib/epg/epg_manager_xmltv.php';
 
 class default_config extends dynamic_config
 {
+    // sec without a byte from the server of the TV playlist
+    const TV_PLAYLIST_STALL_TIME = 20;
+    const TV_PLAYLIST_RETRY_DELAY = 10;
+
     const VOD_FAVORITES_LIST = 'vod_favorite_items';
     const VOD_HISTORY_ITEMS = 'vod_history_items';
 
@@ -55,6 +59,12 @@ class default_config extends dynamic_config
      * @var Entry[]
      */
     protected $tv_m3u_entries;
+
+    /**
+     * TV playlist url => time of the last failed download
+     * @var int[]
+     */
+    protected $tv_playlist_failed = array();
 
     /**
      * @var array[]
@@ -129,13 +139,15 @@ class default_config extends dynamic_config
     }
 
     /**
+     * Curl with the timeouts from the plugin settings: playlists, channels list, media library
+     *
      * @return Curl_Wrapper
      */
     public function setup_curl()
     {
         $curl_wrapper = Curl_Wrapper::getInstance();
-        $curl_wrapper->set_connect_timeout($this->get_parameter(PARAM_CURL_CONNECT_TIMEOUT, 30));
-        $curl_wrapper->set_download_timeout($this->get_parameter(PARAM_CURL_DOWNLOAD_TIMEOUT, 120));
+        $curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT));
+        $curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT));
         return $curl_wrapper;
     }
 
@@ -974,6 +986,10 @@ class default_config extends dynamic_config
         $stream_type = $this->get_format();
         $ext_params = $channel->get_ext_params();
         $channel_id = $channel->get_channel_id();
+        if (!isset($ext_params[Ext_Params::M_SCHEME])) {
+            // playlist is not loaded, some providers need nothing else from it
+            $ext_params[Ext_Params::M_SCHEME] = 'http';
+        }
         $ext_params[Plugin_Constants::CGI_BIN] = get_plugin_cgi_url();
         $ext_params[Plugin_Constants::CHANNEL_ID] = $channel_id;
         $ext_params[Stream_Params::CU_START] = $archive_ts;
@@ -1533,8 +1549,8 @@ class default_config extends dynamic_config
         hd_debug_print("ApiCommandUrl: $command_url", true);
 
         $this->curl_wrapper->reset();
-        $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, 30));
-        $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, 120));
+        $this->curl_wrapper->set_connect_timeout($this->plugin->get_setting(PARAM_CURL_CONNECT_TIMEOUT, DEF_CURL_CONNECT_TIMEOUT));
+        $this->curl_wrapper->set_download_timeout($this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT));
 
         if (!empty($curl_opt[CURLOPT_HTTPHEADER])) {
             $this->curl_wrapper->set_send_headers($curl_opt[CURLOPT_HTTPHEADER]);
@@ -1634,9 +1650,24 @@ class default_config extends dynamic_config
                     hd_debug_print("$type playlist not defined");
                     throw new Exception('$type playlist not defined');
                 }
+                // one start asks for the playlist several times, do not wait for a dead server each time
+                if ($is_tv && isset($this->tv_playlist_failed[$url])
+                    && abs(time() - $this->tv_playlist_failed[$url]) < self::TV_PLAYLIST_RETRY_DELAY) {
+                    hd_debug_print("$type playlist download has just failed, skipped");
+                    return $m3u_file;
+                }
+
                 $curl = $this->setup_curl();
+                if ($is_tv && (int)$this->plugin->get_setting(PARAM_CURL_DOWNLOAD_TIMEOUT, DEF_CURL_DOWNLOAD_TIMEOUT) === DEF_CURL_DOWNLOAD_TIMEOUT) {
+                    // the plugin does not open until the playlist is loaded: do not wait the whole timeout for a silent server.
+                    // a timeout changed by user in the settings is used as is
+                    $curl->set_options(array(CURLOPT_LOW_SPEED_LIMIT => 1, CURLOPT_LOW_SPEED_TIME => self::TV_PLAYLIST_STALL_TIME));
+                }
                 $content = $curl->download_content($url);
                 if ($content === false) {
+                    if ($is_tv) {
+                        $this->tv_playlist_failed[$url] = time();
+                    }
                     hd_debug_print("CURL errno: {$curl->get_error_no()} ({$curl->get_error_desc()}); HTTP error: {$curl->get_http_code()};");
                     throw new Exception("Can't download playlist");
                 }

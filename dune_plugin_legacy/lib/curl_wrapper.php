@@ -578,6 +578,10 @@ class Curl_Wrapper
         $config_data[] = "--dump-header $headers_path";
         $config_data[] = "--connect-timeout $this->connect_timeout";
         $config_data[] = "--max-time $this->download_timeout";
+        if (isset($this->options[CURLOPT_LOW_SPEED_LIMIT], $this->options[CURLOPT_LOW_SPEED_TIME])) {
+            $config_data[] = "--speed-limit " . $this->options[CURLOPT_LOW_SPEED_LIMIT];
+            $config_data[] = "--speed-time " . $this->options[CURLOPT_LOW_SPEED_TIME];
+        }
         $config_data[] = "--location";
         $config_data[] = "--max-redirs 5";
         $config_data[] = "--compressed";

@@ -174,9 +174,7 @@ class Starnet_Tv_Favorites_Screen extends Abstract_Preloaded_Regular_Screen
                 ),
             );
 
-            if (defined('PluginRegularFolderItem::locked')) {
-                $item[PluginRegularFolderItem::locked] = $this->plugin->get_channels_list_favorites()->in_order($channel_id);
-            }
+            $item[PluginRegularFolderItem::locked] = $this->plugin->get_channels_list_favorites()->in_order($channel_id);
 
             $items[] = $item;
         }
