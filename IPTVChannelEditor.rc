@@ -2288,6 +2288,8 @@ BEGIN
     IDS_STRING_VOD_MOVIES   "Movies"
     IDS_STRING_VOD_SERIES   "Series"
     IDS_STRING_VOD_COLLECTIONS "Collections"
+    IDS_STRING_ASK_RESET_CONFIG 
+                            "The saved configuration ""{:s}"" of the plugin ""{:s}"" was created by an older version of the editor and is not compatible with the current one.\nReset to the default configuration? The configuration file will not be deleted."
 END
 
 #endif    // English (United States) resources

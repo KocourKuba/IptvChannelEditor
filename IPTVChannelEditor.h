@@ -32,6 +32,9 @@ DEALINGS IN THE SOFTWARE.
 
 #include "7zpp\SevenZipWrapper.h"
 
+class base_plugin;
+class Credentials;
+
 // CEdemChannelEditorApp:
 // See EdemChannelEditor.cpp for the implementation of this class
 //
@@ -103,6 +106,10 @@ void ConvertAccounts();
 
 // accounts saved before 10.0 have no plugin kind, ask the user once
 void AskPluginKind();
+
+// saved config without version is incompatible, ask the user to use default config instead (once per run for each config)
+// returns true if account was switched to the default config
+bool AskResetConfig(base_plugin& plugin, Credentials& creds);
 
 void SaveWindowPos(HWND hWnd, LPCTSTR name);
 bool LoadPngImage(UINT id, CImage& img);

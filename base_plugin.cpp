@@ -327,7 +327,7 @@ void base_plugin::set_regex_parse_stream(const std::wstring& val)
 
 	try
 	{
-		regex_uri_template = val;
+		regex_uri_template = utils::make_php_regex(val);
 		boost::wregex re_group(L"(\\?<([^>]+)>)");
 		boost::match_results<std::wstring::const_iterator> what;
 		std::wstring::const_iterator start = val.begin();

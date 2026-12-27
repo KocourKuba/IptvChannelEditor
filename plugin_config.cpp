@@ -99,6 +99,7 @@ PlaylistTemplateInfo& plugin_config::get_vod_info(size_t idx)
 
 void plugin_config::clear()
 {
+	config_version = CONFIG_VERSION;
 	title.clear();
 	name.clear();
 	user_agent = "DuneHD/1.0";
@@ -168,6 +169,7 @@ bool plugin_config::save_plugin_parameters(const std::wstring& filename, const s
 	bool res = false;
 	JSON_ALL_TRY
 	{
+		config_version = CONFIG_VERSION;
 		nlohmann::json node = *this;
 
 		const auto& str = node.dump(2);
@@ -188,6 +190,7 @@ void plugin_config::load_plugin_parameters(const std::wstring& filename, const s
 	if (in_stream.good())
 	{
 		clear();
+		config_version.clear();
 		JSON_ALL_TRY
 		{
 			nlohmann::json node;

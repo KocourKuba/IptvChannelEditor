@@ -26,6 +26,7 @@ DEALINGS IN THE SOFTWARE.
 
 #pragma once
 #include <algorithm>
+#include <boost/regex.hpp>
 #include <locale>
 #include <chrono>
 
@@ -191,6 +192,14 @@ inline std::wstring wstring_tolower_l_copy(const std::wstring& s)
 
 std::vector<std::string> regex_split(const std::string& str, const char* token = "\\s+");
 std::vector<std::wstring> regex_split(const std::wstring& str, const wchar_t* token = L"\\s+");
+
+// Regex in the configuration is stored in the PHP format: /pattern/modifiers, delimiter is escaped inside the pattern
+// Convert a bare pattern (old configurations, user input) to this format, pattern in the PHP format is returned as is
+std::string regex_to_php(const std::string& pattern);
+// pattern without delimiters and modifiers
+std::wstring regex_from_php(const std::wstring& pattern, std::wstring* modifiers = nullptr);
+// throws boost::regex_error if pattern is wrong
+boost::wregex make_php_regex(const std::wstring& pattern);
 
 
 template<typename T>

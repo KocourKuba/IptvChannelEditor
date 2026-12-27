@@ -33,6 +33,9 @@ DEALINGS IN THE SOFTWARE.
 
 #include "UtilsLib\json_wrapper.h"
 
+// the same version as in the name of defaults_X.Y.json
+constexpr auto CONFIG_VERSION = STR(MAJOR) "." STR(MINOR);
+
 class plugin_config
 {
 public:
@@ -66,6 +69,12 @@ public:
 	/// load plugin parameters to file
 	/// </summary>
 	void load_plugin_parameters(const std::wstring& filename, const std::wstring& parent_name);
+
+	/// <summary>
+	/// configs saved by the editor before 10.0 have no version and can be incompatible.
+	/// custom config has no default to compare with
+	/// </summary>
+	bool is_config_compatible() const { return custom || !config_version.empty(); }
 
 	/// <summary>
 	/// set playlist epg url
@@ -472,6 +481,7 @@ public:
 
 	friend void to_json(nlohmann::json& j, const plugin_config& c)
 	{
+		SERIALIZE_STRUCT(j, c, config_version);
 		SERIALIZE_STRUCT(j, c, enabled); //-V601
 		SERIALIZE_STRUCT(j, c, custom); //-V601
 		SERIALIZE_STRUCT(j, c, access_type);
@@ -520,6 +530,7 @@ public:
 
 	friend void from_json(const nlohmann::json& j, plugin_config& c)
 	{
+		DESERIALIZE_STRUCT(j, c, config_version);
 		DESERIALIZE_STRUCT(j, c, enabled);
 		DESERIALIZE_STRUCT(j, c, custom);
 		DESERIALIZE_STRUCT(j, c, access_type);
@@ -565,6 +576,9 @@ protected:
 	std::vector<DynamicParamsInfo> internal_epg_urls;
 
 	// configurable parameters
+
+	// version of the editor that saved the config
+	std::string config_version = CONFIG_VERSION;
 
 	// name of specialized php class for plugin
 	std::string class_name;

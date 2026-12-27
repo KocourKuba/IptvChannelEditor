@@ -421,7 +421,7 @@ LRESULT CVodViewer::OnEndLoadM3U8Playlist(WPARAM wParam /*= 0*/, LPARAM /*= 0*/)
 		const auto& pattern = info.get_parse_regex_title();
 		if (!pattern.empty())
 		{
-			re = pattern;
+			re = utils::make_php_regex(pattern);
 
 			boost::wregex re_group(L"(\\?<([^>]+)>)");
 			boost::match_results<std::wstring::const_iterator> what;

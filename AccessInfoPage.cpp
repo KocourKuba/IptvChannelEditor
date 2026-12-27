@@ -495,7 +495,7 @@ void CAccessInfoPage::OnBnClickedButtonNewFromUrl()
 		m_status.Empty();
 
 		const auto& info = m_plugin->get_playlist_info(0);
-		boost::wregex re(info.get_pl_parse_regex());
+		boost::wregex re = utils::make_php_regex(info.get_pl_parse_regex());
 		std::wstring url = dlg.m_url.GetString();
 		boost::wsmatch m;
 
@@ -793,6 +793,10 @@ void CAccessInfoPage::UpdateOptionalControls(BOOL enable)
 	{
 		sel_idx = (int)std::distance(m_configs.begin(), it);
 		m_plugin->load_plugin_parameters(selected->get_config(), m_plugin->get_internal_name());
+		if (AskResetConfig(*m_plugin, *selected))
+		{
+			sel_idx = 0;
+		}
 	}
 	m_wndConfigs.SetCurSel(sel_idx);
 
@@ -1164,6 +1168,10 @@ void CAccessInfoPage::OnCbnSelchangeComboConfigs()
 		m_wndConfigs.GetLBText(idx, value);
 		selected->set_config(value.GetString());
 		m_plugin->load_plugin_parameters(selected->get_config(), m_plugin->get_internal_name());
+		if (AskResetConfig(*m_plugin, *selected))
+		{
+			m_wndConfigs.SetCurSel(0);
+		}
 		CreateAccountsList();
 		m_wndAccounts.SetCheck(account_idx);
 	}

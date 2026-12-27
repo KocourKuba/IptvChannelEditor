@@ -214,6 +214,73 @@ std::vector<std::wstring> regex_split(const std::wstring& str, const wchar_t* to
 	return elems;
 }
 
+template<typename T>
+static size_t find_php_regex_end(const std::basic_string<T>& pattern)
+{
+	// position of the closing delimiter, only modifiers are allowed after it
+	if (pattern.size() < 2 || pattern.front() != '/') return std::basic_string<T>::npos;
+
+	const auto end = pattern.rfind(static_cast<T>('/'));
+	if (end == 0) return std::basic_string<T>::npos;
+
+	// escaped slash is a part of the pattern
+	size_t escapes = 0;
+	for (size_t i = end; i > 1 && pattern[i - 1] == '\\'; --i)
+	{
+		++escapes;
+	}
+
+	const bool modifiers = std::all_of(pattern.begin() + end + 1, pattern.end(), [](T ch) { return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'); });
+	return modifiers && escapes % 2 == 0 ? end : std::basic_string<T>::npos;
+}
+
+std::string regex_to_php(const std::string& pattern)
+{
+	if (pattern.empty() || find_php_regex_end(pattern) != std::string::npos) return pattern;
+
+	std::string result = "/";
+	bool escaped = false;
+	for (const auto ch : pattern)
+	{
+		if (ch == '/' && !escaped)
+		{
+			result += '\\';
+		}
+		escaped = (ch == '\\' && !escaped);
+		result += ch;
+	}
+
+	return result + "/";
+}
+
+std::wstring regex_from_php(const std::wstring& pattern, std::wstring* modifiers /*= nullptr*/)
+{
+	const auto end = find_php_regex_end(pattern);
+	if (end == std::wstring::npos) return pattern;
+
+	if (modifiers)
+	{
+		*modifiers = pattern.substr(end + 1);
+	}
+
+	return pattern.substr(1, end - 1);
+}
+
+boost::wregex make_php_regex(const std::wstring& pattern)
+{
+	std::wstring modifiers;
+	const auto& body = regex_from_php(pattern, &modifiers);
+	if (body.empty()) return boost::wregex();
+
+	boost::wregex::flag_type flags = boost::wregex::perl;
+	if (modifiers.find(L'i') != std::wstring::npos)
+	{
+		flags |= boost::wregex::icase;
+	}
+
+	return boost::wregex(body, flags);
+}
+
 inline size_t count_utf16_to_utf8(const std::wstring_view s)
 {
 	size_t destSize(s.size());

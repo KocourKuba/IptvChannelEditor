@@ -448,6 +448,7 @@
 #define IDS_STRING_VOD_SERIES           647
 #define IDS_STRING_VOD_COLLECTIONS      648
 #define IDD_DIALOG_VOD_CODE             649
+#define IDS_STRING_ASK_RESET_CONFIG     650
 #define IDC_BUTTON_ABOUT                1001
 #define IDC_CHECK_CASE_HIDE             1002
 #define IDC_CHECK_REGEX_HIDE            1003

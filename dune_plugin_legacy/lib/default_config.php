@@ -1864,7 +1864,6 @@ class default_config extends dynamic_config
         $parse_pattern = isset($template[Plugin_Constants::PARSE_REGEX]) ? $template[Plugin_Constants::PARSE_REGEX] : '';
         if (!empty($parse_pattern)) {
             hd_debug_print("Parse pattern $parse_pattern");
-            $parse_pattern = "#$parse_pattern#";
         }
         return $parse_pattern;
     }
@@ -1895,7 +1894,6 @@ class default_config extends dynamic_config
         $vod_template = $this->get_current_vod_template();
         $vod_pattern = isset($vod_template[Plugin_Constants::PARSE_REGEX_TITLE]) ? $vod_template[Plugin_Constants::PARSE_REGEX_TITLE] : '';
         if (!empty($vod_pattern)) {
-            $vod_pattern = "#$vod_pattern#";
             hd_debug_print("vod pattern: $vod_pattern");
         }
 

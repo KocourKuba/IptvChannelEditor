@@ -25,6 +25,7 @@ DEALINGS IN THE SOFTWARE.
 */
 
 #include "pch.h"
+#include <array>
 #pragma warning(push)
 #pragma warning(disable:4091)
 #include <dbghelp.h>
@@ -604,6 +605,16 @@ int CIPTVChannelEditorApp::CheckPluginConsistency(bool isDev)
 		return 0;
 	}
 
+	std::array<int, 3> server_ver{};
+	if (sscanf_s(version.c_str(), "%d.%d.%d", &server_ver[0], &server_ver[1], &server_ver[2]) == 3
+		&& server_ver < std::array<int, 3>{ MAJOR, MINOR, BUILD })
+	{
+		// Update server contains older version than installed (for example test build is used).
+		// Hashes from this manifest are not related to the installed files
+		LOG_PROTOCOL(std::format("Version on update server {:s} is older than installed {:s}, skip files check", version, STRPRODUCTVER));
+		return 1;
+	}
+
 	if (version != STRPRODUCTVER)
 	{
 		std::wstring msg = load_string_resource(IDS_STRING_ERR_FILES_WRONG);
@@ -751,6 +762,10 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 
 	// load plugin settings
 	plugin->load_plugin_parameters(utils::utf8_to_utf16(creds->config), plugin->get_internal_name());
+	if (!plugin->is_config_compatible())
+	{
+		LOG_PROTOCOL(std::format(L"Config {:s} of {:s} has no version and can be incompatible", creds->get_config(), plugin->get_title()));
+	}
 	plugin->configure_plugin();
 
 	COleDateTime cur_dt = COleDateTime::GetCurrentTime();
@@ -1818,6 +1833,34 @@ void AskPluginKind()
 	}
 
 	GetConfig().set_plugin_type(old_plugin_type);
+}
+
+bool AskResetConfig(base_plugin& plugin, Credentials& creds)
+{
+	if (creds.config.empty() || plugin.is_config_compatible())
+	{
+		return false;
+	}
+
+	static std::set<std::wstring> asked;
+	if (!asked.emplace(plugin.get_internal_name() + L"\\" + creds.get_config()).second)
+	{
+		return false;
+	}
+
+	const auto& msg = load_string_resource_fmt(IDS_STRING_ASK_RESET_CONFIG, creds.get_config(), plugin.get_title());
+	if (AfxMessageBox(msg.c_str(), MB_YESNO | MB_ICONEXCLAMATION) != IDYES)
+	{
+		return false;
+	}
+
+	// other accounts can use the same config
+	asked.erase(plugin.get_internal_name() + L"\\" + creds.get_config());
+
+	// saved file is not removed
+	creds.config.clear();
+	plugin.copy_config(GetPluginFactory().get_config(plugin.get_plugin_type()));
+	return true;
 }
 
 void RestoreWindowPos(HWND hWnd, LPCTSTR name)

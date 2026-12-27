@@ -1,4 +1,5 @@
 {
+  "config_version": "10.0",
   "epg_presets": {
     "cbilling": {
       "epg_url": "{API}/epg/{EPG_ID}/?date=",
@@ -207,8 +208,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://pl.101film.org/{LOGIN}/{PASSWORD}/tv.m3u?srv={SERVER_ID}",
           "tag_id_match": "CUID"
         }
@@ -252,12 +253,12 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.101film.org/{LOGIN}/{PASSWORD}/vodall.m3u?srv={SERVER_ID}"
         },
         {
           "name": "No Adults",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.101film.org/{LOGIN}/{PASSWORD}/vod.m3u?srv={SERVER_ID}"
         }
       ]
@@ -282,8 +283,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\/\/(?<domain>.+)\/play\/(?<id>.+)\/(?<token>.+)\/.*$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/pl\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/.*$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/pl\\/(?<password>.+)\\/.*$/",
           "pl_template": "https://pptt.fun/pl/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -330,7 +331,7 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>[^|]+)\\|(?<year>\\d+)\\|\\s?IMDB:(?<imdb>.+)$",
+          "parse_regex_title": "/^(?<title>[^|]+)\\|(?<year>\\d+)\\|\\s?IMDB:(?<imdb>.+)$/",
           "pl_template": "https://pptt.fun/mk/{PASSWORD}/playlist.m3u8"
         }
       ]
@@ -355,8 +356,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/users\\/(?<login>.+)\\/(?<id>.+)\\.m3u8$",
-          "pl_parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/users\\/(?<login>.+)\\/playlist\\.m3u$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/users\\/(?<login>.+)\\/(?<id>.+)\\.m3u8$/",
+          "pl_parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/users\\/(?<login>.+)\\/playlist\\.m3u$/",
           "pl_template": "https://allway.tv/iptv/users/{LOGIN}/playlist.m3u"
         }
       ],
@@ -393,8 +394,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>.+)\\/s\\/(?<token>.+)\\/.+\\/.+\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlist\\/(?<password>.+)\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>.+)\\/s\\/(?<token>.+)\\/.+\\/.+\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlist\\/(?<password>.+)\\.m3u8?$/",
           "pl_template": "https://af-play.com/playlist/{PASSWORD}.m3u8",
           "tag_id_match": "tvg-id"
         }
@@ -447,8 +448,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<token>.+)\\/video\\.m3u8\\?token=(?<password>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlist\\/hls\\/(?<password>.+)\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<token>.+)\\/video\\.m3u8\\?token=(?<password>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlist\\/hls\\/(?<password>.+)\\.m3u8?$/",
           "pl_template": "https://{DOMAIN_ID}/playlist/hls/{PASSWORD}.m3u",
           "tag_id_match": "name"
         }
@@ -501,8 +502,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<id>.+)\\/.*\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<login>.+):(?<password>.+)\\/playlist\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<id>.+)\\/.*\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<login>.+):(?<password>.+)\\/playlist\\.m3u8?$/",
           "pl_template": "https://bittv.ltd/playlists/{LOGIN}:{PASSWORD}/playlist.m3u"
         }
       ],
@@ -541,8 +542,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>.+)\\/s\\/(?<token>.+)\\/.+\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlist\\/(?<token>.+)_otp_dev.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>.+)\\/s\\/(?<token>.+)\\/.+\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlist\\/(?<token>.+)_otp_dev.*$/",
           "pl_template": "http://{DOMAIN_ID}/x/{PASSWORD}.m3u8",
           "tag_id_match": "tvg-id"
         }
@@ -592,8 +593,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<password>.+)\\/.*$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/m\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<password>.+)\\/.*$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/m\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://crdtv.net/m/{PASSWORD}/crdtv.m3u"
         }
       ],
@@ -631,85 +632,85 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "http://cdn.epg.one/edem_epg_ico.m3u8",
           "square_icons": false
         },
         {
           "name": "Thematic",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "http://cdn.epg.one/edem_epg_ico2.m3u8",
           "square_icons": false
         },
         {
           "name": "Thematic Sorted",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "http://cdn.epg.one/edem_epg_ico3.m3u8",
           "square_icons": false
         },
         {
           "name": "Standard (Square icons)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "http://cdn.epg.one/edem_epg_ico.m3u8",
           "square_icons": true
         },
         {
           "name": "Thematic (Square icons)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "http://cdn.epg.one/edem_epg_ico2.m3u8",
           "square_icons": true
         },
         {
           "name": "Thematic Sorted (Square icons)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "http://cdn.epg.one/edem_epg_ico3.m3u8",
           "square_icons": true
         },
         {
           "name": "Standard (Mirror)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "https://raw.githubusercontent.com/KocourKuba/epgone_mirror/master/playlists/edem_epg_ico.m3u8",
           "square_icons": false
         },
         {
           "name": "Thematic (Mirror)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "https://raw.githubusercontent.com/KocourKuba/epgone_mirror/master/playlists/edem_epg_ico2.m3u8",
           "square_icons": false
         },
         {
           "name": "Thematic Sorted (Mirror)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "https://raw.githubusercontent.com/KocourKuba/epgone_mirror/master/playlists/edem_epg_ico3.m3u8",
           "square_icons": false
         },
         {
           "name": "Standard (Square icons) (Mirror)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "https://raw.githubusercontent.com/KocourKuba/epgone_mirror/master/playlists/edem_epg_ico.m3u8",
           "square_icons": true
         },
         {
           "name": "Thematic (Square icons) (Mirror)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "https://raw.githubusercontent.com/KocourKuba/epgone_mirror/master/playlists/edem_epg_ico2.m3u8",
           "square_icons": true
         },
         {
           "name": "Thematic Sorted (Square icons) (Mirror)",
-          "parse_regex": "^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/(?<ott_key>.+)\\/(?<id>.+)\\/.*\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlists\\/uplist\\/.*\\/playlist\\.m3u8$/",
           "pl_template": "https://raw.githubusercontent.com/KocourKuba/epgone_mirror/master/playlists/edem_epg_ico3.m3u8",
           "square_icons": true
         }
@@ -757,8 +758,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<int_id>.+)\\/(?<var1>.+)\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/playlist\\/(?<server>.+)\\/.+\\/(?<password>.+)\\.m3u$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<int_id>.+)\\/(?<var1>.+)\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/playlist\\/(?<server>.+)\\/.+\\/(?<password>.+)\\.m3u$/",
           "pl_template": "http://{DOMAIN_ID}/playlist/p{SERVER_ID}/hls/{PASSWORD}.m3u",
           "tag_id_match": "name"
         }
@@ -834,8 +835,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/[^\\/]+\\/(?<login>.+)\\/(?<password>.+)\\/(?<server>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/[^\\/]+\\/(?<login>.+)\\/(?<password>.+)\\/(?<server>.+)\\/.*$/",
           "pl_template": "http://pl.fox-tv.fun/{LOGIN}/{PASSWORD}/tv.m3u",
           "tag_id_match": "CUID"
         }
@@ -856,12 +857,12 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$",
+          "parse_regex_title": "/^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$/",
           "pl_template": "http://pl.fox-tv.fun/{LOGIN}/{PASSWORD}/vodall.m3u"
         },
         {
           "name": "No Adults",
-          "parse_regex_title": "^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$",
+          "parse_regex_title": "/^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$/",
           "pl_template": "http://pl.fox-tv.fun/{LOGIN}/{PASSWORD}/vod.m3u"
         }
       ]
@@ -905,14 +906,14 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/.+\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\?username=(?<login>.+)&password=(?<password>[^&]+)&.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/.+\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\?username=(?<login>.+)&password=(?<password>[^&]+)&.*$/",
           "pl_template": "http://pl.{DOMAIN_ID}/get.php?username={LOGIN}&password={PASSWORD}&type=m3u&output=hls"
         },
         {
           "name": "No Adults",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/.+\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\?username=(?<login>.+)&password=(?<password>[^&]+)&.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/.+\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\?username=(?<login>.+)&password=(?<password>[^&]+)&.*$/",
           "pl_template": "http://pl.{DOMAIN_ID}/get.php?username={LOGIN}&password={PASSWORD}&type=m3u&output=hls&censored=0"
         }
       ],
@@ -969,8 +970,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/live\\/(?<token>.+)\\/(?<id>.+)(?:\/.+\\.m3u8|\\.ts)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/80\\/m3u8?_plus\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/live\\/(?<token>.+)\\/(?<id>.+)(?:\\/.+\\.m3u8|\\.ts)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/80\\/m3u8?_plus\\/(?<password>.+)$/",
           "pl_template": "http://list.ipstr.im/80/m3u8_plus/{PASSWORD}?filter=only_live"
         }
       ],
@@ -1029,8 +1030,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$/",
           "pl_template": "{DOMAIN_ID}/pl/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -1104,8 +1105,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<login>.+)\\/(?<password>.+)\\/playlist\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<login>.+)\\/(?<password>.+)\\/playlist\\.m3u8?$/",
           "pl_template": "https://iptvcinema.ru/{LOGIN}/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -1149,8 +1150,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$/",
           "pl_template": "{API_URL}/playlist/m3u8"
         }
       ],
@@ -1214,8 +1215,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/video\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\/\/.+?token=(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/video\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+?token=(?<password>.+)$/",
           "pl_template": "https://iptv-play.ru/billing/?m3u8&token={PASSWORD}"
         }
       ],
@@ -1253,8 +1254,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/.+\\/(?<var1>index|video)\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/p\\/(?<password>.+)\\/.+$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/.+\\/(?<var1>index|video)\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/p\\/(?<password>.+)\\/.+$/",
           "pl_template": "https://itv.ooo/p/{PASSWORD}/hls.m3u8",
           "tag_id_match": "tvg-id"
         }
@@ -1308,8 +1309,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/video.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/playlist\\/.+\\/(?<password>.+)\\.m3u$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/video.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/playlist\\/.+\\/(?<password>.+)\\.m3u$/",
           "pl_template": "https://{DOMAIN_ID}/playlist/hls/{PASSWORD}.m3u"
         }
       ],
@@ -1357,8 +1358,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<var1>.+)\\/index.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/.+\\/(?<login>.+)\\/.+\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<var1>.+)\\/index.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/.+\\/(?<login>.+)\\/.+\\/(?<password>.+)$/",
           "pl_template": "http://pl.korona-tv.top/{QUALITY_ID}/{SERVER_ID}/{LOGIN}/{PASSWORD}/multihls.m3u8",
           "tag_id_match": "CUID"
         }
@@ -1416,8 +1417,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<token>.+)\\/video\\.m3u8\\?token=(?<password>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlist\\/hls\\/(?<password>.+)\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<token>.+)\\/video\\.m3u8\\?token=(?<password>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlist\\/hls\\/(?<password>.+)\\.m3u8?$/",
           "pl_template": "http://lightiptv.cc/playlist/hls/{PASSWORD}.m3u",
           "tag_id_match": "tvg-id"
         }
@@ -1508,8 +1509,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/srv\\/(?<server>.+)\\/(?<quality>.+)\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/srv\\/(?<server>.+)\\/(?<quality>.+)\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://pl.mymagic.tv/srv/{SERVER_ID}/{QUALITY_ID}/{LOGIN}/{PASSWORD}/tv.m3u",
           "tag_id_match": "CUID"
         }
@@ -1588,8 +1589,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<var1>.+)\\.m3u8?\\?(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/srv\\/(?<server>.+)\\/(?<quality>.+)\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<var1>.+)\\.m3u8?\\?(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/srv\\/(?<server>.+)\\/(?<quality>.+)\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://nasharu.tv/iptv/{PASSWORD}/m3u8/playlist.m3u8"
         }
       ],
@@ -1609,7 +1610,7 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+) \\((?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?<year>\\d{4})\\)$/",
           "pl_template": "http://nasharu.tv/iptv/mediateka/{PASSWORD}/m3u8/playlist.m3u8"
         }
       ]
@@ -1634,8 +1635,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/pl\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/pl\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://only4.tv/pl/{PASSWORD}/102/only4tv.m3u8"
         }
       ],
@@ -1672,7 +1673,7 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/~(?<token>.+)\\/(?<id>.+)\\/hlsx?\\/.+\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/~(?<token>.+)\\/(?<id>.+)\\/hlsx?\\/.+\\.m3u8$/",
           "pl_template": "http://list.1ott.net/api/{S_TOKEN}/high/chanlist.m3u8"
         }
       ],
@@ -1715,8 +1716,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/mono\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/pl-(?<password>.+)-hls$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/mono\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/pl-(?<password>.+)-hls$/",
           "pl_template": "http://1usd.tv/pl-{PASSWORD}-hls"
         }
       ],
@@ -1745,8 +1746,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/[^\\/]+\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/[^\\/]+\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://pl.onlineott-tv.site/{LOGIN}/{PASSWORD}/tv.m3u",
           "tag_id_match": "CUID"
         }
@@ -1767,12 +1768,12 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.onlineott-tv.site/{LOGIN}/{PASSWORD}/vodall.m3u"
         },
         {
           "name": "No Adults",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.onlineott-tv.site/{LOGIN}/{PASSWORD}/vod.m3u"
         }
       ]
@@ -1805,8 +1806,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/stream\\/(?<token>.+)\\/(?<id>.+)\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/playlist\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/stream\\/(?<token>.+)\\/(?<id>.+)\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/playlist\\/(?<password>.+)\\/.*$/",
           "pl_template": "{DOMAIN_ID}/playlist/{PASSWORD}/m3u"
         }
       ],
@@ -1844,8 +1845,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$/",
           "pl_template": "https://cassy.tv/pls/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -1901,7 +1902,7 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "(?<title>.+)\\|(?<year>.+)\\|(?<rating>.+)$",
+          "parse_regex_title": "/(?<title>.+)\\|(?<year>.+)\\|(?<rating>.+)$/",
           "pl_template": "https://cassy.tv/md/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -1926,8 +1927,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/balancer\\/(?<id>.+)\\/(?<token>.+)\\/(?<var1>.+)\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/(?<password>.+)\\/.+\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/balancer\\/(?<id>.+)\\/(?<token>.+)\\/(?<var1>.+)\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/(?<password>.+)\\/.+\\/.*$/",
           "pl_template": "http://peaktv.su/{PASSWORD}/hls/peaktvinfo.m3u8"
         }
       ],
@@ -1970,8 +1971,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<var1>.+)\\/index.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/.+\\/(?<login>.+)\\/.+\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<var1>.+)\\/index.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/.+\\/(?<login>.+)\\/.+\\/(?<password>.+)$/",
           "pl_template": "http://pl.piktv.top/{QUALITY_ID}/{SERVER_ID}/{LOGIN}/{PASSWORD}/multihls.m3u8",
           "tag_id_match": "CUID"
         }
@@ -2030,8 +2031,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://pl.ping-tv.com/{LOGIN}/{PASSWORD}/tv.m3u",
           "tag_id_match": "CUID"
         }
@@ -2052,12 +2053,12 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$",
+          "parse_regex_title": "/^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$/",
           "pl_template": "http://pl.ping-tv.com/{LOGIN}/{PASSWORD}/vodall.m3u"
         },
         {
           "name": "No Adults",
-          "parse_regex_title": "^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$",
+          "parse_regex_title": "/^(?<title>.+?)(?:\\/ (?<title_orig>.+))? (?<year>\\d{4})$/",
           "pl_template": "http://pl.ping-tv.com/{LOGIN}/{PASSWORD}/vod.m3u"
         }
       ]
@@ -2072,8 +2073,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<var1>.+)?\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/playlist\\/hls\\/(?<password>.+)\\.m3u?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<var1>.+)?\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/playlist\\/hls\\/(?<password>.+)\\.m3u?$/",
           "pl_template": "https://reflextv.ru/playlist/hls/{PASSWORD}.m3u"
         }
       ],
@@ -2113,8 +2114,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/s\\/(?<token>.+)\\/.+\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<password>.+)\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/s\\/(?<token>.+)\\/.+\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<password>.+)\\.m3u8?$/",
           "pl_template": "http://ru-list.com/play/{PASSWORD}.m3u8",
           "tag_id_match": "tvg-id"
         }
@@ -2139,8 +2140,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?:video\\.m3u8|mpegts)\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/[^\\/]+\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?:video\\.m3u8|mpegts)\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/[^\\/]+\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://pl.{SERVER_ID}/{LOGIN}/{PASSWORD}/tv.m3u"
         }
       ],
@@ -2187,17 +2188,17 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.{SERVER_ID}/{LOGIN}/{PASSWORD}/vod.m3u"
         },
         {
           "name": "Standard with Adult",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.{SERVER_ID}/{LOGIN}/{PASSWORD}/vodall.m3u"
         },
         {
           "name": "Serials",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.{SERVER_ID}/{LOGIN}/{PASSWORD}/series.m3u"
         }
       ]
@@ -2221,8 +2222,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?:video\\.m3u8|mpegts)\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/(?<domain>.+)\\/(?<password>.+)\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?:video\\.m3u8|mpegts)\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/(?<domain>.+)\\/(?<password>.+)\\.m3u8?$/",
           "pl_template": "http://{DOMAIN_ID}/{PASSWORD}.m3u"
         }
       ],
@@ -2321,8 +2322,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/live\\/(?<token>.+)\\/(?<id>.+)\\/.+\\.m3u8$",
-          "pl_parse_regex": "https?:\\/\\/[^\\/]+\\/tv-m3u8\\/(?<login>[^-]+)-(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/live\\/(?<token>.+)\\/(?<id>.+)\\/.+\\.m3u8$/",
+          "pl_parse_regex": "/https?:\\/\\/[^\\/]+\\/tv-m3u8\\/(?<login>[^-]+)-(?<password>.+)$/",
           "pl_template": "http://{DOMAIN_ID}/tv_live-m3u8/{LOGIN}-{PASSWORD}"
         }
       ],
@@ -2375,8 +2376,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\/\/(?<domain>.+)\/(?<id>.+)\/(?<token>.+)\/.*$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<login>.+):(?<password>.+)\\/.+\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<token>.+)\\/.*$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<login>.+):(?<password>.+)\\/.+\\/.*$/",
           "pl_template": "http://tvfor.pro/g/{LOGIN}:{PASSWORD}/1/playlist.m3u"
         }
       ],
@@ -2421,8 +2422,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?:[^.]+).(?<domain>.+)\\/(?<id>.+)\\/(?:mpegts|index\\.m3u8)\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/iptv\\/p\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?:[^.]+).(?<domain>.+)\\/(?<id>.+)\\/(?:mpegts|index\\.m3u8)\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/iptv\\/p\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://{DOMAIN_ID}/iptv/p/{PASSWORD}/Sharavoz.Tv.navigator-ott.m3u"
         }
       ],
@@ -2541,8 +2542,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?:mpegts|index\\.m3u8)\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/[^\\/]+\\/(?<password>[^\\/]+)\\/navigator\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?:mpegts|index\\.m3u8)\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/[^\\/]+\\/(?<password>[^\\/]+)\\/navigator\\.m3u8$/",
           "pl_template": "https://links-s-pro.cc/{PASSWORD}/navigator.m3u8"
         }
       ],
@@ -2592,7 +2593,7 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/~(?<token>.+)\\/(?<id>.+)\\/hls\\/.+\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/~(?<token>.+)\\/(?<id>.+)\\/hls\\/.+\\.m3u8$/",
           "pl_template": "http://shura.tv/b/playlist.php?uid={PASSWORD}&srv=1&type=halva"
         }
       ],
@@ -2629,8 +2630,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/pl\\/m3u8?\\/(?<password>.+)\\/pl\\.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/pl\\/m3u8?\\/(?<password>.+)\\/pl\\.m3u8?$/",
           "pl_template": "https://srv4you.net/pl/m3u8/{PASSWORD}/pl.m3u8"
         }
       ],
@@ -2673,8 +2674,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/stream\\/(?<id>.+)\\/(?<token>.+)\\/mono.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/play\\(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/stream\\/(?<id>.+)\\/(?<token>.+)\\/mono.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/play\\/(?<password>.+)$/",
           "pl_template": "https://{DOMAIN_ID}/play/{PASSWORD}"
         }
       ],
@@ -2736,8 +2737,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://pl.smile-tv.live/{LOGIN}/{PASSWORD}/tv.m3u?srv={SERVER_ID}",
           "tag_id_match": "CUID"
         }
@@ -2781,12 +2782,12 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.smile-tv.live/{LOGIN}/{PASSWORD}/vodall.m3u?srv={SERVER_ID}"
         },
         {
           "name": "No Adults",
-          "parse_regex_title": "^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$",
+          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
           "pl_template": "http://pl.smile-tv.live/{LOGIN}/{PASSWORD}/vod.m3u?srv={SERVER_ID}"
         }
       ]
@@ -2797,8 +2798,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>.+)\\/live\\/(?<id>.+)\\?token=(?<token>.*)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/list\\.php\\?login=(?<login>.+)&password=(?<password>.+)&.+$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>.+)\\/live\\/(?<id>.+)\\?token=(?<token>.*)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/list\\.php\\?login=(?<login>.+)&password=(?<password>.+)&.+$/",
           "pl_template": "https://s.topiptv.link/list.php?login={LOGIN}&password={PASSWORD}&type=m3u"
         }
       ],
@@ -2836,7 +2837,7 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<token>.+)\\/(?<id>.+)\\/stream\\.m3u8$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<token>.+)\\/(?<id>.+)\\/stream\\.m3u8$/",
           "pl_template": "https://tapitv.com/k/{S_TOKEN}/1611268/tv.m3u"
         }
       ],
@@ -2897,8 +2898,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/(?<login>.+)\\/(?<password>.+)\\/.+\\/playlist.m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/index\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/(?<login>.+)\\/(?<password>.+)\\/.+\\/playlist.m3u8?$/",
           "pl_template": "https://tvboom.vip/{LOGIN}/{PASSWORD}/hls/playlist.m3u8"
         }
       ],
@@ -2954,8 +2955,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/p\\/(?<token>.+)\\/.+$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/p\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/p\\/(?<token>.+)\\/.+$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/p\\/(?<password>.+)$/",
           "pl_template": "http://celn.shott.top/p/{S_TOKEN}",
           "tag_id_match": "tvg-id"
         }
@@ -3000,8 +3001,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/play\\/(?<id>.+)\\/(?<token>.+)\\/video\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.+\\/play\\/(?<password>.+)\\/m3u8?$/",
           "pl_template": "{API_URL}/playlist/m3u8"
         }
       ],
@@ -3056,8 +3057,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/.+\\/.+\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/pl\\/11\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/.+\\/.+\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/pl\\/11\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://{DOMAIN_ID}/pl/11/{S_TOKEN}/playlist.m3u8",
           "tag_id_match": "tvg-id"
         }
@@ -3157,8 +3158,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<id>.+)\\/(?<var1>.+)\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^.+\/token=(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<id>.+)\\/(?<var1>.+)\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^.+\\/token=(?<password>.+)$/",
           "pl_template": "https://{DOMAIN_ID}/token={PASSWORD}"
         }
       ],
@@ -3208,14 +3209,14 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>[^\\/]+)\\/(?<id>.+)\\/video.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/play\\/(?<login>.+)\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>[^\\/]+)\\/(?<id>.+)\\/video.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/play\\/(?<login>.+)\\/(?<password>.+)$/",
           "pl_template": "http://p.velestore.su/play18/{LOGIN}/{PASSWORD}/playlist.m3u8"
         },
         {
           "name": "No Adults",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>[^\\/]+)\\/(?<id>.+)\\/video.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/play\\/(?<login>.+)\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+):(?<port>[^\\/]+)\\/(?<id>.+)\\/video.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/play\\/(?<login>.+)\\/(?<password>.+)$/",
           "pl_template": "http://p.velestore.su/play/{LOGIN}/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -3251,8 +3252,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/p\\/(?<token>.+)\\/.+$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/p\\/(?<password>.+)$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/p\\/(?<token>.+)\\/.+$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/p\\/(?<password>.+)$/",
           "pl_template": "http://bddpv.plist.top/p/{S_TOKEN}",
           "tag_id_match": "tvg-id"
         }
@@ -3290,8 +3291,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<quality>.+)\\/(?<token>.+)\\/.+$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/.*\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<quality>.+)\\/(?<token>.+)\\/.+$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/.*\\/(?<password>.+)\\/.*$/",
           "pl_template": "http://cdntv.online/high/{PASSWORD}/playlist.m3u8",
           "tag_id_match": "tvg-id"
         }
@@ -3341,7 +3342,7 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+) \\((?<year>\\d{4})\\)\\.*(?: (?<age>\\d+\\+))?$",
+          "parse_regex_title": "/^(?<title>.+) \\((?<year>\\d{4})\\)\\.*(?: (?<age>\\d+\\+))?$/",
           "pl_template": "http://m.cdntv.online/f/{PASSWORD}/playlist.m3u8"
         }
       ]
@@ -3367,8 +3368,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<id>.+)\\/(?<var1>.+)\\.m3u8\\?token=(?<token>.+)$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/(?<password>.+)\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<id>.+)\\/(?<var1>.+)\\.m3u8\\?token=(?<token>.+)$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<password>.+)\\/.*$/",
           "pl_template": "{API_URL}/{PASSWORD}/playlist.m3u8"
         }
       ],
@@ -3425,8 +3426,8 @@
       "playlist_templates": [
         {
           "name": "Standard",
-          "parse_regex": "^(?<scheme>https?):\\/\\/(?<domain>.+)\\/ottplayer\\/(?<id>.+)\\/(?<token>.+)\\/(?<var1>.+)\\.m3u8$",
-          "pl_parse_regex": "^https?:\\/\\/.*\\/p12\\/(?<login>.+)\\/(?<password>.+)\\/.+\\/.*$",
+          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/ottplayer\\/(?<id>.+)\\/(?<token>.+)\\/(?<var1>.+)\\.m3u8$/",
+          "pl_parse_regex": "/^https?:\\/\\/.*\\/p12\\/(?<login>.+)\\/(?<password>.+)\\/.+\\/.*$/",
           "pl_template": "https://{SERVER_ID}/p12/{LOGIN}/{PASSWORD}/BLOF/playlist.m3u8"
         }
       ],
@@ -3456,7 +3457,7 @@
       "vod_templates": [
         {
           "name": "Standard",
-          "parse_regex_title": "^(?<title>.+?(?: \\((?<year>\\d{4})\\).*)?)$",
+          "parse_regex_title": "/^(?<title>.+?(?: \\((?<year>\\d{4})\\).*)?)$/",
           "pl_template": "https://{SERVER_ID}/vod/{LOGIN}/{PASSWORD}/a/p.m3u8"
         }
       ]

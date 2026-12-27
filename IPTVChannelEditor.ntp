@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="652">
+<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="653">
   <lang id="ru"/>
   <node class="TVisualCppSource" name="x64\Release Unicode\IPTVChannelEditor.exe" fullpath="D:\Works\Development\IPTVChannelEditor\x64\Release Unicode\IPTVChannelEditor.exe" original="en-US" lastmodified="20261216T155009Z" encoding="windows-1252" platforms="[ptWin64]" hassignatureread="1">
     <node class="TWindowsBinaryFolder" name="&quot;AFX_DIALOG_LAYOUT&quot;" resname="AFX_DIALOG_LAYOUT" excluded="1"/>
@@ -5838,6 +5838,12 @@ Get a new code in your provider account.</value>
         <row id="648" si="648">
           <value>Collections</value>
           <lang id="ru" time="20261227T130000Z">Коллекции</lang>
+        </row>
+        <row id="650" si="653">
+          <value>The saved configuration "{:s}" of the plugin "{:s}" was created by an older version of the editor and is not compatible with the current one.
+Reset to the default configuration? The configuration file will not be deleted.</value>
+          <lang id="ru" time="20261227T140000Z">Сохранённая конфигурация "{:s}" плагина "{:s}" создана в старой версии редактора и несовместима с текущей.
+Сбросить на конфигурацию по умолчанию? Файл конфигурации не удаляется.</lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="2051" resid="2051" langid="1033">

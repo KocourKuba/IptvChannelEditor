@@ -764,6 +764,14 @@ void CIPTVChannelEditorDlg::SwitchPlugin()
 
 	ReloadConfigs();
 	m_plugin->load_plugin_parameters(cur_account->get_config(), m_plugin->get_internal_name());
+	UnlockWindowUpdate();
+	if (AskResetConfig(*m_plugin, *cur_account))
+	{
+		nlohmann::json j_serialize = m_all_credentials;
+		GetConfig().set_string(false, REG_ACCOUNT_DATA, utils::utf8_to_utf16(nlohmann::to_string(j_serialize)));
+		GetConfig().SaveSettings();
+	}
+	LockWindowUpdate();
 
 	m_wndBtnExportM3u.EnableWindow(FALSE);
 	BOOL showWebUpdate = (!cur_account->update_url.empty() && !cur_account->update_package_url.empty() || cur_account->use_dropbox);

@@ -27,6 +27,7 @@ DEALINGS IN THE SOFTWARE.
 #pragma once
 #include "IPTVChannelEditor.h"
 #include "UtilsLib\json_wrapper.h"
+#include "UtilsLib\utils.h"
 
 /// <summary>
 /// Playlist template parameter
@@ -53,13 +54,13 @@ public:
 	void set_pl_template(const std::wstring& val) { pl_template = utils::utf16_to_utf8(val); }
 
 	std::wstring get_pl_parse_regex() const { return utils::utf8_to_utf16(pl_parse_regex); }
-	void set_pl_parse_regex(const std::wstring& val) { pl_parse_regex = utils::utf16_to_utf8(val); }
+	void set_pl_parse_regex(const std::wstring& val) { pl_parse_regex = utils::regex_to_php(utils::utf16_to_utf8(val)); }
 
 	std::wstring get_parse_regex() const { return utils::utf8_to_utf16(parse_regex); }
-	void set_parse_regex(const std::wstring& val) { parse_regex = utils::utf16_to_utf8(val); }
+	void set_parse_regex(const std::wstring& val) { parse_regex = utils::regex_to_php(utils::utf16_to_utf8(val)); }
 
 	std::wstring get_parse_regex_title() const { return utils::utf8_to_utf16(parse_regex_title); }
-	void set_parse_regex_title(const std::wstring& val) { parse_regex_title = utils::utf16_to_utf8(val); }
+	void set_parse_regex_title(const std::wstring& val) { parse_regex_title = utils::regex_to_php(utils::utf16_to_utf8(val)); }
 
 	std::wstring get_url_prefix() const { return utils::utf8_to_utf16(url_prefix); }
 	void set_url_prefix(const std::wstring& val) { url_prefix = utils::utf16_to_utf8(val); }
@@ -97,6 +98,11 @@ public:
 		DESERIALIZE_STRUCT(j, c, url_params);
 		DESERIALIZE_STRUCT(j, c, tag_id_match);
 		DESERIALIZE_STRUCT(j, c, square_icons);
+
+		// configurations saved by the previous versions have patterns without delimiters
+		c.pl_parse_regex = utils::regex_to_php(c.pl_parse_regex);
+		c.parse_regex = utils::regex_to_php(c.parse_regex);
+		c.parse_regex_title = utils::regex_to_php(c.parse_regex_title);
 	}
 
 	std::string name;
