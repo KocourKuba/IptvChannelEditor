@@ -7,15 +7,6 @@
       "epg_start": "time",
       "epg_end": "time_to"
     },
-    "iptvx.one": {
-      "epg_url": "http://epg.iptvx.one/api/id/{EPG_ID}.json",
-      "epg_root": "ch_programme",
-      "epg_name": "title",
-      "epg_desc": "description",
-      "epg_start": "start",
-      "epg_time_format": "{DAY}-{MONTH}-{YEAR} {HOUR}:{MIN}",
-      "epg_timezone": 3
-    },
     "itvlive": {
       "epg_url": "{API}/epg/{EPG_ID}",
       "epg_root": "res",
@@ -85,13 +76,6 @@
       "epg_desc": "description",
       "epg_start": "start",
       "epg_end": "end"
-    },
-    "my.epg.server": {
-      "epg_url": "{API}/api/channel/{EPG_ID}",
-      "epg_name": "title",
-      "epg_desc": "desc",
-      "epg_start": "start",
-      "epg_end": "stop"
     }
   },
   "image_libs": [
@@ -122,13 +106,6 @@
       "package_name": "",
       "url": "http://cdn.epg.one/edem_epg_ico.m3u8",
       "square": true
-    },
-    {
-      "type": "html",
-      "name": "iptvx.one",
-      "package_name": "",
-      "url": "https://epg.drm-play.com/?prov=iptvx.one",
-      "square": false
     },
     {
       "type": "html",
@@ -881,14 +858,6 @@
           "epg_icon": "icon"
         },
         {
-          "epg_param": "second",
-          "epg_url": "http://epg.iptvx.one/api/id/{EPG_ID}.json",
-          "epg_desc": "description",
-          "epg_name": "title",
-          "epg_root": "ch_programme",
-          "epg_start": "start",
-          "epg_time_format": "{DAY}-{MONTH}-{YEAR} {HOUR}:{MIN}",
-          "epg_timezone": 3
         }
       ],
       "name": "glanz.tv",
@@ -1180,13 +1149,13 @@
       "epg_params": [
         {
           "epg_param": "first",
-          "epg_url": "http://epg.iptvx.one/api/id/{EPG_ID}.json",
-          "epg_desc": "description",
-          "epg_name": "title",
-          "epg_root": "ch_programme",
-          "epg_start": "start",
-          "epg_time_format": "{DAY}-{MONTH}-{YEAR} {HOUR}:{MIN}",
-          "epg_timezone": 3
+          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
+          "epg_desc": "descr",
+          "epg_end": "time_to",
+          "epg_name": "name",
+          "epg_root": "epg_data",
+          "epg_start": "time",
+          "epg_icon": "icon"
         },
         {
         }
@@ -1562,13 +1531,13 @@
       "epg_params": [
         {
           "epg_param": "first",
-          "epg_url": "http://epg.iptvx.one/api/id/{EPG_ID}.json",
-          "epg_desc": "description",
-          "epg_name": "title",
-          "epg_root": "ch_programme",
-          "epg_start": "start",
-          "epg_time_format": "{DAY}-{MONTH}-{YEAR} {HOUR}:{MIN}",
-          "epg_timezone": 3
+          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
+          "epg_desc": "descr",
+          "epg_end": "time_to",
+          "epg_name": "name",
+          "epg_root": "epg_data",
+          "epg_start": "time",
+          "epg_icon": "icon"
         },
         {}
       ],
@@ -1607,13 +1576,13 @@
       "epg_params": [
         {
           "epg_param": "first",
-          "epg_url": "http://epg.iptvx.one/api/id/{EPG_ID}.json",
-          "epg_desc": "description",
-          "epg_name": "title",
-          "epg_root": "ch_programme",
-          "epg_start": "start",
-          "epg_time_format": "{DAY}-{MONTH}-{YEAR} {HOUR}:{MIN}",
-          "epg_timezone": 3
+          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
+          "epg_desc": "descr",
+          "epg_end": "time_to",
+          "epg_name": "name",
+          "epg_root": "epg_data",
+          "epg_start": "time",
+          "epg_icon": "icon"
         },
         {
         }
@@ -2176,13 +2145,13 @@
       "epg_params": [
         {
           "epg_param": "first",
-          "epg_url": "http://epg.iptvx.one/api/id/{EPG_ID}.json",
-          "epg_desc": "description",
-          "epg_name": "title",
-          "epg_root": "ch_programme",
-          "epg_start": "start",
-          "epg_time_format": "{DAY}-{MONTH}-{YEAR} {HOUR}:{MIN}",
-          "epg_timezone": 3
+          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
+          "epg_desc": "descr",
+          "epg_end": "time_to",
+          "epg_name": "name",
+          "epg_root": "epg_data",
+          "epg_start": "time",
+          "epg_icon": "icon"
         },
         {}
       ],
