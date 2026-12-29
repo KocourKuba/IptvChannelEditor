@@ -61,8 +61,7 @@ Plugins using PHP 5.3.6! This is a restriction by Dune HD API
 52. [Skaz TV](https://skaz.tv/)
 53. [VivaMax](https://t.me/vivamax_portal)
 54. [TV Boom](https://tvboom.vip/)
-55. [Mir Kino](https://mir-kino.pp.ru/) (VOD)
-56. [Torrent TV](https://ttvrun.one/)
+55. [Torrent TV](https://ttvrun.one/)
 </details>
 
 ## Donate

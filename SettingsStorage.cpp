@@ -177,9 +177,11 @@ void SettingsStorage::LoadSettings()
 	}
 
 	m_pluginType = get_selected_plugin();
-	if (m_pluginType.empty())
+	const auto& configs = GetPluginFactory().get_all_configs();
+	if (!configs.contains(m_pluginType))
 	{
-		m_pluginType = GetPluginFactory().get_all_configs().begin()->first;
+		// not selected yet or the provider is disabled
+		set_selected_plugin(configs.begin()->first);
 	}
 }
 

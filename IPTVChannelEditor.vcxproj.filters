@@ -321,9 +321,6 @@
     <ClInclude Include="plugin_sharavozpro.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
-    <ClInclude Include="plugin_mirkino.h">
-      <Filter>Header Files\plugin</Filter>
-    </ClInclude>
     <ClInclude Include="plugin_ttv.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -549,9 +546,6 @@
       <Filter>Source Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin_sharavozpro.cpp">
-      <Filter>Source Files\plugin</Filter>
-    </ClCompile>
-    <ClCompile Include="plugin_mirkino.cpp">
       <Filter>Source Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin_ttv.cpp">
