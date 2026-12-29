@@ -159,7 +159,7 @@ call $(SolutionDir)_ProjectScripts\localize_.cmd $(ProjectDir)$(ProjectName)
     <ClInclude Include="IconsSourceParseThread.h" />
     <ClInclude Include="ListCtrlEx.h" />
     <ClInclude Include="PlaylistTemplateInfo.h" />
-    <ClInclude Include="PluginConfigPageEPG.h" />
+    <ClInclude Include="EpgSourcesDlg.h" />
     <ClInclude Include="PluginConfigPageTV.h" />
     <ClInclude Include="PluginConfigPageVOD.h" />
     <ClInclude Include="PluginConfigPropertySheet.h" />
@@ -270,7 +270,7 @@ call $(SolutionDir)_ProjectScripts\localize_.cmd $(ProjectDir)$(ProjectName)
     <ClCompile Include="PlaylistParseM3U8Thread.cpp" />
     <ClCompile Include="PathsSettingsPage.cpp" />
     <ClCompile Include="PluginConfigPage.cpp" />
-    <ClCompile Include="PluginConfigPageEPG.cpp" />
+    <ClCompile Include="EpgSourcesDlg.cpp" />
     <ClCompile Include="PluginConfigPageTV.cpp" />
     <ClCompile Include="PluginConfigPageVOD.cpp" />
     <ClCompile Include="PluginConfigPropertySheet.cpp" />

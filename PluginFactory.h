@@ -46,6 +46,14 @@ public:
 
 	EpgParameters get_epg_preset(const std::string& name) const;
 	const std::map<std::string, EpgParameters>& get_epg_presets() const;
+	/// <summary>
+	/// name of the known preset with the same parser. Preferred: name of the source, then the same link
+	/// </summary>
+	std::string find_epg_preset(const EpgParameters& params, const std::string& preferred) const;
+	/// <summary>
+	/// sources of the config without name are named as known presets
+	/// </summary>
+	void name_epg_sources(const std::string& type, std::vector<EpgParameters>& params) const;
 
 	IconPackInfo get_icon_pack_info(const size_t idx) const;
 	const std::vector<IconPackInfo>& get_icon_packs() const;
@@ -63,6 +71,8 @@ private:
 
 private:
 	std::map<std::string, plugin_config> m_config_storage;
+	void add_config_presets(const nlohmann::json& presets, plugin_config& cfg) const;
+
 	std::map<std::string, EpgParameters> m_known_presets;
 	std::vector<IconPackInfo> m_image_libs;
 };

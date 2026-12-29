@@ -210,7 +210,7 @@
     <ClInclude Include="SettingsStorage.h">
       <Filter>Header Files\Dialogs</Filter>
     </ClInclude>
-    <ClInclude Include="PluginConfigPageEPG.h">
+    <ClInclude Include="EpgSourcesDlg.h">
       <Filter>Header Files\Dialogs</Filter>
     </ClInclude>
     <ClInclude Include="PluginConfigPageTV.h">
@@ -461,7 +461,7 @@
     <ClCompile Include="uri_stream.cpp">
       <Filter>Source Files\Containers</Filter>
     </ClCompile>
-    <ClCompile Include="PluginConfigPageEPG.cpp">
+    <ClCompile Include="EpgSourcesDlg.cpp">
       <Filter>Source Files\Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="PluginConfigPageTV.cpp">

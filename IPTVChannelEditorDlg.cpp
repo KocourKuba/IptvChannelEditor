@@ -40,7 +40,6 @@ DEALINGS IN THE SOFTWARE.
 #include "AccessInfoPage.h"
 #include "PluginConfigPage.h"
 #include "PluginConfigPageTV.h"
-#include "PluginConfigPageEPG.h"
 #include "PluginConfigPageVOD.h"
 #include "FilterDialog.h"
 #include "NewChannelsListDlg.h"
@@ -50,6 +49,7 @@ DEALINGS IN THE SOFTWARE.
 #include "IconsListDlg.h"
 #include "IconLinkDlg.h"
 #include "EpgListDlg.h"
+#include "EpgSourcesDlg.h"
 #include "VodViewer.h"
 #include "PluginFactory.h"
 #include "SettingsStorage.h"
@@ -83,13 +83,8 @@ constexpr auto ID_SWITCH_PLUGIN_TIMER = 1002;
 
 constexpr auto MOD_TITLE   = 0x01;
 constexpr auto MOD_ARCHIVE = 0x02;
-constexpr auto MOD_EPG1    = 0x04;
-constexpr auto MOD_EPG2    = 0x08;
+constexpr auto MOD_EPG     = 0x04;
 constexpr auto MOD_ICON    = 0x10;
-
-constexpr int FIRST_EPG = 0;
-constexpr int SECOND_EPG = 1;
-constexpr int XMLTV_EPG = 2;
 
 // Common
 
@@ -133,11 +128,9 @@ BEGIN_MESSAGE_MAP(CIPTVChannelEditorDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON_SETTINGS, &CIPTVChannelEditorDlg::OnBnClickedButtonSettings)
 	ON_BN_CLICKED(IDC_BUTTON_CACHE_ICON, &CIPTVChannelEditorDlg::OnBnClickedButtonCacheIcon)
 	ON_UPDATE_COMMAND_UI(IDC_BUTTON_CACHE_ICON, &CIPTVChannelEditorDlg::OnUpdateButtonCacheIcon)
-	ON_BN_CLICKED(IDC_RADIO_EPG1, &CIPTVChannelEditorDlg::OnBnClickedButtonEpg)
-	ON_BN_CLICKED(IDC_RADIO_EPG2, &CIPTVChannelEditorDlg::OnBnClickedButtonEpg)
-	ON_BN_CLICKED(IDC_RADIO_EPG3, &CIPTVChannelEditorDlg::OnBnClickedButtonEpg)
-	ON_BN_CLICKED(IDC_BUTTON_ADD_EPG, &CIPTVChannelEditorDlg::OnBnClickedButtonAddXmltvSource)
-	ON_CBN_SELCHANGE(IDC_COMBO_CUSTOM_XMLTV_EPG, &CIPTVChannelEditorDlg::OnCbnSelchangeComboCustomXmltvEpg)
+	ON_BN_CLICKED(IDC_BUTTON_JSON_SOURCES, &CIPTVChannelEditorDlg::OnBnClickedButtonJsonSources)
+	ON_BN_CLICKED(IDC_BUTTON_XMLTV_SOURCES, &CIPTVChannelEditorDlg::OnBnClickedButtonAddXmltvSource)
+	ON_CBN_SELCHANGE(IDC_COMBO_EPG_SOURCE, &CIPTVChannelEditorDlg::OnCbnSelchangeComboEpgSource)
 	ON_BN_CLICKED(IDC_CHECK_SHOW_EPG, &CIPTVChannelEditorDlg::OnBnClickedCheckShowEpg)
 	ON_BN_CLICKED(IDC_SPLIT_BUTTON_UPDATE_CHANGED, &CIPTVChannelEditorDlg::OnBnClickedButtonUpdateChanged)
 	ON_BN_CLICKED(IDC_CHECK_SHOW_CHANGED, &CIPTVChannelEditorDlg::OnBnClickedCheckShowChanged)
@@ -145,8 +138,7 @@ BEGIN_MESSAGE_MAP(CIPTVChannelEditorDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON_EXPORT_M3U, &CIPTVChannelEditorDlg::OnBnClickedExportM3U)
 	ON_BN_CLICKED(IDC_CHECK_HIGHLIGHT_STREAM, &CIPTVChannelEditorDlg::OnBnClickedCheckHighlighStream)
 
-	ON_EN_CHANGE(IDC_EDIT_EPG1_ID, &CIPTVChannelEditorDlg::OnEnChangeEditEpg1ID)
-	ON_EN_CHANGE(IDC_EDIT_EPG2_ID, &CIPTVChannelEditorDlg::OnEnChangeEditEpg2ID)
+	ON_EN_CHANGE(IDC_EDIT_EPG_ID, &CIPTVChannelEditorDlg::OnEnChangeEditEpgID)
 	ON_EN_CHANGE(IDC_EDIT_TIME_SHIFT, &CIPTVChannelEditorDlg::OnEnChangeEditTimeShiftHours)
 	ON_EN_CHANGE(IDC_EDIT_TIME_SHIFT_MINS, &CIPTVChannelEditorDlg::OnEnChangeEditTimeShiftMins)
 	ON_EN_CHANGE(IDC_EDIT_STREAM_URL, &CIPTVChannelEditorDlg::OnEnChangeEditStreamUrl)
@@ -236,6 +228,7 @@ BEGIN_MESSAGE_MAP(CIPTVChannelEditorDlg, CDialogEx)
 	ON_MESSAGE(WM_TRAYICON_NOTIFY, &CIPTVChannelEditorDlg::OnTrayIconNotify)
 	ON_MESSAGE(WM_LOAD_CHANNEL_IMAGE, &CIPTVChannelEditorDlg::OnLoadChannelImage)
 	ON_MESSAGE(WM_LOAD_PLAYLIST_IMAGE, &CIPTVChannelEditorDlg::OnLoadPlaylistImage)
+	ON_MESSAGE(WM_PARSE_XMLTV_SOURCE, &CIPTVChannelEditorDlg::OnParseXmltvSource)
 
 	ON_COMMAND_RANGE(ID_COPY_TO_START, ID_COPY_TO_END, &CIPTVChannelEditorDlg::OnCopyTo)
 	ON_COMMAND_RANGE(ID_MOVE_TO_START, ID_MOVE_TO_END, &CIPTVChannelEditorDlg::OnMoveTo)
@@ -301,11 +294,9 @@ void CIPTVChannelEditorDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CHECK_SHOW_URL, m_wndShowUrl);
 	DDX_Text(pDX, IDC_EDIT_URL_ID, m_streamID);
 	DDX_Control(pDX, IDC_EDIT_URL_ID, m_wndStreamID);
-	DDX_Text(pDX, IDC_EDIT_EPG1_ID, m_epgID1);
-	DDX_Control(pDX, IDC_EDIT_EPG1_ID, m_wndEpgID1);
+	DDX_Text(pDX, IDC_EDIT_EPG_ID, m_epgID);
+	DDX_Control(pDX, IDC_EDIT_EPG_ID, m_wndEpgID);
 	DDX_Control(pDX, IDC_BUTTON_TEST_EPG, m_wndBtnViewEPG);
-	DDX_Text(pDX, IDC_EDIT_EPG2_ID, m_epgID2);
-	DDX_Control(pDX, IDC_EDIT_EPG2_ID, m_wndEpgID2);
 	DDX_Control(pDX, IDC_EDIT_STREAM_URL, m_wndStreamUrl);
 	DDX_Text(pDX, IDC_EDIT_STREAM_URL, m_streamUrl);
 	DDX_Control(pDX, IDC_EDIT_STREAM_ARCHIVE_URL, m_wndCustomArchiveUrl);
@@ -357,12 +348,9 @@ void CIPTVChannelEditorDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_STATIC_PROGRESS_INFO, m_wndProgressInfo);
 	DDX_Control(pDX, IDC_COMBO_ICON_SOURCE, m_wndIconSource);
 	DDX_Control(pDX, IDC_RICHEDIT_EPG, m_wndEpg);
-	DDX_Control(pDX, IDC_RADIO_EPG1, m_wndEpg1);
-	DDX_Control(pDX, IDC_RADIO_EPG2, m_wndEpg2);
-	DDX_Control(pDX, IDC_RADIO_EPG3, m_wndEpg3);
-	DDX_Control(pDX, IDC_BUTTON_ADD_EPG, m_wndBtnAddEPG);
-	DDX_Control(pDX, IDC_COMBO_CUSTOM_XMLTV_EPG, m_wndXmltvEpgSource);
-	DDX_CBIndex(pDX, IDC_COMBO_CUSTOM_XMLTV_EPG, m_xmltvEpgSource);
+	DDX_Control(pDX, IDC_BUTTON_JSON_SOURCES, m_wndBtnJsonSources);
+	DDX_Control(pDX, IDC_BUTTON_XMLTV_SOURCES, m_wndBtnXmltvSources);
+	DDX_Control(pDX, IDC_COMBO_EPG_SOURCE, m_wndEpgSource);
 	DDX_Control(pDX, IDC_SPLIT_BUTTON_UPDATE_CHANGED, m_wndUpdateChanged);
 	DDX_Control(pDX, IDC_SPLIT_BUTTON_PACK, m_wndPack);
 	DDX_Control(pDX, IDC_BUTTON_SETTINGS, m_wndBtnSettings);
@@ -435,6 +423,12 @@ BOOL CIPTVChannelEditorDlg::OnInitDialog()
 {
 	__super::OnInitDialog();
 
+	// Set the icon for this dialog.  The framework does this automatically
+	//  when the application's main window is not a dialog
+	// Must be set before the window is shown, otherwise taskbar can show the default icon
+	SetIcon(m_hIcon, TRUE);			// Set big icon
+	SetIcon(m_hIcon, FALSE);		// Set small icon
+
 	RestoreWindowPos(GetSafeHwnd(), REG_WINDOW_POS);
 
 	// IDM_ABOUTBOX must be in the system command range.
@@ -453,11 +447,6 @@ BOOL CIPTVChannelEditorDlg::OnInitDialog()
 			pSysMenu->AppendMenu(MF_STRING, IDM_ABOUTBOX, strAboutMenu);
 		}
 	}
-
-	// Set the icon for this dialog.  The framework does this automatically
-	//  when the application's main window is not a dialog
-	SetIcon(m_hIcon, TRUE);			// Set big icon
-	SetIcon(m_hIcon, FALSE);		// Set small icon
 
 	m_hAccel = LoadAccelerators(AfxGetResourceHandle(), MAKEINTRESOURCE(IDR_ACCELERATOR_TABLE));
 
@@ -531,8 +520,7 @@ BOOL CIPTVChannelEditorDlg::OnInitDialog()
 	AddTooltip(IDC_CHECK_SHOW_UNKNOWN, IDS_STRING_SHOW_UNKNOWN);
 	AddTooltip(IDC_EDIT_URL_ID, IDS_STRING_EDIT_URL_ID);
 	AddTooltip(IDC_BUTTON_TEST_EPG, IDS_STRING_BUTTON_TEST_EPG);
-	AddTooltip(IDC_EDIT_EPG1_ID, IDS_STRING_EDIT_EPG1_ID);
-	AddTooltip(IDC_EDIT_EPG2_ID, IDS_STRING_EDIT_EPG2_ID);
+	AddTooltip(IDC_EDIT_EPG_ID, IDS_STRING_EDIT_EPG_ID);
 	AddTooltip(IDC_CHECK_ARCHIVE, IDS_STRING_CHECK_ARCHIVE);
 	AddTooltip(IDC_EDIT_ARCHIVE_DAYS, IDS_STRING_EDIT_ARCHIVE_DAYS);
 	AddTooltip(IDC_CHECK_ADULT, IDS_STRING_CHECK_ADULT);
@@ -562,8 +550,9 @@ BOOL CIPTVChannelEditorDlg::OnInitDialog()
 	AddTooltip(IDC_SPLIT_BUTTON_UPDATE_CHANGED, IDS_STRING_BUTTON_UPDATE_CHANGED);
 	AddTooltip(IDC_BUTTON_EXPORT_M3U, IDS_STRING_EXPORT_M3U);
 	AddTooltip(IDC_CHECK_SHOW_DUPLICATES, IDS_STRING_CHECK_SHOW_DUPLICATES);
-	AddTooltip(IDC_BUTTON_ADD_EPG, IDS_STRING_BUTTON_ADD_EPG);
-	AddTooltip(IDC_COMBO_CUSTOM_XMLTV_EPG, IDS_STRING_COMBO_CUSTOM_XMLTV_EPG);
+	AddTooltip(IDC_BUTTON_JSON_SOURCES, IDS_STRING_BUTTON_JSON_SOURCES);
+	AddTooltip(IDC_BUTTON_XMLTV_SOURCES, IDS_STRING_BUTTON_XMLTV_SOURCES);
+	AddTooltip(IDC_COMBO_EPG_SOURCE, IDS_STRING_COMBO_EPG_SOURCE);
 	AddTooltip(IDC_COMBO_CUSTOM_STREAM_TYPE, IDS_STRING_COMBO_CUSTOM_STREAM_TYPE);
 	AddTooltip(IDC_COMBO_CUSTOM_ARC_STREAM_TYPE, IDS_STRING_COMBO_CUSTOM_ARC_STREAM_TYPE);
 
@@ -624,7 +613,6 @@ BOOL CIPTVChannelEditorDlg::OnInitDialog()
 	SetButtonImage(IDB_PNG_RELOAD, m_wndBtnReloadPlaylist);
 	SetButtonImage(IDB_PNG_DOWNLOAD, m_wndBtnDownloadPlaylist);
 	SetButtonImage(IDB_PNG_FILTER, m_wndBtnFilter);
-	SetButtonImage(IDB_PNG_ADD_EPG, m_wndBtnAddEPG);
 
 	std::vector<std::wstring> strm_params;
 	strm_params.insert(strm_params.end(), //-V823
@@ -664,7 +652,6 @@ BOOL CIPTVChannelEditorDlg::OnInitDialog()
 	m_wndShowUrl.SetCheck(GetConfig().get_int(true, REG_SHOW_URL));
 	m_wndShowEPG.SetCheck(GetConfig().get_int(true, REG_SHOW_EPG, 1));
 	m_wndIconSource.SetCurSel(GetConfig().get_int(true, REG_ICON_SOURCE));
-	m_wndEpg1.SetCheck(TRUE);
 	m_wndHighlightStream.SetCheck(GetConfig().get_int(false, REG_HIGHLIGHT_STREAM));
 
 	m_switch_plugin_timer = SetTimer(ID_SWITCH_PLUGIN_TIMER, 500, nullptr);
@@ -715,25 +702,37 @@ BOOL CIPTVChannelEditorDlg::OnToolTipText(UINT, NMHDR* pNMHDR, LRESULT* pResult)
 	return FALSE;
 }
 
-void CIPTVChannelEditorDlg::StartXmltvParseThread()
+void CIPTVChannelEditorDlg::StartXmltvParseThread(const EpgSourceInfo& source)
 {
-	if (m_xmltvEpgSource < 0 || m_xmltvEpgSource >= (int)m_xmltv_sources.size())
-		return;
+	StopXmltvParseThread();
+	// worker sends progress messages to UI thread, plain join() here may deadlock
+	JoinPumpingSentMessages(m_threadParseXml);
+	m_parsing_source = source.key;
+	m_wndBtnStop.EnableWindow(TRUE);
+	m_threadParseXml = std::jthread(std::bind_front(&CIPTVChannelEditorDlg::DownloadAndParseXmltvEpg, this), source);
+}
 
-	bool parsed = false;
+LRESULT CIPTVChannelEditorDlg::OnParseXmltvSource(WPARAM /*wParam = 0*/, LPARAM lParam /*= 0*/)
+{
+	std::unique_ptr<std::wstring> key((std::wstring*)lParam);
+
+	// request can be outdated: sources changed, already parsed or parsing right now
+	const auto& sources = GetEpgSources();
+	const auto& it = std::find_if(sources.begin(), sources.end(), [&key](const auto& item) { return item.key == *key; });
+	const int idx = m_epgSourceIdx;
+	if (it == sources.end() || idx != 0 && std::distance(sources.begin(), it) + 1 != idx) return 0;
+
 	{
 		std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
-		parsed = m_epg_cache[XMLTV_EPG].contains(L"file already parsed");
+		if (const auto& pair = m_epg_cache.find(*key); pair != m_epg_cache.end() && pair->second.is_loaded) return 0;
 	}
 
-	if (m_xmltv_sources[m_xmltvEpgSource].empty() || !parsed)
+	if (m_parsing_source != *key)
 	{
-		StopXmltvParseThread();
-		// worker sends progress messages to UI thread, plain join() here may deadlock
-		JoinPumpingSentMessages(m_threadParseXml);
-		m_wndBtnStop.EnableWindow(TRUE);
-		m_threadParseXml = std::jthread(std::bind_front(&CIPTVChannelEditorDlg::DownloadAndParseXmltvEpg, this), m_xmltv_sources.at(m_xmltvEpgSource));
+		StartXmltvParseThread(*it);
 	}
+
+	return 0;
 }
 
 void CIPTVChannelEditorDlg::UpdateWindowTitle()
@@ -888,7 +887,7 @@ void CIPTVChannelEditorDlg::SwitchPlugin()
 	m_changedChannels.clear();
 	m_wndChannels.ResetContent();
 	m_all_channels_lists.clear();
-	ClearCache();
+	ClearCache(true);
 
 	// clear info of the previously selected channel
 	LoadChannelInfo();
@@ -959,9 +958,6 @@ void CIPTVChannelEditorDlg::SwitchPlugin()
 	OnCbnSelchangeComboPlaylist();
 	m_lastTree = &m_wndChannelsTree;
 	m_blockChecking = false;
-
-	int epg_id_idx = GetConfig().get_int(false, REG_EPG_ID_IDX, 0);
-	CheckRadioButton(IDC_RADIO_EPG1, IDC_RADIO_EPG3, IDC_RADIO_EPG1 + epg_id_idx);
 
 	const auto& used_cfg = load_string_resource_fmt(IDS_STRING_USED_CONFIG, cur_account->config.empty() ? load_string_resource(IDS_STRING_STR_DEFAULT) : cur_account->get_config());
 	GetDlgItem(IDC_STATIC_CONFIG)->SetWindowText(used_cfg.c_str());
@@ -1429,12 +1425,11 @@ LRESULT CIPTVChannelEditorDlg::OnEndLoadPlaylist(WPARAM wParam /*= 0*/, LPARAM  
 	}
 
 	m_plugin->set_internal_epg_urls(playlist_xmltv_sources);
-	FillXmlSources();
+	FillEpgSources();
 
 	UpdateChannelsTreeColors();
 	FillTreePlaylist();
 	UpdateControlsForItem();
-	StartXmltvParseThread();
 
 	if (!m_threadEPG.joinable())
 	{
@@ -1454,50 +1449,76 @@ LRESULT CIPTVChannelEditorDlg::OnEndLoadPlaylist(WPARAM wParam /*= 0*/, LPARAM  
 	return 0;
 }
 
-void CIPTVChannelEditorDlg::FillXmlSources()
+void CIPTVChannelEditorDlg::FillEpgSources()
 {
-	m_wndXmltvEpgSource.ResetContent();
-
-	if (m_plugin->get_custom_epg_urls().empty())
+	std::vector<EpgSourceInfo> sources;
+	for (const auto& param : m_plugin->get_epg_sources())
 	{
-		m_wndXmltvEpgSource.EnableWindow(FALSE);
-		return;
+		EpgSourceInfo info;
+		info.name = param.get_epg_preset();
+		info.key = L"json:" + info.name;
+		info.params = param;
+		sources.emplace_back(std::move(info));
 	}
 
+	for (const auto& item : m_plugin->get_custom_epg_urls())
+	{
+		if (item.name.empty()) continue;
+
+		EpgSourceInfo info;
+		info.is_xmltv = true;
+		info.name = std::format(L"{:s} - {:s}", item.get_id(), item.get_name());
+		info.url = item.get_name();
+		info.key = L"xmltv:" + info.url;
+		sources.emplace_back(std::move(info));
+	}
+
+	const auto& saved_key = GetConfig().get_string(false, REG_EPG_SOURCE);
+	int sel_idx = 0;
 	int max_dropdown_size = 80;
-	m_xmltv_sources.clear();
-	for (const auto& source : m_plugin->get_custom_epg_urls())
+
+	CWindowDC dc(this);
+	CFont* pFontDC = dc.SelectObject(m_wndEpgSource.GetFont());
+
+	m_wndEpgSource.ResetContent();
+	m_wndEpgSource.AddString(load_string_resource(IDS_STRING_EPG_SOURCE_AUTO).c_str());
+	for (const auto& source : sources)
 	{
-		const auto& text = std::format(L"{:s} - {:s}", source.get_id(), source.get_name());
-		m_xmltv_sources.emplace_back(source.get_name());
-		int idx = m_wndXmltvEpgSource.AddString(text.c_str());
-		auto tag_data = crc32_bitwise(source.get_id().c_str(), source.get_id().size());
-		m_wndXmltvEpgSource.SetItemData(idx, tag_data);
-
-		CWindowDC dc(this);
-		CFont* pFont = m_wndXmltvEpgSource.GetFont();
-		CFont* pFontDC = dc.SelectObject(pFont);
-		CSize size = dc.GetTextExtent(text.c_str());
-		dc.SelectObject(pFontDC);
-		size.cx += 10;
-
-		if (size.cx > max_dropdown_size)
+		const auto& text = std::format(L"{:s}: {:s}", source.is_xmltv ? L"XMLTV" : L"JSON", source.name);
+		int idx = m_wndEpgSource.AddString(text.c_str());
+		if (source.key == saved_key)
 		{
-			max_dropdown_size = size.cx;
+			sel_idx = idx;
 		}
+		max_dropdown_size = std::max(max_dropdown_size, (int)dc.GetTextExtent(text.c_str()).cx + 10);
 	}
+	dc.SelectObject(pFontDC);
 
-	m_xmltvEpgSource = GetConfig().get_int(false, REG_EPG_SOURCE_IDX, 0);
+	m_wndEpgSource.SetCurSel(sel_idx);
+	m_wndEpgSource.SetDroppedWidth(max_dropdown_size);
+	m_wndEpgSource.EnableWindow(!sources.empty());
 
-	int src_cnt = m_wndXmltvEpgSource.GetCount();
-	if (!src_cnt || m_xmltvEpgSource == -1 || m_xmltvEpgSource >= src_cnt)
-	{
-		m_xmltvEpgSource = 0;
-	}
+	std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
+	m_epg_sources = std::move(sources);
+	m_epgSourceIdx = sel_idx;
+}
 
-	m_wndXmltvEpgSource.SetCurSel(m_xmltvEpgSource);
-	m_wndXmltvEpgSource.SetDroppedWidth(max_dropdown_size);
-	m_wndXmltvEpgSource.EnableWindow(TRUE);
+std::vector<CIPTVChannelEditorDlg::EpgSourceInfo> CIPTVChannelEditorDlg::GetEpgSources()
+{
+	std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
+	return m_epg_sources;
+}
+
+void CIPTVChannelEditorDlg::ResetEpgSources()
+{
+	// previous source parser must not write to the cache after it cleared
+	StopXmltvParseThread();
+	JoinPumpingSentMessages(m_threadParseXml);
+
+	ClearCache();
+	FillEpgSources();
+	UpdateControlsForItem();
+	TriggerEpg();
 }
 
 LRESULT CIPTVChannelEditorDlg::OnSwitchPlugin(WPARAM  /*wParam*/ /*= 0*/, LPARAM  /*lParam*/ /*= 0*/)
@@ -1688,8 +1709,7 @@ void CIPTVChannelEditorDlg::FillTreeChannels(LPCWSTR select /*= nullptr*/)
 	BOOL bCmpTitle = (flags & CMP_FLAG_TITLE) ? TRUE : FALSE;
 	BOOL bCmpIcon = (flags & CMP_FLAG_ICON) ? TRUE : FALSE;
 	BOOL bCmpArchive = (flags & CMP_FLAG_ARCHIVE) ? TRUE : FALSE;
-	BOOL bCmpEpg1 = (flags & CMP_FLAG_EPG1) ? TRUE : FALSE;
-	BOOL bCmpEpg2 = ((flags & CMP_FLAG_EPG2) && !m_plugin->get_epg_parameter(1).epg_url.empty()) ? TRUE : FALSE;
+	BOOL bCmpEpg = (flags & CMP_FLAG_EPG) ? TRUE : FALSE;
 
 	m_wndChannelsTree.LockWindowUpdate();
 	m_wndChannelsTree.DeleteAllItems();
@@ -1729,8 +1749,7 @@ void CIPTVChannelEditorDlg::FillTreeChannels(LPCWSTR select /*= nullptr*/)
 				const auto& entry = found->second;
 				bChanged = (bCmpTitle && channel->get_title() != entry->get_title()
 							|| bCmpArchive && entry->get_archive_days() != 0 && channel->get_archive_days() != entry->get_archive_days()
-							|| bCmpEpg1 && !entry->get_epg_id(0).empty() && channel->get_epg_id(0) != entry->get_epg_id(0)
-							|| bCmpEpg2 && !entry->get_epg_id(1).empty() && channel->get_epg_id(1) != entry->get_epg_id(1)
+							|| bCmpEpg && !entry->get_epg_id().empty() && channel->get_epg_id() != entry->get_epg_id()
 							|| (bCmpIcon && !entry->get_icon_uri().get_uri().empty() && !channel->get_icon_uri().is_equal(entry->get_icon_uri(), false))
 							);
 			}
@@ -1860,8 +1879,7 @@ void CIPTVChannelEditorDlg::UpdateChannelsTreeColors(HTREEITEM root /*= nullptr*
 		BOOL bCmpTitle = (flags & CMP_FLAG_TITLE) ? TRUE : FALSE;
 		BOOL bCmpIcon = (flags & CMP_FLAG_ICON) ? TRUE : FALSE;
 		BOOL bCmpArchive = (flags & CMP_FLAG_ARCHIVE) ? TRUE : FALSE;
-		BOOL bCmpEpg1 = (flags & CMP_FLAG_EPG1) ? TRUE : FALSE;
-		BOOL bCmpEpg2 = ((flags & CMP_FLAG_EPG2) && !m_plugin->get_epg_parameter(1).epg_url.empty()) ? TRUE : FALSE;
+		BOOL bCmpEpg = (flags & CMP_FLAG_EPG) ? TRUE : FALSE;
 
 		while (root != nullptr && !m_playlistMap.empty())
 		{
@@ -1905,8 +1923,7 @@ void CIPTVChannelEditorDlg::UpdateChannelsTreeColors(HTREEITEM root /*= nullptr*
 					int changed_flag = 0;
 					changed_flag |= (bCmpTitle && channel->get_title() != entry->get_title() ? MOD_TITLE : 0);
 					changed_flag |= (bCmpArchive && entry->get_archive_days() != 0 && channel->get_archive_days() != entry->get_archive_days() ? MOD_ARCHIVE : 0);
-					changed_flag |= (bCmpEpg1 && !entry->get_epg_id(0).empty() && channel->get_epg_id(0) != entry->get_epg_id(0) ? MOD_EPG1 : 0);
-					changed_flag |= (bCmpEpg2 && !entry->get_epg_id(1).empty() && channel->get_epg_id(1) != entry->get_epg_id(1) ? MOD_EPG2 : 0);
+					changed_flag |= (bCmpEpg && !entry->get_epg_id().empty() && channel->get_epg_id() != entry->get_epg_id() ? MOD_EPG : 0);
 					changed_flag |= (bCmpIcon && !entry->get_icon_uri().get_uri().empty() && !channel->get_icon_uri().is_equal(entry->get_icon_uri(), false) ? MOD_ICON : 0);
 
 					if (changed_flag)
@@ -1987,7 +2004,7 @@ void CIPTVChannelEditorDlg::UpdatePlaylistTreeColors()
 	BOOL bCmpTitle = (flags & CMP_FLAG_TITLE) ? TRUE : FALSE;
 	BOOL bCmpIcon = (flags & CMP_FLAG_ICON) ? TRUE : FALSE;
 	BOOL bCmpArchive = (flags & CMP_FLAG_ARCHIVE) ? TRUE : FALSE;
-	BOOL bCmpEpg1 = (flags & CMP_FLAG_EPG1) ? TRUE : FALSE;
+	BOOL bCmpEpg = (flags & CMP_FLAG_EPG) ? TRUE : FALSE;
 
 	HTREEITEM root = m_wndPlaylistTree.GetRootItem();
 	while (root != nullptr)
@@ -2006,7 +2023,7 @@ void CIPTVChannelEditorDlg::UpdatePlaylistTreeColors()
 				if (bCmpTitle && channel->get_title() != entry->get_title()
 					|| (bCmpIcon && !entry->get_icon_uri().get_uri().empty() && !channel->get_icon_uri().is_equal(entry->get_icon_uri(), false))
 					|| (bCmpArchive && entry->get_archive_days() != 0 && channel->get_archive_days() != entry->get_archive_days())
-					|| (bCmpEpg1 && !entry->get_epg_id(0).empty() && channel->get_epg_id(0) != entry->get_epg_id(0))
+					|| (bCmpEpg && !entry->get_epg_id().empty() && channel->get_epg_id() != entry->get_epg_id())
 					)
 				{
 					color = m_colorChanged;
@@ -2063,8 +2080,7 @@ void CIPTVChannelEditorDlg::LoadChannelInfo(std::shared_ptr<ChannelInfo> channel
 	m_streamID.Empty();
 	m_streamUrl.Empty();
 	m_streamArchiveUrl.Empty();
-	m_epgID1.Empty();
-	m_epgID2.Empty();
+	m_epgID.Empty();
 	m_timeShiftHours = 0;
 	m_timeShiftMins = 0;
 	m_infoAudio.Empty();
@@ -2087,8 +2103,7 @@ void CIPTVChannelEditorDlg::LoadChannelInfo(std::shared_ptr<ChannelInfo> channel
 	m_wndBtnCustomUrl.SetWindowText(load_string_resource(IDS_STRING_CUSTOM_URL).c_str());
 	m_wndChannelIcon.SetBitmap(nullptr);
 
-	m_epgID1 = channel->get_epg_id(0).c_str();
-	m_epgID2 = m_plugin->get_epg_parameter(1).epg_url.empty() ? L"" : channel->get_epg_id(1).c_str();
+	m_epgID = channel->get_epg_id().c_str();
 
 	TemplateParams params
 	{
@@ -2185,8 +2200,8 @@ void CIPTVChannelEditorDlg::LoadPlayListInfo(HTREEITEM hItem /*= nullptr*/)
 		m_plIconName = entry->get_icon_uri().get_uri().c_str();
 		m_plID = entry->get_id().c_str();
 
-		if (!entry->get_epg_id(0).empty())
-			m_plEPG = entry->get_epg_id(0).c_str();
+		if (!entry->get_epg_id().empty())
+			m_plEPG = entry->get_epg_id().c_str();
 
 		m_wndPlArchive.SetCheck(!!entry->is_archive());
 		m_archivePlDays = entry->get_archive_days();
@@ -2242,82 +2257,11 @@ void CIPTVChannelEditorDlg::FillEPG(std::stop_token stop)
 
 		const auto dwStart = utils::ChronoGetTickCount();
 
-		int epg_idx = GetEpgIdx();
-
 		auto uri_stream = GetUriStream(v);
 		if (uri_stream == nullptr) continue;
 
-		bool found = false;
-		std::vector<std::wstring> ids;
-		if (epg_idx != XMLTV_EPG)
-		{
-			const auto& epg_id = GetEpgId(uri_stream, epg_idx);
-			ids.emplace_back(epg_id);
-			bool need_parse = false;
-			{
-				std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
-				need_parse = (m_epg_cache[epg_idx].find(epg_id) == m_epg_cache[epg_idx].end());
-			}
-
-			if (need_parse)
-			{
-				ParseJsonEpg(epg_idx);
-			}
-		}
-		else
-		{
-			const auto& epg_ids = uri_stream->get_epg_ids();
-			for (const auto& val : epg_ids)
-			{
-				if (!val.empty())
-				{
-					ids.emplace_back(utils::wstring_tolower_l_copy(val));
-				}
-			}
-			ids.emplace_back(utils::wstring_tolower_l_copy(uri_stream->get_title()));
-			ids.emplace_back(utils::wstring_tolower_l_copy(uri_stream->get_id()));
-		}
-
-		EpgInfo epg_info{};
-
-		time_t first_time = std::numeric_limits<time_t>::max();
-		time_t last_time = 0;
-		// lock only for the lookup. Must not be held while sending messages to UI thread
-		std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
-		for(const auto& epg_id : ids)
-		{
-			if (epg_id.empty()) continue;
-
-			const auto& aliases = epg_idx == XMLTV_EPG ? m_xml_epg_aliases : m_json_epg_aliases;
-
-			std::wstring alias(epg_id);
-			if (!aliases.empty())
-			{
-				if (const auto& pair = aliases.find(alias); pair != aliases.end())
-				{
-					alias = pair->second;
-				}
-			}
-
-			if (const auto& it = m_epg_cache[epg_idx].find(alias); it != m_epg_cache[epg_idx].end())
-			{
-				for (auto& epg_pair : it->second)
-				{
-					if (stop.stop_requested()) return;
-
-					first_time = std::min(first_time, epg_pair.second->time_start);
-					last_time = std::max(last_time, epg_pair.second->time_end);
-					if (epg_pair.second->time_start <= now && now <= epg_pair.second->time_end)
-					{
-						epg_info = *epg_pair.second;
-						found = true;
-						break;
-					}
-				}
-			}
-			if (found) break;
-		}
-		lk.unlock();
+		const auto& result = FindEpg(uri_stream, now);
+		if (stop.stop_requested()) return;
 
 #ifdef _DEBUG
 		LOG_PROTOCOL(std::format("EPG load time {:.3f} s", utils::GetTimeDiff(dwStart).count() / 1000.));
@@ -2325,11 +2269,17 @@ void CIPTVChannelEditorDlg::FillEPG(std::stop_token stop)
 
 
 		CStringA text;
-		if (!found)
+		if (!result.current)
 		{
 			CString txt;
-			if (first_time != std::numeric_limits<time_t>::max() && last_time != 0)
+			if (result.is_loading)
 			{
+				txt.LoadString(IDS_STRING_EPG_LOADING);
+			}
+			else if (!result.epg.empty())
+			{
+				const time_t first_time = result.epg.begin()->second->time_start;
+				const time_t last_time = result.epg.rbegin()->second->time_end;
 				COleDateTime time_n(now);
 				txt.Format(IDS_STRING_ERR_EPG_NOT_FOUND,
 								  COleDateTime(first_time).Format(_T("%d.%m.%Y %H:%M:%S")).GetString(),
@@ -2343,7 +2293,7 @@ void CIPTVChannelEditorDlg::FillEPG(std::stop_token stop)
 			text = utils::utf16_to_utf8(txt.GetString()).c_str();
 
 		}
-		else if (epg_info.time_start != 0)
+		else if (const auto& epg_info = *result.current; epg_info.time_start != 0)
 		{
 			COleDateTime time_n(now);
 			COleDateTime time_s(epg_info.time_start - time_shift);
@@ -2374,25 +2324,127 @@ void CIPTVChannelEditorDlg::FillEPG(std::stop_token stop)
 	}
 }
 
-void CIPTVChannelEditorDlg::ParseJsonEpg(const int epg_idx)
+CIPTVChannelEditorDlg::EpgSearchResult CIPTVChannelEditorDlg::FindEpg(uri_stream* uri, time_t for_time)
+{
+	EpgSearchResult result;
+
+	const auto& sources = GetEpgSources();
+	const int selected = m_epgSourceIdx;
+	bool first = true;
+	for (size_t i = 0; i < sources.size(); ++i)
+	{
+		// zero - search in all sources
+		if (selected != 0 && (size_t)selected != i + 1) continue;
+
+		const auto& source = sources[i];
+		std::vector<std::wstring> ids;
+		if (source.is_xmltv)
+		{
+			bool is_loaded = false;
+			{
+				std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
+				const auto& pair = m_epg_cache.find(source.key);
+				is_loaded = pair != m_epg_cache.end() && pair->second.is_loaded;
+			}
+
+			if (!is_loaded)
+			{
+				// Parser can be started only from UI thread. Search will be repeated when parser finished
+				auto key = std::make_unique<std::wstring>(source.key);
+				if (PostMessage(WM_PARSE_XMLTV_SOURCE, 0, (LPARAM)key.get()))
+				{
+					key.release();
+				}
+				result.is_loading = true;
+				if (first)
+				{
+					result.source = source;
+				}
+				break;
+			}
+
+			for (const auto& id : { uri->get_epg_id(), uri->get_id(), uri->get_title() })
+			{
+				if (!id.empty())
+				{
+					ids.emplace_back(utils::wstring_tolower_l_copy(id));
+				}
+			}
+		}
+		else
+		{
+			const auto& epg_id = GetJsonEpgId(source, uri);
+			if (!epg_id.empty())
+			{
+				bool need_parse = false;
+				{
+					std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
+					need_parse = !m_epg_cache[source.key].epg.contains(epg_id);
+				}
+
+				if (need_parse)
+				{
+					ParseJsonEpg(source, epg_id, uri);
+				}
+				ids.emplace_back(epg_id);
+			}
+		}
+
+		if (first)
+		{
+			first = false;
+			result.source = source;
+			result.epg_id = ids.empty() ? L"" : ids.front();
+		}
+
+		std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
+		const auto& cache_pair = m_epg_cache.find(source.key);
+		if (cache_pair == m_epg_cache.end()) continue;
+
+		const auto& cache = cache_pair->second;
+		for (const auto& id : ids)
+		{
+			std::wstring epg_id = id;
+			if (source.is_xmltv)
+			{
+				if (const auto& pair = cache.aliases.find(id); pair != cache.aliases.end())
+				{
+					epg_id = pair->second;
+				}
+			}
+
+			const auto& it = cache.epg.find(epg_id);
+			if (it == cache.epg.end() || it->second.empty()) continue;
+
+			const auto& current = std::find_if(it->second.begin(), it->second.end(), [for_time](const auto& item)
+											   {
+												   return item.second->time_start <= for_time && for_time <= item.second->time_end;
+											   });
+
+			const bool found = current != it->second.end();
+			if (found || result.epg.empty())
+			{
+				result.source = source;
+				result.epg_id = epg_id;
+				result.epg = it->second;
+			}
+
+			if (found)
+			{
+				result.current = current->second;
+				return result;
+			}
+		}
+	}
+
+	return result;
+}
+
+void CIPTVChannelEditorDlg::ParseJsonEpg(const EpgSourceInfo& source, const std::wstring& epg_id, uri_stream* uri)
 {
 	JSON_ALL_TRY
 	{
-		const auto info = GetBaseInfo(m_lastTree, m_lastTree->GetSelectedItem());
-		const auto uri_stream = GetUriStream(info);
-		if (!uri_stream)
-		{
-			throw std::exception("No uri_stream");
-		}
-
-		UpdateExtToken(uri_stream);
-
-		const auto& epg_id = GetEpgId(uri_stream, epg_idx);
-
-		if (epg_id.empty())
-		{
-			throw std::exception("EPG ID not set");
-		}
+		UpdateExtToken(uri);
 
 		TemplateParams params
 		{
@@ -2401,125 +2453,21 @@ void CIPTVChannelEditorDlg::ParseJsonEpg(const int epg_idx)
 
 		utils::http_request req
 		{
-			.url = m_plugin->compile_epg_url(epg_idx, epg_id, time(nullptr), uri_stream, params),
 			.cache_ttl = GetConfig().get_chrono(true, REG_MAX_CACHE_TTL),
-			.user_agent = m_plugin->get_user_agent(),
-			.timeouts = GetConfig().GetTimeouts(),
 		};
 
-		const auto& epg_param = m_plugin->get_epg_parameter(epg_idx);
-		if (!epg_param.epg_auth.empty())
-		{
-			std::string api_token;
-			if (!m_plugin->get_api_token(params, api_token))
-			{
-				throw std::exception("Failed to get token");
-
-			}
-			const auto& token = utils::utf8_to_utf16(api_token);
-			if (!token.empty())
-			{
-				std::wstring header = utils::string_replace<wchar_t>(epg_param.get_epg_auth(), REPL_TOKEN, token);
-				req.request_headers.emplace_back(utils::utf16_to_utf8(header));
-			}
-		}
-
-		if (!utils::AsyncDownloadFile(req).get())
+		if (!m_plugin->download_json_epg(req, source.params, epg_id, time(nullptr), uri, params))
 		{
 			throw std::exception("Failed to download file");
 		}
 
 		LOG_PROTOCOL(std::format(L"Downloaded url: {}", req.url));
 
-		std::wstring time_format = utils::utf8_to_utf16(epg_param.epg_time_format);
-		// replace to "%d-%m-%Y %H:%M"
-		if (!time_format.empty())
-		{
-			utils::string_replace_inplace<wchar_t>(time_format, REPL_YEAR, L"%Y");
-			utils::string_replace_inplace<wchar_t>(time_format, REPL_MONTH, L"%m");
-			utils::string_replace_inplace<wchar_t>(time_format, REPL_DAY, L"%d");
-			utils::string_replace_inplace<wchar_t>(time_format, REPL_HOUR, L"%H");
-			utils::string_replace_inplace<wchar_t>(time_format, REPL_MIN, L"%M");
-		}
-
-		LOG_PROTOCOL("Parse data...");
-		bool added = false;
-		const auto& parsed_json = nlohmann::json::parse(req.body.str());
-
-		EpgStorageItem epg_map;
-
-		time_t prev_start = 0;
-		const auto& root = m_plugin->get_epg_root(epg_idx, parsed_json);
-		for (const auto& item : root.items())
-		{
-			const auto& val = item.value();
-
-			auto epg_info = std::make_shared<EpgInfo>();
-
-			if (time_format.empty())
-			{
-				epg_info->time_start = utils::get_json_number_value(epg_param.epg_start, val);
-			}
-			else
-			{
-				std::tm tm = {};
-				std::stringstream ss(utils::get_json_string(epg_param.epg_start, val));
-				ss >> std::get_time(&tm, utils::utf16_to_utf8(time_format).c_str());
-				epg_info->time_start = _mkgmtime(&tm); // parsed time assumed as UTC+00
-			}
-
-			epg_info->time_start -= 3600 * epg_param.epg_timezone; // subtract real EPG timezone offset
-
-			// Not valid time start or already added. Skip processing
-			if (epg_info->time_start == 0 || epg_map.find(epg_info->time_start) != epg_map.end()) continue;
-
-			if (epg_param.epg_end.empty())
-			{
-				if (prev_start != 0)
-				{
-					epg_map[prev_start]->time_end = epg_info->time_start;
-#ifdef _DEBUG
-					COleDateTime te(epg_info->time_start);
-					epg_map[prev_start]->end = std::format(L"{:04d}-{:02d}-{:02d} {:02d}:{:02d}",
-														   te.GetYear(), te.GetMonth(), te.GetDay(), te.GetHour(), te.GetMinute());
-#endif // _DEBUG
-				}
-				prev_start = epg_info->time_start;
-			}
-			else
-			{
-				epg_info->time_end = utils::get_json_number_value(epg_param.epg_end, val);
-			}
-
-			if (epg_param.epg_use_duration)
-			{
-				epg_info->time_end += epg_info->time_start;
-			}
-
-#ifdef _DEBUG
-			COleDateTime ts(epg_info->time_start);
-			COleDateTime te(epg_info->time_end);
-			epg_info->start = std::format(L"{:04d}-{:02d}-{:02d} {:02d}:{:02d}", ts.GetYear(), ts.GetMonth(), ts.GetDay(), ts.GetHour(), ts.GetMinute());
-			epg_info->end = std::format(L"{:04d}-{:02d}-{:02d} {:02d}:{:02d}", te.GetYear(), te.GetMonth(), te.GetDay(), te.GetHour(), te.GetMinute());
-#endif // _DEBUG
-
-			epg_info->name = std::move(utils::make_text_rtf_safe(utils::entityDecrypt(utils::get_json_string(epg_param.epg_name, val))));
-			epg_info->desc = std::move(utils::make_text_rtf_safe(utils::entityDecrypt(utils::get_json_string(epg_param.epg_desc, val))));
-			epg_info->img = utils::get_json_string(epg_param.epg_icon, val);
-
-			epg_map.emplace(epg_info->time_start, epg_info);
-			added = true;
-		}
-
-		if (epg_param.epg_end.empty() && prev_start != 0)
-		{
-			epg_map[prev_start]->time_end = epg_map[prev_start]->time_start + 3600; // fake end
-		}
-
-		if (added)
+		auto epg_map = m_plugin->parse_json_epg(source.params, nlohmann::json::parse(req.body.str()));
+		if (!epg_map.empty())
 		{
 			std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
-			m_epg_cache[epg_idx][epg_id] = std::move(epg_map);
+			m_epg_cache[source.key].epg[epg_id] = std::move(epg_map);
 		}
 		LOG_PROTOCOL("Parse data done.");
 	}
@@ -2531,33 +2479,67 @@ void CIPTVChannelEditorDlg::ParseJsonEpg(const int epg_idx)
 	JSON_FINAL_CATCH
 }
 
-std::wstring CIPTVChannelEditorDlg::GetEpgId(const uri_stream* uri, const int epg_idx)
+std::wstring CIPTVChannelEditorDlg::GetSourceEpgId(const EpgParameters& epg_param, const uri_stream* uri) const
 {
-	std::wstring epg_id = uri->get_epg_id(epg_idx);
-	if (epg_id.empty())
+	// the same type as in the channels list. ID can be changed by user
+	if (epg_param.epg_id_source == m_plugin->get_main_epg_id_source())
 	{
-		return epg_id;
+		return uri->get_epg_id();
 	}
 
-	const auto& epg_param = m_plugin->get_epg_parameter(epg_idx);
-	const auto& epg_url = epg_param.get_epg_url();
-	std::wstring channel_info_url;
-	utils::CrackedUrl cracked;
-	CrackUrl(epg_url, &cracked);
-	if (cracked.host == L"epg.proiptv.info" || cracked.host == L"epg.esalecrm.com" || cracked.host == L"epg.esalecrm.net")
+	switch (static_cast<epg_id_sources>(epg_param.epg_id_source))
 	{
-		bool need_load = false;
+		case epg_id_sources::enChannelId:
+			return uri->get_id();
+		case epg_id_sources::enChannelName:
+			return uri->get_title();
+		default:
+			break;
+	}
+
+	if (const auto& pair = m_playlistMap.find(uri->get_id()); pair != m_playlistMap.end() && !pair->second->get_tvg_id().empty())
+	{
+		return pair->second->get_tvg_id();
+	}
+
+	return uri->get_epg_id();
+}
+
+std::wstring CIPTVChannelEditorDlg::GetJsonEpgId(const EpgSourceInfo& source, const uri_stream* uri)
+{
+	auto epg_id = GetSourceEpgId(source.params, uri);
+
+	bool need_load = false;
+	{
+		std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
+		auto& cache = m_epg_cache[source.key];
+		need_load = !cache.is_loaded;
+		cache.is_loaded = true;
+	}
+
+	if (need_load)
+	{
+		// channels_info.json is placed in the same folder as EPG files, not all servers has it
+		TemplateParams params
 		{
-			std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
-			need_load = m_known_epg_ids.empty();
+			.creds = GetCurrentAccount()
+		};
+
+		EpgParameters folder_param = source.params;
+		const auto& epg_url = folder_param.get_epg_url();
+		const auto pos = epg_url.find(REPL_EPG_ID);
+		std::wstring info_url;
+		if (pos != std::wstring::npos && pos != 0 && epg_url[pos - 1] == L'/' && epg_url.find(L'?') > pos)
+		{
+			folder_param.set_epg_url(epg_url.substr(0, pos));
+			info_url = m_plugin->compile_epg_url(folder_param, L"", time(nullptr), uri, params);
 		}
 
-		if (need_load)
+		if (!info_url.empty() && info_url.find(L'{') == std::wstring::npos)
 		{
-			std::filesystem::path file_path(cracked.path);
 			utils::http_request req
 			{
-				.url = std::format(L"{}://{}{}/channels_info.json", cracked.scheme, cracked.host, file_path.parent_path().wstring()),
+				.url = info_url + L"channels_info.json",
 				.cache_ttl = GetConfig().get_chrono(true, REG_MAX_CACHE_TTL),
 				.user_agent = m_plugin->get_user_agent(),
 				.timeouts = GetConfig().GetTimeouts(),
@@ -2567,18 +2549,17 @@ std::wstring CIPTVChannelEditorDlg::GetEpgId(const uri_stream* uri, const int ep
 			{
 				LOG_PROTOCOL("Failed to get channels info");
 			}
-			else
+			else if (const auto& parsed_json = nlohmann::json::parse(req.body.str(), nullptr, false); parsed_json.is_object())
 			{
 				JSON_ALL_TRY
 				{
-					const auto& parsed_json = nlohmann::json::parse(req.body.str());
-
-					std::set<std::wstring> known_ids;
+					EpgAliases known_ids;
 					if (parsed_json.contains("epg_id"))
 					{
 						for (const auto& item : parsed_json["epg_id"].items())
 						{
-							known_ids.emplace(utils::get_json_wstring("", item.value()));
+							const auto& id = utils::get_json_wstring("", item.value());
+							known_ids.emplace(utils::wstring_tolower_l_copy(id), id);
 						}
 					}
 
@@ -2587,13 +2568,14 @@ std::wstring CIPTVChannelEditorDlg::GetEpgId(const uri_stream* uri, const int ep
 					{
 						for (const auto& item : parsed_json["epg_aliases"].items())
 						{
-							aliases.emplace(utils::utf8_to_utf16(item.key()), utils::get_json_wstring("", item.value()));
+							aliases.emplace(utils::wstring_tolower_l_copy(utils::utf8_to_utf16(item.key())), utils::get_json_wstring("", item.value()));
 						}
 					}
 
 					std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
-					m_known_epg_ids.merge(known_ids);
-					m_json_epg_aliases.merge(aliases);
+					auto& cache = m_epg_cache[source.key];
+					cache.known_ids = std::move(known_ids);
+					cache.aliases = std::move(aliases);
 				}
 				JSON_ALL_CATCH
 			}
@@ -2601,36 +2583,49 @@ std::wstring CIPTVChannelEditorDlg::GetEpgId(const uri_stream* uri, const int ep
 	}
 
 	std::shared_lock<std::shared_mutex> lk(m_mxEpgCache);
-	if (!m_known_epg_ids.empty() && m_known_epg_ids.find(epg_id) == m_known_epg_ids.end())
+	const auto& pair = m_epg_cache.find(source.key);
+	if (pair == m_epg_cache.end() || pair->second.known_ids.empty())
 	{
-		const auto& lower_case = utils::wstring_tolower_l_copy(uri->get_title());
-		const auto& mapped = m_json_epg_aliases.find(lower_case);
-		if (mapped != m_json_epg_aliases.end() && !mapped->second.empty())
-		{
-			epg_id = mapped->second;
-		}
+		return epg_id;
 	}
 
-	return epg_id;
+	// the same search as in the plugin: ID, alias of ID, alias of the title
+	const auto& known_ids = pair->second.known_ids;
+	const auto& aliases = pair->second.aliases;
+	const auto& lower_id = utils::wstring_tolower_l_copy(epg_id);
+	if (const auto& it = known_ids.find(lower_id); it != known_ids.end())
+	{
+		return it->second;
+	}
+
+	for (const auto& name : { lower_id, utils::wstring_tolower_l_copy(uri->get_title()) })
+	{
+		const auto& mapped = aliases.find(name);
+		if (name.empty() || mapped == aliases.end()) continue;
+
+		const auto& it = known_ids.find(utils::wstring_tolower_l_copy(mapped->second));
+		return it != known_ids.end() ? it->second : L"";
+	}
+
+	// server has no EPG for this channel
+	return {};
 }
 
-void CIPTVChannelEditorDlg::ClearCache()
+void CIPTVChannelEditorDlg::ClearCache(bool clear_sources /*= false*/)
 {
-	m_xmltv_sources.clear();
-
 	std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
-	m_xml_epg_aliases.clear();
-	m_json_epg_aliases.clear();
-	m_known_epg_ids.clear();
-	for (auto& item : m_epg_cache)
+	m_epg_cache.clear();
+	m_parsing_source.clear();
+	if (clear_sources)
 	{
-		item.clear();
+		m_epg_sources.clear();
+		m_epgSourceIdx = 0;
 	}
-
 }
 
-void CIPTVChannelEditorDlg::DownloadAndParseXmltvEpg(std::stop_token stop, std::wstring url)
+void CIPTVChannelEditorDlg::DownloadAndParseXmltvEpg(std::stop_token stop, EpgSourceInfo source)
 {
+	const auto& url = source.url;
 	auto url_n = utils::utf16_to_utf8(url);
 	utils::http_request req
 	{
@@ -2876,24 +2871,21 @@ void CIPTVChannelEditorDlg::DownloadAndParseXmltvEpg(std::stop_token stop, std::
 
 		if (added)
 		{
-			epg_map[L"file already parsed"] = std::map<time_t, std::shared_ptr<EpgInfo>>();
+			std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
+			// check under lock: cache may be cleared by UI thread after stop request
+			if (stop.stop_requested())
 			{
-				std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
-				// check under lock: cache may be cleared by UI thread after stop request
-				if (stop.stop_requested())
-				{
-					throw std::exception("Stop requested");
-				}
-
-				m_xml_epg_aliases = std::move(xml_aliases);
-				m_epg_cache[2] = std::move(epg_map);
+				throw std::exception("Stop requested");
 			}
 
-			// do not hold cache lock while talking to UI thread
-			TriggerEpg();
-			info.type = utils::ProgressType::Finalizing;
-			ProgressCallbackXmltvParse(info);
+			auto& cache = m_epg_cache[source.key];
+			cache.aliases = std::move(xml_aliases);
+			cache.epg = std::move(epg_map);
 		}
+
+		// do not hold cache lock while talking to UI thread
+		info.type = utils::ProgressType::Finalizing;
+		ProgressCallbackXmltvParse(info);
 	}
 	catch (rapidxml::parse_error& ex)
 	{
@@ -2907,17 +2899,16 @@ void CIPTVChannelEditorDlg::DownloadAndParseXmltvEpg(std::stop_token stop, std::
 	{
 		LOG_PROTOCOL("Unknown exception");
 	}
-}
 
-int CIPTVChannelEditorDlg::GetEpgIdx()
-{
-	int epg_idx = GetCheckedRadioButton(IDC_RADIO_EPG1, IDC_RADIO_EPG3) - IDC_RADIO_EPG1;
-	if (epg_idx < FIRST_EPG || epg_idx > XMLTV_EPG)
 	{
-		epg_idx = FIRST_EPG;
+		// broken or unavailable source is not requested again until sources changed
+		std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
+		if (stop.stop_requested()) return;
+
+		m_epg_cache[source.key].is_loaded = true;
 	}
 
-	return epg_idx;
+	TriggerEpg();
 }
 
 std::shared_ptr<ChannelInfo> CIPTVChannelEditorDlg::FindChannel(HTREEITEM hItem) const
@@ -3082,7 +3073,7 @@ bool CIPTVChannelEditorDlg::LoadChannels()
 	{
 		auto category = std::make_shared<ChannelCategory>(image_path);
 		category->ParseNode(cat_node);
-		if (list_version < CHANNELS_LIST_VERSION)
+		if (list_version < 9)
 		{
 			auto& url = category->get_icon_uri();
 			if (url.is_local())
@@ -3714,8 +3705,7 @@ void CIPTVChannelEditorDlg::UpdateControlsForItem(HTREEITEM hSelected /*= nullpt
 		}
 		else if (IsCategory(hSelected))
 		{
-			m_epgID1.Empty();
-			m_epgID2.Empty();
+			m_epgID.Empty();
 			m_isArchive = 0;
 			m_isAdult = 0;
 			m_isLocked = 0;
@@ -3735,31 +3725,21 @@ void CIPTVChannelEditorDlg::UpdateControlsForItem(HTREEITEM hSelected /*= nullpt
 	bool bSameCategory = IsSelectedInTheSameCategory();
 	bool hasProbe = !GetConfig().get_string(true, REG_FFPROBE).empty();
 
-	int epg_idx = GetEpgIdx();
-
-	bool firstEpg = (epg_idx == FIRST_EPG || epg_idx == XMLTV_EPG);
 	m_wndBtnCustomUrl.EnableWindow(single);
 	m_wndArchive.EnableWindow(state != 0);
 	m_wndAdult.EnableWindow(state != 0);
-	m_wndBtnViewEPG.EnableWindow(single && (firstEpg ? !m_epgID1.IsEmpty() : !m_epgID2.IsEmpty()));
+	m_wndBtnViewEPG.EnableWindow(single && m_wndEpgSource.GetCount() > 1);
 	m_wndStreamID.EnableWindow(single && !m_streamID.IsEmpty());
 	m_wndTimeShift.EnableWindow(state);
 	m_wndSpinTimeShift.EnableWindow(state);
 	m_wndTimeShiftMins.EnableWindow(state);
 	m_wndSpinTimeShiftMins.EnableWindow(state);
 	m_wndSearch.EnableWindow(TRUE);
-	m_wndEpg1.EnableWindow(single);
-	m_wndEpg2.EnableWindow(single && !m_plugin->get_epg_parameter(1).epg_url.empty());
-	m_wndEpg3.EnableWindow((m_xmltvEpgSource != -1 && m_xmltvEpgSource < (int)m_xmltv_sources.size()) ? !m_xmltv_sources[m_xmltvEpgSource].empty() : FALSE);
-
 	m_wndArchiveDays.SetReadOnly((state == 0) || (m_isArchive == 0));
 	m_wndArchiveDays.SetTextColor(single && (changed_flag & MOD_ARCHIVE) ? m_colorChanged : m_normal);
 
-	m_wndEpgID1.SetTextColor(single && (changed_flag & MOD_EPG1) ? m_colorChanged : m_normal);
-	m_wndEpgID1.SetReadOnly(!single);
-
-	m_wndEpgID2.SetTextColor(single && (changed_flag & MOD_EPG2) ? m_colorChanged : m_normal);
-	m_wndEpgID2.SetReadOnly(!single || m_plugin->get_epg_parameter(1).epg_url.empty());
+	m_wndEpgID.SetTextColor(single && (changed_flag & MOD_EPG) ? m_colorChanged : m_normal);
+	m_wndEpgID.SetReadOnly(!single);
 
 	m_wndIconUrl.SetTextColor(single && (changed_flag & MOD_ICON) ? m_colorChanged : m_normal);
 
@@ -4080,7 +4060,7 @@ void CIPTVChannelEditorDlg::OnBnClickedCheckHighlighStream()
 	UpdatePlaylistTreeColors();
 }
 
-void CIPTVChannelEditorDlg::OnEnChangeEditEpg1ID()
+void CIPTVChannelEditorDlg::OnEnChangeEditEpgID()
 {
 	UpdateData(TRUE);
 
@@ -4090,24 +4070,9 @@ void CIPTVChannelEditorDlg::OnEnChangeEditEpg1ID()
 		const auto& channel = FindChannel(hSelected);
 		if (channel)
 		{
-			channel->set_epg_id(0, m_epgID1.GetString());
+			channel->set_epg_id(m_epgID.GetString());
 			UpdateChannelsTreeColors(m_wndChannelsTree.GetParentItem(hSelected));
 			UpdatePlaylistTreeColors();
-			set_allow_save();
-		}
-	}
-}
-
-void CIPTVChannelEditorDlg::OnEnChangeEditEpg2ID()
-{
-	UpdateData(TRUE);
-
-	if (m_wndChannelsTree.GetSelectedCount() == 1)
-	{
-		const auto& channel = FindChannel(m_wndChannelsTree.GetSelectedItem());
-		if (channel)
-		{
-			channel->set_epg_id(1, m_epgID2.GetString());
 			set_allow_save();
 		}
 	}
@@ -4359,18 +4324,10 @@ void CIPTVChannelEditorDlg::OnBnClickedButtonViewEpg()
 	auto uri_stream = GetUriStream(info);
 	if (uri_stream)
 	{
-		int epg_idx = GetEpgIdx();
-
 		CEpgListDlg dlg(this);
 
-		dlg.m_epg_aliases = (epg_idx == XMLTV_EPG) ? &m_xml_epg_aliases : &m_json_epg_aliases;
 		dlg.m_params.creds = GetCurrentAccount();
 		dlg.m_params.streamSubtype = (StreamType)m_wndStreamType.GetItemData(m_wndStreamType.GetCurSel());
-
-		if (m_xmltvEpgSource >= 0 && m_xmltvEpgSource < (int)m_xmltv_sources.size())
-		{
-			dlg.m_xmltv_source = m_xmltv_sources[m_xmltvEpgSource];
-		}
 
 		UpdateExtToken(uri_stream);
 		UpdateVars(uri_stream);
@@ -4378,13 +4335,6 @@ void CIPTVChannelEditorDlg::OnBnClickedButtonViewEpg()
 
 		dlg.DoModal();
 	}
-}
-
-void CIPTVChannelEditorDlg::OnBnClickedButtonEpg()
-{
-	GetConfig().set_int(false, REG_EPG_ID_IDX, GetCheckedRadioButton(IDC_RADIO_EPG1, IDC_RADIO_EPG3) - IDC_RADIO_EPG1);
-
-	TriggerEpg();
 }
 
 void CIPTVChannelEditorDlg::OnBnClickedButtonUpdateChanged()
@@ -5114,6 +5064,8 @@ void CIPTVChannelEditorDlg::OnMakeAll()
 
 	CWaitCursor cur;
 	bool success = true;
+	PackBatchInfo batch;
+	std::wstring skipped;
 	int i = 0;
 	m_wndProgress.ShowWindow(SW_SHOW);
 	m_wndProgressInfo.ShowWindow(SW_SHOW);
@@ -5128,7 +5080,12 @@ void CIPTVChannelEditorDlg::OnMakeAll()
 		m_wndProgressInfo.SetWindowText(plugin->get_title().c_str());
 		m_wndProgress.SetPos(++i);
 
-		if (!theApp.PackPlugin(pair.first, false, m_wndMakeWebUpdate.GetCheck()))
+		const auto result = theApp.PackPlugin(pair.first, false, m_wndMakeWebUpdate.GetCheck(), L"", false, false, &batch);
+		if (result == PackResult::enSkipped)
+		{
+			skipped += plugin->get_title() + L"\n";
+		}
+		else if (result == PackResult::enFailed)
 		{
 			success = false;
 			const auto& msg = load_string_resource_fmt(IDS_STRING_ERR_FAILED_PACK_PLUGIN, plugin->get_title());
@@ -5139,7 +5096,9 @@ void CIPTVChannelEditorDlg::OnMakeAll()
 	m_wndProgress.ShowWindow(SW_HIDE);
 	m_wndProgressInfo.ShowWindow(SW_HIDE);
 
-	if (success)
+	if (!skipped.empty())
+		AfxMessageBox(load_string_resource_fmt(IDS_STRING_INFO_PLUGINS_SKIPPED, skipped).c_str(), MB_ICONINFORMATION | MB_OK);
+	else if (success)
 		AfxMessageBox(IDS_STRING_INFO_CREATE_ALL_SUCCESS, MB_OK);
 }
 
@@ -5182,6 +5141,8 @@ void CIPTVChannelEditorDlg::OnMakeAllAccounts()
 	m_wndProgress.SetRange32(0, (int)m_all_credentials.size());
 	m_wndProgress.SetPos(0);
 	bool success = true;
+	PackBatchInfo batch;
+	std::wstring skipped;
 	int i = 0;
 	for (const auto& cred : m_all_credentials)
 	{
@@ -5190,7 +5151,12 @@ void CIPTVChannelEditorDlg::OnMakeAllAccounts()
 		const auto& title = std::format(L"#{:d}", i);
 		m_wndProgressInfo.SetWindowText(title.c_str());
 
-		if (!theApp.PackPlugin(m_plugin_type, false, m_wndMakeWebUpdate.GetCheck()))
+		const auto result = theApp.PackPlugin(m_plugin_type, false, m_wndMakeWebUpdate.GetCheck(), L"", false, false, &batch);
+		if (result == PackResult::enSkipped)
+		{
+			skipped += title + L"\n";
+		}
+		else if (result == PackResult::enFailed)
 		{
 			success = false;
 			const auto& msg = load_string_resource_fmt(IDS_STRING_ERR_FAILED_PACK_PLUGIN, title);
@@ -5202,7 +5168,9 @@ void CIPTVChannelEditorDlg::OnMakeAllAccounts()
 	m_wndProgress.ShowWindow(SW_HIDE);
 	m_wndProgressInfo.ShowWindow(SW_HIDE);
 
-	if (success)
+	if (!skipped.empty())
+		AfxMessageBox(load_string_resource_fmt(IDS_STRING_INFO_PLUGINS_SKIPPED, skipped).c_str(), MB_ICONINFORMATION | MB_OK);
+	else if (success)
 		AfxMessageBox(IDS_STRING_INFO_CREATE_ALL_SUCCESS, MB_OK);
 }
 
@@ -5235,6 +5203,12 @@ void CIPTVChannelEditorDlg::OnBnClickedButtonStop()
 {
 	m_evtStop.SetEvent();
 	StopXmltvParseThread();
+	if (!m_parsing_source.empty())
+	{
+		// do not start again when next channel is selected
+		std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
+		m_epg_cache[m_parsing_source].is_loaded = true;
+	}
 }
 
 void CIPTVChannelEditorDlg::OnUpdateButtonSearchNext(CCmdUI* pCmdUI)
@@ -5401,7 +5375,7 @@ void CIPTVChannelEditorDlg::OnBnClickedExportM3U()
 			m3u_tags m3uTags = (found != m_playlistMap.end()) ? found->second->get_m3u_entry().get_tags_map() : empty_tags_map;
 
 			os << "#EXTINF:-1";
-			os << " tvg-id=\"" << utils::utf16_to_utf8(channel->get_epg_id(0)) << "\"";
+			os << " tvg-id=\"" << utils::utf16_to_utf8(channel->get_epg_id()) << "\"";
 			os << " group-title=\"" << utils::utf16_to_utf8(value.category->get_title()) << "\"";
 
 			if (!channel->get_icon_uri().is_local())
@@ -6528,8 +6502,7 @@ bool CIPTVChannelEditorDlg::AddChannel(const std::shared_ptr<PlaylistEntry>& ent
 	BOOL bCmpTitle = (flags & CMP_FLAG_TITLE) ? TRUE : FALSE;
 	BOOL bCmpIcon = (flags & CMP_FLAG_ICON) ? TRUE : FALSE;
 	BOOL bCmpArchive = (flags & CMP_FLAG_ARCHIVE) ? TRUE : FALSE;
-	BOOL bCmpEpg1 = (flags & CMP_FLAG_EPG1) ? TRUE : FALSE;
-	BOOL bCmpEpg2 = (flags & CMP_FLAG_EPG2) ? TRUE : FALSE;
+	BOOL bCmpEpg = (flags & CMP_FLAG_EPG) ? TRUE : FALSE;
 
 	// Is title changed?
 	if (bCmpTitle && channel->get_title() != entry->get_title())
@@ -6545,15 +6518,9 @@ bool CIPTVChannelEditorDlg::AddChannel(const std::shared_ptr<PlaylistEntry>& ent
 	}
 
 	// is tvg_id changed?
-	if (bCmpEpg1 && !entry->get_epg_id(0).empty() && channel->get_epg_id(0) != entry->get_epg_id(0))
+	if (bCmpEpg && !entry->get_epg_id().empty() && channel->get_epg_id() != entry->get_epg_id())
 	{
-		channel->set_epg_id(0, entry->get_epg_id(0));
-		needCheckExisting = true;
-	}
-
-	if (bCmpEpg2 && !m_plugin->get_epg_parameter(1).epg_url.empty() && !entry->get_epg_id(1).empty() && channel->get_epg_id(1) != entry->get_epg_id(1))
-	{
-		channel->set_epg_id(1, entry->get_epg_id(1));
+		channel->set_epg_id(entry->get_epg_id());
 		needCheckExisting = true;
 	}
 
@@ -6777,12 +6744,7 @@ void CIPTVChannelEditorDlg::OnTvnChannelsGetInfoTip(NMHDR* pNMHDR, LRESULT* pRes
 		m_toolTipText.Format(IDS_STRING_FMT_CHANNELS_TOOLTIP1,
 							 uri_stream->get_title().c_str(),
 							 ch_id.empty() ? load_string_resource(IDS_STRING_CUSTOM).c_str() : ch_id.c_str(),
-							 uri_stream->get_epg_id(0).c_str());
-
-		if (!uri_stream->get_epg_id(1).empty())
-		{
-			m_toolTipText.AppendFormat(IDS_STRING_FMT_CHANNELS_TOOLTIP2, uri_stream->get_epg_id(1).c_str());
-		}
+							 uri_stream->get_epg_id().c_str());
 
 		m_toolTipText.AppendFormat(IDS_STRING_FMT_CHANNELS_TOOLTIP3,
 								   uri_stream->get_archive_days(),
@@ -6806,7 +6768,7 @@ void CIPTVChannelEditorDlg::OnTvnPlaylistGetInfoTip(NMHDR* pNMHDR, LRESULT* pRes
 		m_toolTipText.Format(IDS_STRING_FMT_PLAYLIST_TOOLTIPS,
 							 entry->get_title().c_str(),
 							 entry->get_id().empty() ? load_string_resource(IDS_STRING_CUSTOM).c_str() : entry->get_id().c_str(),
-							 entry->get_epg_id(0).c_str(),
+							 entry->get_epg_id().c_str(),
 							 entry->get_archive_days(),
 							 load_string_resource(entry->get_adult() ? IDS_STRING_YES : IDS_STRING_NO).c_str(),
 							 link.c_str()
@@ -6894,15 +6856,11 @@ void CIPTVChannelEditorDlg::OnBnClickedButtonEditConfig()
 	auto pDlgCfgTV = std::make_unique<CPluginConfigPageTV>();
 	pDlgCfgTV->m_psp.dwFlags &= ~PSP_HASHELP;
 
-	auto pDlgCfgEPG = std::make_unique<CPluginConfigPageEPG>();
-	pDlgCfgEPG->m_psp.dwFlags &= ~PSP_HASHELP;
-
 	auto pDlgCfgVOD = std::make_unique<CPluginConfigPageVOD>();
 	pDlgCfgVOD->m_psp.dwFlags &= ~PSP_HASHELP;
 
 	pSheet->AddPage(pDlgCfg.get());
 	pSheet->AddPage(pDlgCfgTV.get());
-	pSheet->AddPage(pDlgCfgEPG.get());
 	pSheet->AddPage(pDlgCfgVOD.get());
 
 	if (IDOK == pSheet->DoModal())
@@ -7065,29 +7023,72 @@ void CIPTVChannelEditorDlg::OnBnClickedButtonAddXmltvSource()
 		nlohmann::json data = params;
 		GetConfig().set_string(false, REG_CUSTOM_XMLTV_SOURCE, utils::utf8_to_utf16(nlohmann::to_string(data)));
 		GetConfig().SaveSettings();
-		FillXmlSources();
-		UpdateControlsForItem();
-		StartXmltvParseThread();
+		ResetEpgSources();
 	}
 }
 
-void CIPTVChannelEditorDlg::OnCbnSelchangeComboCustomXmltvEpg()
+void CIPTVChannelEditorDlg::OnBnClickedButtonJsonSources()
 {
-	UpdateData(TRUE);
+	const auto& account = GetCurrentAccount();
+	auto info = GetBaseInfo(m_lastTree, m_lastTree ? m_lastTree->GetSelectedItem() : nullptr);
+	auto uri = GetUriStream(info);
+
+	CEpgSourcesDlg dlg(this);
+	dlg.m_plugin = m_plugin;
+	if (const int sel = m_wndStreamType.GetCurSel(); sel != CB_ERR)
+	{
+		dlg.m_stream_type = (StreamType)m_wndStreamType.GetItemData(sel);
+	}
+	dlg.m_account = account;
+	dlg.m_uri = uri;
+	if (uri)
+	{
+		UpdateExtToken(uri);
+		UpdateVars(uri);
+		dlg.m_get_epg_id = [this, uri](const EpgParameters& param) { return GetSourceEpgId(param, uri); };
+	}
+
+	if (dlg.DoModal() != IDOK) return;
+
+	if (dlg.m_config_changed)
+	{
+		m_plugin->get_epg_parameters() = dlg.m_config_params;
+		m_plugin->save_plugin_parameters(account->get_config(), m_plugin->get_internal_name());
+	}
+
+	m_plugin->set_epg_source_list(dlg.m_sources);
+	GetConfig().SaveSettings();
+	ResetEpgSources();
+}
+
+void CIPTVChannelEditorDlg::OnCbnSelchangeComboEpgSource()
+{
+	const auto& sources = GetEpgSources();
+	int idx = m_wndEpgSource.GetCurSel();
+	if (idx < 0 || idx > (int)sources.size())
+	{
+		idx = 0;
+	}
 
 	// previous source parser must not write to the cache after it cleared
 	StopXmltvParseThread();
 	JoinPumpingSentMessages(m_threadParseXml);
+	m_parsing_source.clear();
 
+	const auto& key = idx ? sources[idx - 1].key : std::wstring();
 	{
+		// parsed XMLTV files uses a lot of memory
 		std::unique_lock<std::shared_mutex> lk(m_mxEpgCache);
-		m_epg_cache[XMLTV_EPG].clear();
-		m_xml_epg_aliases.clear();
+		for (const auto& source : sources)
+		{
+			if (source.is_xmltv && source.key != key)
+			{
+				m_epg_cache.erase(source.key);
+			}
+		}
+		m_epgSourceIdx = idx;
 	}
 
-	GetConfig().set_int(false, REG_EPG_SOURCE_IDX, m_xmltvEpgSource);
-
-	CWaitCursor cur;
-	StartXmltvParseThread();
+	GetConfig().set_string(false, REG_EPG_SOURCE, key);
 	TriggerEpg();
 }

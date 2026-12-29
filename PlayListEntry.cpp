@@ -234,7 +234,8 @@ void PlaylistEntry::search_epg(const m3u_tags& tags)
 	{
 		if (const auto& pair = tags.find(tag); pair != tags.end() && !pair->second.empty())
 		{
-			set_epg_id(0, utils::utf8_to_utf16(pair->second));
+			set_epg_id(utils::utf8_to_utf16(pair->second));
+			tvg_id = get_epg_id();
 			break;
 		}
 	}

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="654">
+<project id="32B8BF7E-F9DA-487C-B6FF-DABDDB1AB822" created="20211012T165442Z" lastmodified="20261216T155009Z" version="1.0.1086" reviewcount="0" stringid="731">
   <lang id="ru"/>
   <node class="TVisualCppSource" name="x64\Release Unicode\IPTVChannelEditor.exe" fullpath="D:\Works\Development\IPTVChannelEditor\x64\Release Unicode\IPTVChannelEditor.exe" original="en-US" lastmodified="20261216T155009Z" encoding="windows-1252" platforms="[ptWin64]" hassignatureread="1">
     <node class="TWindowsBinaryFolder" name="&quot;AFX_DIALOG_LAYOUT&quot;" resname="AFX_DIALOG_LAYOUT" excluded="1"/>
@@ -671,7 +671,6 @@ Pavel Abakanov (sharky72)</prev>
         <item name="STATIC_3" type="LTEXT" id="-1">
           <row id="Text" changed="20260510T154438Z" si="89">
             <value>Download timeout</value>
-            <prev>Max cache time in hours</prev>
             <lang id="ru" time="20260510T154528Z">Таймаут скачивания</lang>
           </row>
           <row id="X">138</row>
@@ -762,22 +761,12 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">10</row>
         </item>
         <item name="1112" type="AUTOCHECKBOX" id="1112">
-          <row id="Text" si="86">
-            <value>First EPG</value>
-            <lang id="ru">Первичный EPG</lang>
+          <row id="Text" changed="20261228T094635Z" si="86">
+            <value>EPG ID</value>
+            <lang id="ru" time="20261228T100000Z">EPG ID</lang>
           </row>
           <row id="X">99</row>
           <row id="Y">143</row>
-          <row id="CX">71</row>
-          <row id="CY">10</row>
-        </item>
-        <item name="1113" type="AUTOCHECKBOX" id="1113">
-          <row id="Text" si="87">
-            <value>Second EPG</value>
-            <lang id="ru">Вторичный EPG</lang>
-          </row>
-          <row id="X">99</row>
-          <row id="Y">157</row>
           <row id="CX">71</row>
           <row id="CY">10</row>
         </item>
@@ -814,7 +803,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">8</row>
         </item>
         <data>
-          AQD//wAAAAAAAAAAyADIgBkAAAAAAFYBsQAAAAAATQBhAGkAbgAAAAgAkAEAAU0AUwAgAFMAaABlAGwAbAAgAEQAbABnAAAAAAAA
+          AQD//wAAAAAAAAAAyADIgBgAAAAAAFYBsQAAAAAATQBhAGkAbgAAAAgAkAEAAU0AUwAgAFMAaABlAGwAbAAgAEQAbABnAAAAAAAA
           AAAAAAAAAAJQBwA/AEkACAD///////+CAEwAYQBuAGcAdQBhAGcAZQAAAAAAAAAAAAAAAAADACFQBwBKAFEAHgBRBAAA//+FAAAA
           AAAAAAAAAAAAAAAAAlAHAAcAggAIAP///////4IATQBhAHgAIABzAHQAcgBlAGEAbQAgAHQAaAByAGUAYQBkAHMAAAAAAAAAAAAA
           AAAAgACBUAcAEwATAAwAPwQAAP//gQAAAAAAAAAAAAAAAAAiAABQGQASAAsADgBABAAAbQBzAGMAdABsAHMAXwB1AHAAZABvAHcA
@@ -830,10 +819,10 @@ Pavel Abakanov (sharky72)</prev>
           AG4AdgBlAHIAdAAgAGQAdQBwAGwAaQBjAGEAdABlAGQAIABjAGgAYQBuAG4AZQBsAHMAAAAAAAAAAAAAAAAAAAAHAABQBwCBAEoB
           KwD///////+AAFUAcABkAGEAdABlACAAYwBoAGEAbgBnAGUAcwAAAAAAAAAAAAAAAAADAAFQEACPAEcACgBWBAAA//+AAFQAaQB0
           AGwAZQAAAAAAAAAAAAAAAAAAAAMAAVAQAJ0ARwAKAFcEAAD//4AASQBjAG8AbgAAAAAAAAAAAAAAAAADAAFQYwCPAEcACgBYBAAA
-          //+AAEYAaQByAHMAdAAgAEUAUABHAAAAAAAAAAAAAAAAAAAAAwABUGMAnQBHAAoAWQQAAP//gABTAGUAYwBvAG4AZAAgAEUAUABH
-          AAAAAAAAAAAAAAAAAAMAAVDKAI8ARgAKAFoEAAD//4AAQQByAGMAaABpAHYAZQAAAAAAAAAAAAAAAAAAAIAAgVCKABMAEwAMAFIE
-          AAD//4EAAAAAAAAAAAAAAAAAIgAAUJwAEgALAA4AUwQAAG0AcwBjAHQAbABzAF8AdQBwAGQAbwB3AG4AMwAyAAAAAAAAAAAAAAAA
-          AAAAAAACUIoABwBmAAgA////////ggBNAGEAeAAgAGMAYQBjAGgAZQAgAHQAaQBtAGUAIABpAG4AIABoAG8AdQByAHMAAAAAAA==
+          //+AAEUAUABHACAASQBEAAAAAAAAAAAAAAAAAAMAAVDKAI8ARgAKAFoEAAD//4AAQQByAGMAaABpAHYAZQAAAAAAAAAAAAAAAAAA
+          AIAAgVCKABMAEwAMAFIEAAD//4EAAAAAAAAAAAAAAAAAIgAAUJwAEgALAA4AUwQAAG0AcwBjAHQAbABzAF8AdQBwAGQAbwB3AG4A
+          MwAyAAAAAAAAAAAAAAAAAAAAAAACUIoABwBmAAgA////////ggBNAGEAeAAgAGMAYQBjAGgAZQAgAHQAaQBtAGUAIABpAG4AIABo
+          AG8AdQByAHMAAAAAAA==
         </data>
       </node>
       <node class="TWindowsDialogNode" name="110" type="DIALOGEX" resid="110" langid="1033" extended="1">
@@ -1156,57 +1145,53 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">71</row>
           <row id="CY">30</row>
         </item>
-        <item name="1101" type="AUTORADIOBUTTON" id="1101">
-          <row id="Text" si="115">
-            <value>First EPG ID</value>
-            <lang id="ru">Основной EPG</lang>
+        <item name="STATIC_3" type="LTEXT" id="-1">
+          <row id="Text" changed="20261228T094635Z" si="726">
+            <value>EPG ID</value>
+            <lang id="ru" time="20261228T100000Z">EPG ID</lang>
           </row>
           <row id="X">177</row>
-          <row id="Y">150</row>
-          <row id="CX">70</row>
-          <row id="CY">10</row>
-        </item>
-        <item name="1102" type="AUTORADIOBUTTON" id="1102">
-          <row id="Text" si="116">
-            <value>Second EPG ID</value>
-            <lang id="ru">Вторичный EPG</lang>
-          </row>
-          <row id="X">253</row>
-          <row id="Y">150</row>
-          <row id="CX">70</row>
-          <row id="CY">10</row>
-        </item>
-        <item name="1103" type="AUTORADIOBUTTON" id="1103">
-          <row id="Text" si="117" locked="1">XMLTV</row>
-          <row id="X">328</row>
-          <row id="Y">150</row>
-          <row id="CX">38</row>
-          <row id="CY">10</row>
-        </item>
-        <item name="1009" type="PUSHBUTTON" id="1009">
-          <row id="Text" si="118" locked="1">+</row>
-          <row id="X">393</row>
-          <row id="Y">147</row>
-          <row id="CX">16</row>
-          <row id="CY">15</row>
+          <row id="Y">152</row>
+          <row id="CX">66</row>
+          <row id="CY">8</row>
         </item>
         <item name="1043" type="EDITTEXT" id="1043">
           <row id="X">176</row>
-          <row id="Y">164</row>
-          <row id="CX">66</row>
+          <row id="Y">163</row>
+          <row id="CX">70</row>
           <row id="CY">12</row>
         </item>
-        <item name="1054" type="EDITTEXT" id="1054">
-          <row id="X">253</row>
-          <row id="Y">164</row>
-          <row id="CX">66</row>
-          <row id="CY">12</row>
+        <item name="STATIC_4" type="LTEXT" id="-1">
+          <row id="Text" changed="20261228T094635Z" si="727">
+            <value>EPG source</value>
+            <lang id="ru" time="20261228T100000Z">Источник EPG</lang>
+          </row>
+          <row id="X">250</row>
+          <row id="Y">152</row>
+          <row id="CX">80</row>
+          <row id="CY">8</row>
         </item>
         <item name="1201" type="COMBOBOX" id="1201">
-          <row id="X">328</row>
-          <row id="Y">164</row>
-          <row id="CX">80</row>
+          <row id="X">250</row>
+          <row id="Y">163</row>
+          <row id="CX">82</row>
           <row id="CY">30</row>
+        </item>
+        <item name="1353" type="PUSHBUTTON" created="20261228T094635Z" id="1353">
+          <row id="Text" si="655" locked="1">JSON</row>
+          <row id="X">335</row>
+          <row id="Y">162</row>
+          <row id="CX">36</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1009" type="PUSHBUTTON" id="1009">
+          <row id="Text" changed="20261228T094635Z" si="118" locked="1">
+            <value>XMLTV</value>
+          </row>
+          <row id="X">373</row>
+          <row id="Y">162</row>
+          <row id="CX">36</row>
+          <row id="CY">14</row>
         </item>
         <item name="1219" type="AUTOCHECKBOX" id="1219">
           <row id="Text" si="119">
@@ -1263,7 +1248,6 @@ Pavel Abakanov (sharky72)</prev>
         <item name="1177" type="AUTOCHECKBOX" id="1177">
           <row id="Text" si="123">
             <value>Highlight stream</value>
-            <prev>Highight stream</prev>
             <lang id="ru" time="20251026T162757Z">Подсветка потока</lang>
           </row>
           <row id="X">174</row>
@@ -1289,7 +1273,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">72</row>
           <row id="CY">30</row>
         </item>
-        <item name="STATIC_3" type="LTEXT" id="-1">
+        <item name="STATIC_5" type="LTEXT" id="-1">
           <row id="Text" si="124">
             <value>Play Stream Type</value>
             <lang id="ru">Тип потока</lang>
@@ -1391,7 +1375,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">73</row>
           <row id="CY">19</row>
         </item>
-        <item name="STATIC_4" type="LTEXT" id="-1">
+        <item name="STATIC_6" type="LTEXT" id="-1">
           <row id="Text" si="133">
             <value>Icons source</value>
             <lang id="ru" time="20211012T233441Z">Источник иконок</lang>
@@ -1492,7 +1476,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">161</row>
           <row id="CY">12</row>
         </item>
-        <item name="STATIC_5" type="LTEXT" id="-1">
+        <item name="STATIC_7" type="LTEXT" id="-1">
           <row id="Text" si="141">
             <value>ID:</value>
             <lang id="ru" time="20211012T172846Z">№:</lang>
@@ -1509,7 +1493,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">52</row>
           <row id="CY">8</row>
         </item>
-        <item name="STATIC_6" type="LTEXT" id="-1">
+        <item name="STATIC_8" type="LTEXT" id="-1">
           <row id="Text" si="143" locked="1">EPG:</row>
           <row id="X">419</row>
           <row id="Y">344</row>
@@ -1565,7 +1549,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">74</row>
           <row id="CY">19</row>
         </item>
-        <item name="STATIC_7" type="LTEXT" id="-1">
+        <item name="STATIC_9" type="LTEXT" created="20261228T094635Z" id="-1">
           <row id="Text" si="148">
             <value>Plugin Channels List</value>
             <lang id="ru" time="20230425T235431Z">Список каналов плагина</lang>
@@ -1575,7 +1559,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">158</row>
           <row id="CY">8</row>
         </item>
-        <item name="STATIC_8" type="LTEXT" id="-1">
+        <item name="STATIC_10" type="LTEXT" created="20261228T094635Z" id="-1">
           <row id="Text" si="149">
             <value>Provider Playlist</value>
             <lang id="ru" time="20230425T235420Z">Плейлист провайдера</lang>
@@ -1593,7 +1577,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">15</row>
         </item>
         <data>
-          AQD//wAAAAAAAAQASADPkF8AAAAAAEkCmAEAAAAASQBQAFQAVgAgAEMAaABhAG4AbgBlAGwAIABFAGQAaQB0AG8AcgAAAAgAAAAA
+          AQD//wAAAAAAAAQASADPkF4AAAAAAEkCmAEAAAAASQBQAFQAVgAgAEMAaABhAG4AbgBlAGwAIABFAGQAaQB0AG8AcgAAAAgAAAAA
           AU0AUwAgAFMAaABlAGwAbAAgAEQAbABnAAAAAAAAAAAAAAAAAC8IkVAEAFsAoQDUADUEAABTAHkAcwBUAHIAZQBlAFYAaQBlAHcA
           MwAyAAAAAAAAAAAAAAAAAAAAAAACUAQABwC0AA4AMwQAAP//ggBJAFAAVABWACAAQwBoAGEAbgBuAGUAbAAgAEUAZABpAHQAbwBy
           AAAAAAAAAAAAAAAAAAAAAAACUEMAGQBgAAgAKAQAAP//ggBmAG8AcgAgAEQAVQBOAEUAIABIAEQAIABQAGwAYQB5AGUAcgBzAAAA
@@ -1619,40 +1603,40 @@ Pavel Abakanov (sharky72)</prev>
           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
-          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
+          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
+          AEAAEAAPABIEAAD//4AAfgAAAAAA
         </data>
       </node>
       <node class="TWindowsDialogNode" name="112" type="DIALOGEX" resid="112" langid="1033" extended="1">
@@ -1900,16 +1884,6 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">120</row>
           <row id="CY">10</row>
         </item>
-        <item name="1351" type="AUTOCHECKBOX" created="20261226T200000Z" id="1351">
-          <row id="Text" si="640">
-            <value>Legacy plugin</value>
-            <lang id="ru" time="20261226T200000Z">Старый плагин</lang>
-          </row>
-          <row id="X">129</row>
-          <row id="Y">70</row>
-          <row id="CX">75</row>
-          <row id="CY">10</row>
-        </item>
         <item name="1133" type="PUSHBUTTON" id="1133">
           <row id="Text" si="166">
             <value>Add</value>
@@ -2081,12 +2055,6 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CX">133</row>
           <row id="CY">10</row>
         </item>
-        <item name="1218" type="EDITTEXT" id="1218">
-          <row id="X">7</row>
-          <row id="Y">193</row>
-          <row id="CX">135</row>
-          <row id="CY">12</row>
-        </item>
         <item name="1174" type="AUTOCHECKBOX" id="1174">
           <row id="Text" si="178">
             <value>Custom plugin file name</value>
@@ -2094,8 +2062,24 @@ Pavel Abakanov (sharky72)</prev>
           </row>
           <row id="X">147</row>
           <row id="Y">181</row>
-          <row id="CX">138</row>
+          <row id="CX">140</row>
           <row id="CY">10</row>
+        </item>
+        <item name="1351" type="AUTOCHECKBOX" created="20261226T200000Z" id="1351">
+          <row id="Text" si="640">
+            <value>Legacy plugin</value>
+            <lang id="ru" time="20261226T200000Z">Старый плагин</lang>
+          </row>
+          <row id="X">289</row>
+          <row id="Y">181</row>
+          <row id="CX">75</row>
+          <row id="CY">10</row>
+        </item>
+        <item name="1218" type="EDITTEXT" id="1218">
+          <row id="X">7</row>
+          <row id="Y">193</row>
+          <row id="CX">135</row>
+          <row id="CY">12</row>
         </item>
         <item name="STATIC_1" type="LTEXT" id="-1">
           <row id="Text" si="179" locked="1">dune_plugin_</row>
@@ -2275,7 +2259,7 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">8</row>
         </item>
         <data>
-          AQD//wAAAAAAAAAASADEgDEAAAAAABsCTgEAAAAAQQBjAGMAbwB1AG4AdAAgAEkAbgBmAG8AAAAIAJABAAFNAFMAIABTAGgAZQBs
+          AQD//wAAAAAAAAAASADEgDIAAAAAABsCTgEAAAAAQQBjAGMAbwB1AG4AdAAgAEkAbgBmAG8AAAAIAJABAAFNAFMAIABTAGgAZQBs
           AGwAIABEAGwAZwAAAAAAAAAAAAAAAAABUAcAAgCdAAoAdQQAAE0AZgBjAEwAaQBuAGsAAABQAHIAbwB2AGkAZABlAHIAAAAAAAAA
           AAAAAAAAjYiBUAcADwANAjQAbAQAAFMAeQBzAEwAaQBzAHQAVgBpAGUAdwAzADIAAAAAAAAAAAAAAAAAAAADAAFQBwBGAHgACgBI
           BAAA//+AAEUAbQBiAGUAZAAgAGkAbgB0AG8AIAB0AGgAZQAgAHAAbAB1AGcAaQBuAAAAAAAAAAAAAAAAAAAAAAABUAcAUgA7AA8A
@@ -2291,26 +2275,27 @@ Pavel Abakanov (sharky72)</prev>
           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
-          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
+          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
         </data>
       </node>
       <node class="TWindowsDialogNode" name="132" type="DIALOGEX" resid="132" langid="1033" extended="1">
@@ -2869,16 +2854,31 @@ Pavel Abakanov (sharky72)</prev>
           </row>
           <row id="X">89</row>
           <row id="Y">99</row>
-          <row id="CX">73</row>
+          <row id="CX">57</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1358" type="PUSHBUTTON" created="20261228T094635Z" id="1358">
+          <row id="Text" si="658" locked="1">▲</row>
+          <row id="X">150</row>
+          <row id="Y">99</row>
+          <row id="CX">16</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1359" type="PUSHBUTTON" created="20261228T094635Z" id="1359">
+          <row id="Text" si="659" locked="1">▼</row>
+          <row id="X">168</row>
+          <row id="Y">99</row>
+          <row id="CX">16</row>
           <row id="CY">14</row>
         </item>
         <data>
-          AQD//wAAAAAAAAAAyADAgAcAAAAAAL8AjwAAAAAARgBpAGwAbAAgAHAAYQByAGEAbQBlAHQAZQByAHMAAAAIAJABAAFNAFMAIABT
+          AQD//wAAAAAAAAAAyADAgAkAAAAAAL8AjwAAAAAARgBpAGwAbAAgAHAAYQByAGEAbQBlAHQAZQByAHMAAAAIAJABAAFNAFMAIABT
           AGgAZQBsAGwAIABEAGwAZwAAAAAAAAAAAAAAAAABAAFQKwB6ADIADgABAAAA//+AAE8ASwAAAAAAAAAAAAAAAAAAAAFQYQB6ADIA
           DgACAAAA//+AAEMAYQBuAGMAZQBsAAAAAAAAAAAAAAAAAI2KgVAHAAcAsQBbAEQEAABTAHkAcwBMAGkAcwB0AFYAaQBlAHcAMwAy
           AAAAAAAAAAAAAAAAAAAAAAABUAcAYwAQAA4AbQQAAP//gAArAAAAAAAAAAAAAAAAAAAAAAABUBgAYwAQAA4AbgQAAP//gAAtAAAA
-          AAAAAAAAAAAAAAAAAAABUCoAYwAsAA4AbwQAAP//gABDAG8AcAB5AAAAAAAAAAAAAAAAAAAAAVBZAGMASQAOAHAEAAD//4AARgBy
-          AG8AbQAgAHAAbABhAHkAbABpAHMAdAAAAAAA
+          AAAAAAAAAAAAAAAAAAABUCoAYwAsAA4AbwQAAP//gABDAG8AcAB5AAAAAAAAAAAAAAAAAAAAAVBZAGMAOQAOAHAEAAD//4AARgBy
+          AG8AbQAgAHAAbABhAHkAbABpAHMAdAAAAAAAAAAAAAAAAAAAAAAAAVCWAGMAEAAOAE4FAAD//4AAsiUAAAAAAAAAAAAAAAAAAAAA
+          AVCoAGMAEAAOAE8FAAD//4AAvCUAAAAA
         </data>
       </node>
       <node class="TWindowsDialogNode" name="136" type="DIALOGEX" resid="136" langid="1033" extended="1">
@@ -3145,406 +3145,6 @@ Pavel Abakanov (sharky72)</prev>
           AHYAZQAgAFQAZQBtAHAAbABhAHQAZQAAAAAAAAAAAAAAAAAAAIAAgVAHALAAawEMAKQEAAD//4EAAAAAAAAAAAAAAAAAAAACUAcA
           wAC7AAgA////////ggBDAHUAcwB0AG8AbQAgAFMAdAByAGUAYQBtACAAQQByAGMAaABpAHYAZQAgAFQAZQBtAHAAbABhAHQAZQAA
           AAAAAAAAAAAAAACAAIFQBwDLAGsBDAC1BAAA//+BAAAAAAA=
-        </data>
-      </node>
-      <node class="TWindowsDialogNode" name="137" type="DIALOGEX" resid="137" langid="1033" extended="1">
-        <font id="Font" name="MS Shell Dlg" size="8"/>
-        <row id="Text" si="253" locked="1">
-          <value>EPG</value>
-          <lang id="ru" time="20221126T021509Z">EPG</lang>
-        </row>
-        <row id="X">0</row>
-        <row id="Y">0</row>
-        <row id="CX">377</row>
-        <row id="CY">246</row>
-        <item name="STATIC_0" type="LTEXT" id="-1">
-          <row id="Text" si="254">
-            <value>EPG Type</value>
-            <lang id="ru" time="20221126T021811Z">Тип EPG</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">7</row>
-          <row id="CX">60</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1196" type="COMBOBOX" id="1196">
-          <row id="X">7</row>
-          <row id="Y">18</row>
-          <row id="CX">63</row>
-          <row id="CY">30</row>
-        </item>
-        <item name="STATIC_1" type="LTEXT" id="-1">
-          <row id="Text" si="255">
-            <value>EPG ID Source</value>
-            <lang id="ru" time="20241013T152148Z">Источник EPG ID</lang>
-          </row>
-          <row id="X">75</row>
-          <row id="Y">7</row>
-          <row id="CX">77</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1228" type="COMBOBOX" id="1228">
-          <row id="X">75</row>
-          <row id="Y">18</row>
-          <row id="CX">97</row>
-          <row id="CY">30</row>
-        </item>
-        <item name="STATIC_2" type="LTEXT" id="-1">
-          <row id="Text" si="256">
-            <value>EPG Domain</value>
-            <lang id="ru" time="20230531T235348Z">Домен EPG</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">32</row>
-          <row id="CX">116</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1063" type="EDITTEXT" id="1063">
-          <row id="X">7</row>
-          <row id="Y">43</row>
-          <row id="CX">117</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_3" type="LTEXT" id="-1">
-          <row id="Text" si="257">
-            <value>EPG Authorization</value>
-            <lang id="ru" time="20240923T005301Z">Авторизация для EPG</lang>
-          </row>
-          <row id="X">129</row>
-          <row id="Y">32</row>
-          <row id="CX">116</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1064" type="EDITTEXT" id="1064">
-          <row id="X">129</row>
-          <row id="Y">43</row>
-          <row id="CX">175</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_4" type="LTEXT" id="-1">
-          <row id="Text" si="258">
-            <value>EPG source (URL or template)</value>
-            <lang id="ru" time="20230531T235403Z">Источник EPG (ссылка или шаблон)</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">58</row>
-          <row id="CX">175</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1130" type="EDITTEXT" id="1130">
-          <row id="X">7</row>
-          <row id="Y">69</row>
-          <row id="CX">247</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="1247" type="AUTOCHECKBOX" id="1247">
-          <row id="Text" si="259" locked="1">&lt;></row>
-          <row id="X">256</row>
-          <row id="Y">68</row>
-          <row id="CX">15</row>
-          <row id="CY">13</row>
-        </item>
-        <item name="STATIC_5" type="LTEXT" id="-1">
-          <row id="Text" si="260" locked="1">{DATE}</row>
-          <row id="X">272</row>
-          <row id="Y">58</row>
-          <row id="CX">98</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1056" type="EDITTEXT" id="1056">
-          <row id="X">272</row>
-          <row id="Y">69</row>
-          <row id="CX">98</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_6" type="LTEXT" id="-1">
-          <row id="Text" si="261">
-            <value>Test EPG Url</value>
-            <lang id="ru" time="20221204T131734Z">Тест ссылки EPG</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">88</row>
-          <row id="CX">42</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="STATIC" type="CONTROL" id="-1">
-          <row id="X">53</row>
-          <row id="Y">92</row>
-          <row id="CX">316</row>
-          <row id="CY">1</row>
-        </item>
-        <item name="STATIC_7" type="LTEXT" id="-1">
-          <row id="Text" si="262" locked="1">{EPG_ID}</row>
-          <row id="X">7</row>
-          <row id="Y">98</row>
-          <row id="CX">39</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1065" type="EDITTEXT" id="1065">
-          <row id="X">7</row>
-          <row id="Y">109</row>
-          <row id="CX">66</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_8" type="LTEXT" id="-1">
-          <row id="Text" si="263" locked="1">{TOKEN}</row>
-          <row id="X">79</row>
-          <row id="Y">98</row>
-          <row id="CX">35</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1060" type="EDITTEXT" id="1060">
-          <row id="X">79</row>
-          <row id="Y">109</row>
-          <row id="CX">83</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_9" type="LTEXT" id="-1">
-          <row id="Text" si="264" locked="1">{ID}</row>
-          <row id="X">168</row>
-          <row id="Y">98</row>
-          <row id="CX">39</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1059" type="EDITTEXT" id="1059">
-          <row id="X">168</row>
-          <row id="Y">109</row>
-          <row id="CX">83</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_10" type="LTEXT" id="-1">
-          <row id="Text" si="265" locked="1">{DATE}</row>
-          <row id="X">7</row>
-          <row id="Y">124</row>
-          <row id="CX">61</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1199" type="CONTROL" id="1199">
-          <row id="X">7</row>
-          <row id="Y">135</row>
-          <row id="CX">66</row>
-          <row id="CY">15</row>
-        </item>
-        <item name="STATIC_11" type="LTEXT" id="-1">
-          <row id="Text" si="266" locked="1">{TIMESTAMP}</row>
-          <row id="X">79</row>
-          <row id="Y">124</row>
-          <row id="CX">59</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1061" type="EDITTEXT" id="1061">
-          <row id="X">79</row>
-          <row id="Y">136</row>
-          <row id="CX">83</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_12" type="LTEXT" id="-1">
-          <row id="Text" si="267" locked="1">{DUNE_IP}</row>
-          <row id="X">168</row>
-          <row id="Y">125</row>
-          <row id="CX">35</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1062" type="EDITTEXT" id="1062">
-          <row id="X">168</row>
-          <row id="Y">136</row>
-          <row id="CX">83</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="1197" type="PUSHBUTTON" id="1197">
-          <row id="Text" si="268">
-            <value>Test</value>
-            <lang id="ru">Тест</lang>
-          </row>
-          <row id="X">303</row>
-          <row id="Y">108</row>
-          <row id="CX">51</row>
-          <row id="CY">14</row>
-        </item>
-        <item name="STATIC_13" type="LTEXT" id="-1">
-          <row id="Text" si="269">
-            <value>JSON Parse</value>
-            <lang id="ru">Парсер JSON</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">153</row>
-          <row id="CX">42</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="STATIC_#1" type="CONTROL" id="-1">
-          <row id="X">53</row>
-          <row id="Y">158</row>
-          <row id="CX">315</row>
-          <row id="CY">1</row>
-        </item>
-        <item name="STATIC_14" type="LTEXT" id="-1">
-          <row id="Text" si="270">
-            <value>Parsing preset</value>
-            <lang id="ru" time="20230605T195532Z">Предустановка парсера</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">164</row>
-          <row id="CX">109</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1198" type="COMBOBOX" id="1198">
-          <row id="X">7</row>
-          <row id="Y">175</row>
-          <row id="CX">76</row>
-          <row id="CY">30</row>
-        </item>
-        <item name="STATIC_15" type="LTEXT" id="-1">
-          <row id="Text" si="271">
-            <value>EPG Root</value>
-            <lang id="ru" time="20221126T021859Z">Корневая нода EPG</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">191</row>
-          <row id="CX">77</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1051" type="EDITTEXT" id="1051">
-          <row id="X">7</row>
-          <row id="Y">200</row>
-          <row id="CX">77</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_16" type="LTEXT" id="-1">
-          <row id="Text" si="272">
-            <value>EPG Name</value>
-            <lang id="ru" time="20221126T021925Z">EPG заголовок</lang>
-          </row>
-          <row id="X">89</row>
-          <row id="Y">191</row>
-          <row id="CX">57</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1052" type="EDITTEXT" id="1052">
-          <row id="X">89</row>
-          <row id="Y">200</row>
-          <row id="CX">77</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_17" type="LTEXT" id="-1">
-          <row id="Text" si="273">
-            <value>EPG Description</value>
-            <lang id="ru" time="20221126T021941Z">EPG описание</lang>
-          </row>
-          <row id="X">171</row>
-          <row id="Y">191</row>
-          <row id="CX">61</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1053" type="EDITTEXT" id="1053">
-          <row id="X">171</row>
-          <row id="Y">200</row>
-          <row id="CX">77</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_18" type="LTEXT" id="-1">
-          <row id="Text" si="274">
-            <value>EPG Timezone (UTC+)</value>
-            <lang id="ru" time="20221126T022050Z">EPG часовой пояс (UTC+)</lang>
-          </row>
-          <row id="X">255</row>
-          <row id="Y">189</row>
-          <row id="CX">99</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1058" type="EDITTEXT" id="1058">
-          <row id="X">255</row>
-          <row id="Y">200</row>
-          <row id="CX">28</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_19" type="LTEXT" id="-1">
-          <row id="Text" si="275">
-            <value>EPG Start</value>
-            <lang id="ru" time="20221126T021953Z">EPG начало</lang>
-          </row>
-          <row id="X">7</row>
-          <row id="Y">216</row>
-          <row id="CX">57</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1054" type="EDITTEXT" id="1054">
-          <row id="X">7</row>
-          <row id="Y">227</row>
-          <row id="CX">77</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="STATIC_20" type="LTEXT" id="-1">
-          <row id="Text" si="276">
-            <value>EPG End</value>
-            <lang id="ru" time="20221126T021935Z">EPG конец</lang>
-          </row>
-          <row id="X">89</row>
-          <row id="Y">216</row>
-          <row id="CX">57</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1055" type="EDITTEXT" id="1055">
-          <row id="X">89</row>
-          <row id="Y">227</row>
-          <row id="CX">77</row>
-          <row id="CY">12</row>
-        </item>
-        <item name="1219" type="AUTOCHECKBOX" id="1219">
-          <row id="Text" si="277">
-            <value>Use duration</value>
-            <lang id="ru">Исп. длительность</lang>
-          </row>
-          <row id="X">171</row>
-          <row id="Y">228</row>
-          <row id="CX">82</row>
-          <row id="CY">10</row>
-        </item>
-        <item name="STATIC_21" type="LTEXT" id="-1">
-          <row id="Text" si="278">
-            <value>EPG Start Format</value>
-            <lang id="ru" time="20221126T022008Z">EPG формат начала</lang>
-          </row>
-          <row id="X">255</row>
-          <row id="Y">215</row>
-          <row id="CX">99</row>
-          <row id="CY">8</row>
-        </item>
-        <item name="1057" type="EDITTEXT" id="1057">
-          <row id="X">255</row>
-          <row id="Y">227</row>
-          <row id="CX">107</row>
-          <row id="CY">12</row>
-        </item>
-        <data>
-          AQD//wAAAACAAAAASADMgC8AAAAAAHkB9gAAAAAARQBQAEcAAAAIAJABAAFNAFMAIABTAGgAZQBsAGwAIABEAGwAZwAAAAAAAAAA
-          AAAAAAAAAAJQBwAHADwACAD///////+CAEUAUABHACAAVAB5AHAAZQAAAAAAAAAAAAAAAAADACFQBwASAD8AHgCsBAAA//+FAAAA
-          AAAAAAAAAAAAAAAAAlBLAAcATQAIAP///////4IARQBQAEcAIABJAEQAIABTAG8AdQByAGMAZQAAAAAAAAAAAAAAAAAAAAMAIVBL
-          ABIAYQAeAMwEAAD//4UAAAAAAAAAAAAAAAAAAAACUAcAIAB0AAgA////////ggBFAFAARwAgAEQAbwBtAGEAaQBuAAAAAAAAAAAA
-          AAAAAIAAgVAHACsAdQAMACcEAAD//4EAAAAAAAAAAAAAAAAAAAACUIEAIAB0AAgA////////ggBFAFAARwAgAEEAdQB0AGgAbwBy
-          AGkAegBhAHQAaQBvAG4AAAAAAAAAAAAAAAAAAACAAIFQgQArAK8ADAAoBAAA//+BAAAAAAAAAAAAAAAAAAAAAlAHADoArwAIAP//
-          /////4IARQBQAEcAIABzAG8AdQByAGMAZQAgACgAVQBSAEwAIABvAHIAIAB0AGUAbQBwAGwAYQB0AGUAKQAAAAAAAAAAAAAAAACA
-          AIFQBwBFAPcADABqBAAA//+BAAAAAAAAAAAAAAAAAAMQAVAAAUQADwANAN8EAAD//4AAPAA+AAAAAAAAAAAAAAAAAAAAAlAQAToA
-          YgAIAP///////4IAewBEAEEAVABFAH0AAAAAAAAAAAAAAAAAgACBUBABRQBiAAwAIAQAAP//gQAAAAAAAAAAAAAAAAAAAAJQBwBY
-          ACoACAD///////+CAFQAZQBzAHQAIABFAFAARwAgAFUAcgBsAAAAAAAAAAAAAAAAABAAAFA1AFwAPAEBAP///////4IAAAAAAAAA
-          AAAAAAAAAAACUAcAYgAnAAgA////////ggB7AEUAUABHAF8ASQBEAH0AAAAAAAAAAAAAAAAAgACBUAcAbQBCAAwAKQQAAP//gQAA
-          AAAAAAAAAAAAAAAAAAJQTwBiACMACAD///////+CAHsAVABPAEsARQBOAH0AAAAAAAAAAAAAAAAAAACAAIFQTwBtAFMADAAkBAAA
-          //+BAAAAAAAAAAAAAAAAAAAAAlCoAGIAJwAIAP///////4IAewBJAEQAfQAAAAAAAAAAAAAAAACAAIFQqABtAFMADAAjBAAA//+B
-          AAAAAAAAAAAAAAAAAAAAAlAHAHwAPQAIAP///////4IAewBEAEEAVABFAH0AAAAAAAAAAAAAAAAAIQABUAcAhwBCAA8ArwQAAFMA
-          eQBzAEQAYQB0AGUAVABpAG0AZQBQAGkAYwBrADMAMgAAAAAAAAAAAAAAAAAAAAAAAlBPAHwAOwAIAP///////4IAewBUAEkATQBF
-          AFMAVABBAE0AUAB9AAAAAAAAAAAAAAAAAAAAgCCBUE8AiABTAAwAJQQAAP//gQAAAAAAAAAAAAAAAAAAAAJQqAB9ACMACAD/////
-          //+CAHsARABVAE4ARQBfAEkAUAB9AAAAAAAAAAAAAAAAAAAAgACBUKgAiABTAAwAJgQAAP//gQAAAAAAAAAAAAAAAAAAAAFQLwFs
-          ADMADgCtBAAA//+AAFQAZQBzAHQAAAAAAAAAAAAAAAAAAAACUAcAmQAqAAgA////////ggBKAFMATwBOACAAUABhAHIAcwBlAAAA
-          AAAAAAAAAAAAABAAAFA1AJ4AOwEBAP///////4IAAAAAAAAAAAAAAAAAAAACUAcApABtAAgA////////ggBQAGEAcgBzAGkAbgBn
-          ACAAcAByAGUAcwBlAHQAAAAAAAAAAAAAAAAAAwAhUAcArwBMAB4ArgQAAP//hQAAAAAAAAAAAAAAAAAAAAJQBwC/AE0ACAD/////
-          //+CAEUAUABHACAAUgBvAG8AdAAAAAAAAAAAAAAAAACAAIFQBwDIAE0ADAAbBAAA//+BAAAAAAAAAAAAAAAAAAAAAlBZAL8AOQAI
-          AP///////4IARQBQAEcAIABOAGEAbQBlAAAAAAAAAAAAAAAAAIAAgVBZAMgATQAMABwEAAD//4EAAAAAAAAAAAAAAAAAAAACUKsA
-          vwA9AAgA////////ggBFAFAARwAgAEQAZQBzAGMAcgBpAHAAdABpAG8AbgAAAAAAAAAAAAAAAAAAAIAAgVCrAMgATQAMAB0EAAD/
-          /4EAAAAAAAAAAAAAAAAAAAACUP8AvQBjAAgA////////ggBFAFAARwAgAFQAaQBtAGUAegBvAG4AZQAgACgAVQBUAEMAKwApAAAA
-          AAAAAAAAAAAAAAAAgACBUP8AyAAcAAwAIgQAAP//gQAAAAAAAAAAAAAAAAAAAAJQBwDYADkACAD///////+CAEUAUABHACAAUwB0
-          AGEAcgB0AAAAAAAAAAAAAAAAAAAAgACBUAcA4wBNAAwAHgQAAP//gQAAAAAAAAAAAAAAAAAAAAJQWQDYADkACAD///////+CAEUA
-          UABHACAARQBuAGQAAAAAAAAAAAAAAAAAAACAAIFQWQDjAE0ADAAfBAAA//+BAAAAAAAAAAAAAAAAAAMAAVCrAOQAUgAKAMMEAAD/
-          /4AAVQBzAGUAIABkAHUAcgBhAHQAaQBvAG4AAAAAAAAAAAAAAAAAAAACUP8A1wBjAAgA////////ggBFAFAARwAgAFMAdABhAHIA
-          dAAgAEYAbwByAG0AYQB0AAAAAAAAAAAAAAAAAIAAgVD/AOMAawAMACEEAAD//4EAAAAAAA==
         </data>
       </node>
       <node class="TWindowsDialogNode" name="138" type="DIALOGEX" resid="138" langid="1033" extended="1">
@@ -4040,6 +3640,625 @@ Pavel Abakanov (sharky72)</prev>
           <row id="CY">14</row>
         </item>
       </node>
+      <node class="TWindowsDialogNode" name="652" type="DIALOGEX" resid="652" langid="1033" created="20261228T094635Z" extended="1">
+        <font id="Font" name="MS Shell Dlg" size="8"/>
+        <row id="Text" si="660">
+          <value>JSON EPG sources</value>
+          <lang id="ru" time="20261228T100000Z">JSON источники EPG</lang>
+        </row>
+        <row id="X">0</row>
+        <row id="Y">0</row>
+        <row id="CX">377</row>
+        <row id="CY">166</row>
+        <item name="STATIC_0" type="LTEXT" id="-1">
+          <row id="Text" si="661">
+            <value>Sources are used in the order of the list</value>
+            <lang id="ru" time="20261228T100000Z">Источники используются в порядке списка</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">7</row>
+          <row id="CX">363</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1357" type="CONTROL" id="1357">
+          <row id="X">7</row>
+          <row id="Y">18</row>
+          <row id="CX">295</row>
+          <row id="CY">119</row>
+        </item>
+        <item name="1133" type="PUSHBUTTON" id="1133">
+          <row id="Text" si="662">
+            <value>Add</value>
+            <lang id="ru" time="20261228T100000Z">Добавить</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">18</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1360" type="PUSHBUTTON" id="1360">
+          <row id="Text" si="663">
+            <value>Edit</value>
+            <lang id="ru" time="20261228T100000Z">Изменить</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">34</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1135" type="PUSHBUTTON" id="1135">
+          <row id="Text" si="664">
+            <value>Copy</value>
+            <lang id="ru" time="20261228T100000Z">Копировать</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">50</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1134" type="PUSHBUTTON" id="1134">
+          <row id="Text" si="665">
+            <value>Remove</value>
+            <lang id="ru" or="3" time="20220320T143420Z">Удалить</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">66</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1358" type="PUSHBUTTON" id="1358">
+          <row id="Text" si="666">
+            <value>Up</value>
+            <lang id="ru" time="20261228T100000Z">Вверх</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">86</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1359" type="PUSHBUTTON" id="1359">
+          <row id="Text" si="667">
+            <value>Down</value>
+            <lang id="ru" time="20261228T100000Z">Вниз</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">102</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1197" type="PUSHBUTTON" id="1197">
+          <row id="Text" si="668">
+            <value>Test</value>
+            <lang id="ru" or="3">Тест</lang>
+          </row>
+          <row id="X">308</row>
+          <row id="Y">122</row>
+          <row id="CX">62</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1" type="DEFPUSHBUTTON" id="1">
+          <row id="Text" si="669">
+            <value>OK</value>
+            <lang id="ru" or="3">OK</lang>
+          </row>
+          <row id="X">266</row>
+          <row id="Y">145</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="2" type="PUSHBUTTON" id="2">
+          <row id="Text" si="670">
+            <value>Cancel</value>
+            <lang id="ru" or="3">Отмена</lang>
+          </row>
+          <row id="X">320</row>
+          <row id="Y">145</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <data>
+          AQD//wAAAAAAAAAAyADIgAsAAAAAAHkBpgAAAAAASgBTAE8ATgAgAEUAUABHACAAcwBvAHUAcgBjAGUAcwAAAAgAkAEAAU0AUwAg
+          AFMAaABlAGwAbAAgAEQAbABnAAAAAAAAAAAAAAAAAAJQBwAHAGsBCAD///////+CAFMAbwB1AHIAYwBlAHMAIABhAHIAZQAgAHUA
+          cwBlAGQAIABpAG4AIAB0AGgAZQAgAG8AcgBkAGUAcgAgAG8AZgAgAHQAaABlACAAbABpAHMAdAAAAAAAAAAAAAAAAAAAAA2IgVAH
+          ABIAJwF3AE0FAABTAHkAcwBMAGkAcwB0AFYAaQBlAHcAMwAyAAAAAAAAAAAAAAAAAAAAAAABUDQBEgA+AA4AbQQAAP//gABBAGQA
+          ZAAuAC4ALgAAAAAAAAAAAAAAAAAAAAFQNAEiAD4ADgBQBQAA//+AAEUAZABpAHQALgAuAC4AAAAAAAAAAAAAAAAAAAAAAAFQNAEy
+          AD4ADgBvBAAA//+AAEMAbwBwAHkALgAuAC4AAAAAAAAAAAAAAAAAAAAAAAFQNAFCAD4ADgBuBAAA//+AAFIAZQBtAG8AdgBlAAAA
+          AAAAAAAAAAAAAAAAAVA0AVYAPgAOAE4FAAD//4AAVQBwAAAAAAAAAAAAAAAAAAAAAVA0AWYAPgAOAE8FAAD//4AARABvAHcAbgAA
+          AAAAAAAAAAAAAAAAAAFQNAF6AD4ADgCtBAAA//+AAFQAZQBzAHQAAAAAAAAAAAAAAAAAAQABUAoBkQAyAA4AAQAAAP//gABPAEsA
+          AAAAAAAAAAAAAAAAAAABUEABkQAyAA4AAgAAAP//gABDAGEAbgBjAGUAbAAAAAAA
+        </data>
+      </node>
+      <node class="TWindowsDialogNode" name="653" type="DIALOGEX" resid="653" langid="1033" created="20261228T094635Z" extended="1">
+        <font id="Font" name="MS Shell Dlg" size="8"/>
+        <row id="Text" si="671">
+          <value>JSON EPG source</value>
+          <lang id="ru" time="20261228T100000Z">JSON источник EPG</lang>
+        </row>
+        <row id="X">0</row>
+        <row id="Y">0</row>
+        <row id="CX">377</row>
+        <row id="CY">232</row>
+        <item name="STATIC_0" type="LTEXT" id="-1">
+          <row id="Text" si="672">
+            <value>Name</value>
+            <lang id="ru" or="3" time="20221001T005446Z">Имя</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">7</row>
+          <row id="CX">117</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1354" type="EDITTEXT" id="1354">
+          <row id="X">7</row>
+          <row id="Y">17</row>
+          <row id="CX">150</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_1" type="LTEXT" id="-1">
+          <row id="Text" si="673">
+            <value>EPG ID Source</value>
+            <lang id="ru" or="3" time="20241013T152148Z">Источник EPG ID</lang>
+          </row>
+          <row id="X">163</row>
+          <row id="Y">7</row>
+          <row id="CX">100</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1228" type="COMBOBOX" id="1228">
+          <row id="X">163</row>
+          <row id="Y">17</row>
+          <row id="CX">103</row>
+          <row id="CY">30</row>
+        </item>
+        <item name="STATIC_2" type="LTEXT" id="-1">
+          <row id="Text" si="674" locked="1">{PROVIDER}</row>
+          <row id="X">272</row>
+          <row id="Y">7</row>
+          <row id="CX">98</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1355" type="EDITTEXT" id="1355">
+          <row id="X">272</row>
+          <row id="Y">17</row>
+          <row id="CX">98</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_3" type="LTEXT" id="-1">
+          <row id="Text" si="675">
+            <value>EPG source (URL or template)</value>
+            <lang id="ru" or="3" time="20230531T235403Z">Источник EPG (ссылка или шаблон)</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">33</row>
+          <row id="CX">175</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1130" type="EDITTEXT" id="1130">
+          <row id="X">7</row>
+          <row id="Y">43</row>
+          <row id="CX">259</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_4" type="LTEXT" id="-1">
+          <row id="Text" si="676" locked="1">{DATE}</row>
+          <row id="X">272</row>
+          <row id="Y">33</row>
+          <row id="CX">98</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1056" type="EDITTEXT" id="1056">
+          <row id="X">272</row>
+          <row id="Y">43</row>
+          <row id="CX">98</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_5" type="LTEXT" id="-1">
+          <row id="Text" si="677">
+            <value>EPG Domain</value>
+            <lang id="ru" or="3" time="20230531T235348Z">Домен EPG</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">59</row>
+          <row id="CX">116</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1063" type="EDITTEXT" id="1063">
+          <row id="X">7</row>
+          <row id="Y">69</row>
+          <row id="CX">150</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_6" type="LTEXT" id="-1">
+          <row id="Text" si="678">
+            <value>EPG Authorization</value>
+            <lang id="ru" or="3" time="20240923T005301Z">Авторизация для EPG</lang>
+          </row>
+          <row id="X">163</row>
+          <row id="Y">59</row>
+          <row id="CX">116</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1064" type="EDITTEXT" id="1064">
+          <row id="X">163</row>
+          <row id="Y">69</row>
+          <row id="CX">207</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_7" type="LTEXT" id="-1">
+          <row id="Text" si="679">
+            <value>JSON Parse</value>
+            <lang id="ru" or="3">Парсер JSON</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">87</row>
+          <row id="CX">60</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="STATIC" type="CONTROL" id="-1">
+          <row id="X">70</row>
+          <row id="Y">91</row>
+          <row id="CX">300</row>
+          <row id="CY">1</row>
+        </item>
+        <item name="STATIC_8" type="LTEXT" id="-1">
+          <row id="Text" si="680">
+            <value>Parsing preset</value>
+            <lang id="ru" or="3" time="20230605T195532Z">Предустановка парсера</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">98</row>
+          <row id="CX">85</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1198" type="COMBOBOX" id="1198">
+          <row id="X">7</row>
+          <row id="Y">108</row>
+          <row id="CX">87</row>
+          <row id="CY">30</row>
+        </item>
+        <item name="STATIC_9" type="LTEXT" id="-1">
+          <row id="Text" si="681">
+            <value>EPG Root</value>
+            <lang id="ru" or="3" time="20221126T021859Z">Корневая нода EPG</lang>
+          </row>
+          <row id="X">99</row>
+          <row id="Y">98</row>
+          <row id="CX">87</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1051" type="EDITTEXT" id="1051">
+          <row id="X">99</row>
+          <row id="Y">108</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_10" type="LTEXT" id="-1">
+          <row id="Text" si="682">
+            <value>EPG Name</value>
+            <lang id="ru" or="3" time="20221126T021925Z">EPG заголовок</lang>
+          </row>
+          <row id="X">191</row>
+          <row id="Y">98</row>
+          <row id="CX">87</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1052" type="EDITTEXT" id="1052">
+          <row id="X">191</row>
+          <row id="Y">108</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_11" type="LTEXT" id="-1">
+          <row id="Text" si="683">
+            <value>EPG Description</value>
+            <lang id="ru" or="3" time="20221126T021941Z">EPG описание</lang>
+          </row>
+          <row id="X">283</row>
+          <row id="Y">98</row>
+          <row id="CX">87</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1053" type="EDITTEXT" id="1053">
+          <row id="X">283</row>
+          <row id="Y">108</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_12" type="LTEXT" id="-1">
+          <row id="Text" si="684">
+            <value>EPG Icon</value>
+            <lang id="ru" time="20261228T100000Z">EPG иконка</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">124</row>
+          <row id="CX">87</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1356" type="EDITTEXT" id="1356">
+          <row id="X">7</row>
+          <row id="Y">134</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_13" type="LTEXT" id="-1">
+          <row id="Text" si="685">
+            <value>EPG Start</value>
+            <lang id="ru" or="3" time="20221126T021953Z">EPG начало</lang>
+          </row>
+          <row id="X">99</row>
+          <row id="Y">124</row>
+          <row id="CX">87</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1054" type="EDITTEXT" id="1054">
+          <row id="X">99</row>
+          <row id="Y">134</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_14" type="LTEXT" id="-1">
+          <row id="Text" si="686">
+            <value>EPG End</value>
+            <lang id="ru" or="3" time="20221126T021935Z">EPG конец</lang>
+          </row>
+          <row id="X">191</row>
+          <row id="Y">124</row>
+          <row id="CX">87</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1055" type="EDITTEXT" id="1055">
+          <row id="X">191</row>
+          <row id="Y">134</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="1219" type="AUTOCHECKBOX" id="1219">
+          <row id="Text" si="687">
+            <value>Use duration</value>
+            <lang id="ru" or="3">Исп. длительность</lang>
+          </row>
+          <row id="X">283</row>
+          <row id="Y">135</row>
+          <row id="CX">87</row>
+          <row id="CY">10</row>
+        </item>
+        <item name="STATIC_15" type="LTEXT" id="-1">
+          <row id="Text" si="688">
+            <value>EPG Start Format</value>
+            <lang id="ru" or="3" time="20221126T022008Z">EPG формат начала</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">150</row>
+          <row id="CX">175</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1057" type="EDITTEXT" id="1057">
+          <row id="X">7</row>
+          <row id="Y">160</row>
+          <row id="CX">179</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_16" type="LTEXT" id="-1">
+          <row id="Text" si="689">
+            <value>EPG Timezone (UTC+)</value>
+            <lang id="ru" or="3" time="20221126T022050Z">EPG часовой пояс (UTC+)</lang>
+          </row>
+          <row id="X">191</row>
+          <row id="Y">150</row>
+          <row id="CX">110</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1058" type="EDITTEXT" id="1058">
+          <row id="X">191</row>
+          <row id="Y">160</row>
+          <row id="CX">28</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_17" type="LTEXT" id="-1">
+          <row id="Text" si="690">
+            <value>Test EPG Url</value>
+            <lang id="ru" or="3" time="20221204T131734Z">Тест ссылки EPG</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">177</row>
+          <row id="CX">60</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="STATIC_#1" type="CONTROL" id="-1">
+          <row id="X">70</row>
+          <row id="Y">181</row>
+          <row id="CX">300</row>
+          <row id="CY">1</row>
+        </item>
+        <item name="STATIC_18" type="LTEXT" id="-1">
+          <row id="Text" si="691" locked="1">{EPG_ID}</row>
+          <row id="X">7</row>
+          <row id="Y">187</row>
+          <row id="CX">60</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1065" type="EDITTEXT" id="1065">
+          <row id="X">7</row>
+          <row id="Y">197</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_19" type="LTEXT" id="-1">
+          <row id="Text" si="692" locked="1">{ID}</row>
+          <row id="X">99</row>
+          <row id="Y">187</row>
+          <row id="CX">60</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1059" type="EDITTEXT" id="1059">
+          <row id="X">99</row>
+          <row id="Y">197</row>
+          <row id="CX">87</row>
+          <row id="CY">12</row>
+        </item>
+        <item name="STATIC_20" type="LTEXT" id="-1">
+          <row id="Text" si="693" locked="1">{DATE}</row>
+          <row id="X">191</row>
+          <row id="Y">187</row>
+          <row id="CX">60</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1199" type="CONTROL" id="1199">
+          <row id="X">191</row>
+          <row id="Y">196</row>
+          <row id="CX">66</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1197" type="PUSHBUTTON" id="1197">
+          <row id="Text" si="694">
+            <value>Test</value>
+            <lang id="ru" or="3">Тест</lang>
+          </row>
+          <row id="X">262</row>
+          <row id="Y">196</row>
+          <row id="CX">51</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="1" type="DEFPUSHBUTTON" id="1">
+          <row id="Text" si="695">
+            <value>OK</value>
+            <lang id="ru" or="3">OK</lang>
+          </row>
+          <row id="X">266</row>
+          <row id="Y">213</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="2" type="PUSHBUTTON" id="2">
+          <row id="Text" si="696">
+            <value>Cancel</value>
+            <lang id="ru" or="3">Отмена</lang>
+          </row>
+          <row id="X">320</row>
+          <row id="Y">213</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <data>
+          AQD//wAAAAAAAAAAyADIgC4AAAAAAHkB6AAAAAAASgBTAE8ATgAgAEUAUABHACAAcwBvAHUAcgBjAGUAAAAIAJABAAFNAFMAIABT
+          AGgAZQBsAGwAIABEAGwAZwAAAAAAAAAAAAAAAAAAAAJQBwAHAHUACAD///////+CAE4AYQBtAGUAAAAAAAAAAAAAAAAAgACBUAcA
+          EQCWAAwASgUAAP//gQAAAAAAAAAAAAAAAAAAAAJQowAHAGQACAD///////+CAEUAUABHACAASQBEACAAUwBvAHUAcgBjAGUAAAAA
+          AAAAAAAAAAAAAAADACFQowARAGcAHgDMBAAA//+FAAAAAAAAAAAAAAAAAAAAAlAQAQcAYgAIAP///////4IAewBQAFIATwBWAEkA
+          RABFAFIAfQAAAAAAAAAAAAAAAACAAIFQEAERAGIADABLBQAA//+BAAAAAAAAAAAAAAAAAAAAAlAHACEArwAIAP///////4IARQBQ
+          AEcAIABzAG8AdQByAGMAZQAgACgAVQBSAEwAIABvAHIAIAB0AGUAbQBwAGwAYQB0AGUAKQAAAAAAAAAAAAAAAACAAIFQBwArAAMB
+          DABqBAAA//+BAAAAAAAAAAAAAAAAAAAAAlAQASEAYgAIAP///////4IAewBEAEEAVABFAH0AAAAAAAAAAAAAAAAAgACBUBABKwBi
+          AAwAIAQAAP//gQAAAAAAAAAAAAAAAAAAAAJQBwA7AHQACAD///////+CAEUAUABHACAARABvAG0AYQBpAG4AAAAAAAAAAAAAAAAA
+          gACBUAcARQCWAAwAJwQAAP//gQAAAAAAAAAAAAAAAAAAAAJQowA7AHQACAD///////+CAEUAUABHACAAQQB1AHQAaABvAHIAaQB6
+          AGEAdABpAG8AbgAAAAAAAAAAAAAAAAAAAIAAgVCjAEUAzwAMACgEAAD//4EAAAAAAAAAAAAAAAAAAAACUAcAVwA8AAgA////////
+          ggBKAFMATwBOACAAUABhAHIAcwBlAAAAAAAAAAAAAAAAABAAAFBGAFsALAEBAP///////4IAAAAAAAAAAAAAAAAAAAACUAcAYgBV
+          AAgA////////ggBQAGEAcgBzAGkAbgBnACAAcAByAGUAcwBlAHQAAAAAAAAAAAAAAAAAAwAhUAcAbABXAB4ArgQAAP//hQAAAAAA
+          AAAAAAAAAAAAAAJQYwBiAFcACAD///////+CAEUAUABHACAAUgBvAG8AdAAAAAAAAAAAAAAAAACAAIFQYwBsAFcADAAbBAAA//+B
+          AAAAAAAAAAAAAAAAAAAAAlC/AGIAVwAIAP///////4IARQBQAEcAIABOAGEAbQBlAAAAAAAAAAAAAAAAAIAAgVC/AGwAVwAMABwE
+          AAD//4EAAAAAAAAAAAAAAAAAAAACUBsBYgBXAAgA////////ggBFAFAARwAgAEQAZQBzAGMAcgBpAHAAdABpAG8AbgAAAAAAAAAA
+          AAAAAAAAAIAAgVAbAWwAVwAMAB0EAAD//4EAAAAAAAAAAAAAAAAAAAACUAcAfABXAAgA////////ggBFAFAARwAgAEkAYwBvAG4A
+          AAAAAAAAAAAAAAAAgACBUAcAhgBXAAwATAUAAP//gQAAAAAAAAAAAAAAAAAAAAJQYwB8AFcACAD///////+CAEUAUABHACAAUwB0
+          AGEAcgB0AAAAAAAAAAAAAAAAAAAAgACBUGMAhgBXAAwAHgQAAP//gQAAAAAAAAAAAAAAAAAAAAJQvwB8AFcACAD///////+CAEUA
+          UABHACAARQBuAGQAAAAAAAAAAAAAAAAAAACAAIFQvwCGAFcADAAfBAAA//+BAAAAAAAAAAAAAAAAAAMAAVAbAYcAVwAKAMMEAAD/
+          /4AAVQBzAGUAIABkAHUAcgBhAHQAaQBvAG4AAAAAAAAAAAAAAAAAAAACUAcAlgCvAAgA////////ggBFAFAARwAgAFMAdABhAHIA
+          dAAgAEYAbwByAG0AYQB0AAAAAAAAAAAAAAAAAIAAgVAHAKAAswAMACEEAAD//4EAAAAAAAAAAAAAAAAAAAACUL8AlgBuAAgA////
+          ////ggBFAFAARwAgAFQAaQBtAGUAegBvAG4AZQAgACgAVQBUAEMAKwApAAAAAAAAAAAAAAAAAAAAgCCBUL8AoAAcAAwAIgQAAP//
+          gQAAAAAAAAAAAAAAAAAAAAJQBwCxADwACAD///////+CAFQAZQBzAHQAIABFAFAARwAgAFUAcgBsAAAAAAAAAAAAAAAAABAAAFBG
+          ALUALAEBAP///////4IAAAAAAAAAAAAAAAAAAAACUAcAuwA8AAgA////////ggB7AEUAUABHAF8ASQBEAH0AAAAAAAAAAAAAAAAA
+          gACBUAcAxQBXAAwAKQQAAP//gQAAAAAAAAAAAAAAAAAAAAJQYwC7ADwACAD///////+CAHsASQBEAH0AAAAAAAAAAAAAAAAAgACB
+          UGMAxQBXAAwAIwQAAP//gQAAAAAAAAAAAAAAAAAAAAJQvwC7ADwACAD///////+CAHsARABBAFQARQB9AAAAAAAAAAAAAAAAACEA
+          AVC/AMQAQgAOAK8EAABTAHkAcwBEAGEAdABlAFQAaQBtAGUAUABpAGMAawAzADIAAAAAAAAAAAAAAAAAAAAAAAFQBgHEADMADgCt
+          BAAA//+AAFQAZQBzAHQAAAAAAAAAAAAAAAAAAQABUAoB1QAyAA4AAQAAAP//gABPAEsAAAAAAAAAAAAAAAAAAAABUEAB1QAyAA4A
+          AgAAAP//gABDAGEAbgBjAGUAbAAAAAAA
+        </data>
+      </node>
+      <node class="TWindowsDialogNode" name="654" type="DIALOGEX" resid="654" langid="1033" created="20261228T094635Z" extended="1">
+        <font id="Font" name="MS Shell Dlg" size="8"/>
+        <row id="Text" si="697">
+          <value>ProIPTV EPG server</value>
+          <lang id="ru" time="20261228T100000Z">EPG сервер ProIPTV</lang>
+        </row>
+        <row id="X">0</row>
+        <row id="Y">0</row>
+        <row id="CX">240</row>
+        <row id="CY">96</row>
+        <item name="STATIC_0" type="LTEXT" id="-1">
+          <row id="Text" si="698">
+            <value>Server address</value>
+            <lang id="ru" time="20261228T100000Z">Адрес сервера</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">7</row>
+          <row id="CX">160</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1361" type="COMBOBOX" id="1361">
+          <row id="X">7</row>
+          <row id="Y">17</row>
+          <row id="CX">170</row>
+          <row id="CY">60</row>
+        </item>
+        <item name="1363" type="PUSHBUTTON" id="1363">
+          <row id="Text" si="699">
+            <value>Load</value>
+            <lang id="ru" time="20261228T100000Z">Загрузить</lang>
+          </row>
+          <row id="X">182</row>
+          <row id="Y">16</row>
+          <row id="CX">51</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="STATIC_1" type="LTEXT" id="-1">
+          <row id="Text" si="700">
+            <value>EPG variant (provider)</value>
+            <lang id="ru" time="20261228T100000Z">Вариант EPG (провайдер)</lang>
+          </row>
+          <row id="X">7</row>
+          <row id="Y">35</row>
+          <row id="CX">160</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1362" type="COMBOBOX" id="1362">
+          <row id="X">7</row>
+          <row id="Y">45</row>
+          <row id="CX">170</row>
+          <row id="CY">120</row>
+        </item>
+        <item name="1364" type="LTEXT" id="1364">
+          <row id="X">7</row>
+          <row id="Y">62</row>
+          <row id="CX">226</row>
+          <row id="CY">8</row>
+        </item>
+        <item name="1" type="DEFPUSHBUTTON" id="1">
+          <row id="Text" si="701">
+            <value>OK</value>
+            <lang id="ru" or="3">OK</lang>
+          </row>
+          <row id="X">129</row>
+          <row id="Y">75</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <item name="2" type="PUSHBUTTON" id="2">
+          <row id="Text" si="702">
+            <value>Cancel</value>
+            <lang id="ru" or="3">Отмена</lang>
+          </row>
+          <row id="X">183</row>
+          <row id="Y">75</row>
+          <row id="CX">50</row>
+          <row id="CY">14</row>
+        </item>
+        <data>
+          AQD//wAAAAAAAAAAyADIgAgAAAAAAPAAYAAAAAAAUAByAG8ASQBQAFQAVgAgAEUAUABHACAAcwBlAHIAdgBlAHIAAAAIAJABAAFN
+          AFMAIABTAGgAZQBsAGwAIABEAGwAZwAAAAAAAAAAAAAAAAACUAcABwCgAAgA////////ggBTAGUAcgB2AGUAcgAgAGEAZABkAHIA
+          ZQBzAHMAAAAAAAAAAAAAAAAAQgAhUAcAEQCqADwAUQUAAP//hQAAAAAAAAAAAAAAAAAAAAFQtgAQADMADgBTBQAA//+AAEwAbwBh
+          AGQAAAAAAAAAAAAAAAAAAAACUAcAIwCgAAgA////////ggBFAFAARwAgAHYAYQByAGkAYQBuAHQAIAAoAHAAcgBvAHYAaQBkAGUA
+          cgApAAAAAAAAAAAAAAAAAEIAIVAHAC0AqgB4AFIFAAD//4UAAAAAAAAAAAAAAAAAAMACUAcAPgDiAAgAVAUAAP//ggAAAAAAAAAA
+          AAAAAAABAAFQgQBLADIADgABAAAA//+AAE8ASwAAAAAAAAAAAAAAAAAAAAFQtwBLADIADgACAAAA//+AAEMAYQBuAGMAZQBsAAAA
+          AAA=
+        </data>
+      </node>
     </node>
     <node class="TWindowsDlgInitFolder" name="DlgInit" created="20260330T163817Z">
       <node class="TWindowsDlgInitNode" name="102" resid="102" langid="1033">
@@ -4131,21 +4350,6 @@ Pavel Abakanov (sharky72)</prev>
           AKsEAwQKAAAAZmx1c3NvbmljAAAA
         </data>
       </node>
-      <node class="TWindowsDlgInitNode" name="137" resid="137" langid="1033">
-        <row id="1228.0" si="630">
-          <value>EPG ID</value>
-          <lang id="ru" time="20241013T152150Z">EPG ID</lang>
-        </row>
-        <row id="1228.1" si="631">
-          <value>Channel ID</value>
-          <lang id="ru">№ Канала</lang>
-        </row>
-        <row id="1228.2" si="632">
-          <value>Channel Name</value>
-          <lang id="ru" time="20241013T152201Z">Название канала</lang>
-        </row>
-        <data>zAQDBAcAAABFUEcgSUQAzAQDBAsAAABDaGFubmVsIElEAMwEAwQNAAAAQ2hhbm5lbCBOYW1lAAAA</data>
-      </node>
       <node class="TWindowsDlgInitNode" name="140" resid="140" langid="1033">
         <data>
           iwR8A9cAAAA8TUZDQ29sb3JCdXR0b25fRW5hYmxlT3RoZXJCdXR0b24+VFJVRTwvTUZDQ29sb3JCdXR0b25fRW5hYmxlT3RoZXJC
@@ -4179,6 +4383,21 @@ Pavel Abakanov (sharky72)</prev>
           dG9uX0VuYWJsZUF1dG9tYXRpY0J1dHRvbj5GQUxTRTwvTUZDQ29sb3JCdXR0b25fRW5hYmxlQXV0b21hdGljQnV0dG9uPjxNRkND
           b2xvckJ1dHRvbl9Db2x1bW5zQ291bnQ+NTwvTUZDQ29sb3JCdXR0b25fQ29sdW1uc0NvdW50PgAA
         </data>
+      </node>
+      <node class="TWindowsDlgInitNode" name="653" resid="653" langid="1033" created="20261228T094740Z">
+        <row id="1228.0" si="728">
+          <value>EPG ID</value>
+          <lang id="ru" time="20241013T152150Z">EPG ID</lang>
+        </row>
+        <row id="1228.1" si="729">
+          <value>Channel ID</value>
+          <lang id="ru" time="20211012T172838Z">№ Канала</lang>
+        </row>
+        <row id="1228.2" si="730">
+          <value>Channel Name</value>
+          <lang id="ru" time="20241013T152201Z">Название канала</lang>
+        </row>
+        <data>zAQDBAcAAABFUEcgSUQAzAQDBAsAAABDaGFubmVsIElEAMwEAwQNAAAAQ2hhbm5lbCBOYW1lAAAA</data>
       </node>
     </node>
     <node class="TWindowsGroupIconFolder" name="GroupIcon" excluded="1"/>
@@ -4589,26 +4808,14 @@ Are you sure to replace?</prev>
           <value>Get Stream Info: %d from %d</value>
           <lang id="ru" time="20211012T215159Z">Информация о потоке: %d из %d</lang>
         </row>
-        <row id="158" changed="20261216T154252Z" si="335" codep="1">
+        <row id="158" si="335" codep="1">
           <value>Name:		%s
 ID:		%s
-EPG1 ID:	%s
+EPG ID:		%s
 </value>
-          <prev>Name:		%s
-ID:		%s
-EPG1 ID:	%s
-</prev>
-          <lang id="ru" time="20211012T215225Z" exvalidations="THorizontalTabValidation">Название:	%s
+          <lang id="ru" time="20261228T100000Z">Название:	%s
 №:		%s
-EPG1 №:	%s
-</lang>
-        </row>
-        <row id="159" changed="20261216T154252Z" si="336" codep="1">
-          <value>EPG2 ID:	%s
-</value>
-          <prev>EPG2 ID:	%s
-</prev>
-          <lang id="ru" time="20211012T215502Z">EPG2 №:	%s
+EPG ID:		%s
 </lang>
         </row>
       </node>
@@ -4631,15 +4838,9 @@ EPG ID:		%s
 Archive:	%d day(s)
 Adult:		%s
 URL:		%s</value>
-          <prev>Name:		%s
-ID:		%s
-EPG ID:		%s
-Archive:	%d day(s)
-Adult:		%s
-URL:		%s</prev>
           <lang id="ru" time="20230519T214334Z">Название:	%s
 №:		%s
-EPG №:		%s
+EPG ID:		%s
 Архив:		%d дней
 Взрослый:	%s
 Ссылка:	%s</lang>
@@ -4693,12 +4894,12 @@ EPG №:		%s
           <lang id="ru" time="20211012T224107Z">Просмотр EPG для канала в браузере</lang>
         </row>
         <row id="174" si="351">
-          <value>Main EPG ID</value>
-          <lang id="ru" time="20211012T224119Z">Номер основного EPG</lang>
+          <value>Channel EPG ID</value>
+          <lang id="ru" time="20261228T100000Z">EPG ID канала</lang>
         </row>
         <row id="175" si="352">
-          <value>Secondary EPG ID</value>
-          <lang id="ru" time="20211012T224206Z">Номер вторичного EPG</lang>
+          <value>Source used to preview EPG. Auto - search in all sources in the order of priority, as in the plugin</value>
+          <lang id="ru" time="20261228T100000Z">Источник для предпросмотра EPG. Авто - поиск во всех источниках в порядке приоритета, как в плагине</lang>
         </row>
       </node>
       <node class="TWindowsStringNode" name="12" resid="12" langid="1033">
@@ -5313,10 +5514,6 @@ OTTKey - iEdem/iLook, Login/Password или только Token.</lang>
           <value>Type of archive url. shift or flussonic.</value>
           <lang id="ru" time="20260510T154705Z">Тип архивной ссылки. shift или flussonic.</lang>
         </row>
-        <row id="322" si="495">
-          <value>Type of the EPG source. Primary or Secondary.</value>
-          <lang id="ru" time="20260510T154705Z">Тип используемого источника EPG. Первичный или Вторичный.</lang>
-        </row>
         <row id="323" si="496">
           <value>Load EPG from EPG url template with filled macroses. For test purposes.</value>
           <lang id="ru" time="20221018T225401Z">Загрузить EPG по шаблону с заполненными макросами. Для тестирования.</lang>
@@ -5654,12 +5851,8 @@ Copy: {:s} to {:s}</prev>
       </node>
       <node class="TWindowsStringNode" name="39" resid="39" langid="1033">
         <row id="613" si="574">
-          <value>Checks for the first EPG ID when comparing the channels differences</value>
-          <lang id="ru" time="20230501T183203Z">Проверять первичный EPG ID канала при проверке изменений</lang>
-        </row>
-        <row id="614" si="575">
-          <value>Checks for the second EPG ID when comparing the channels differences</value>
-          <lang id="ru" time="20230501T183154Z">Проверять вторичный EPG ID канала при проверке изменений</lang>
+          <value>Checks for the EPG ID when comparing the channels differences</value>
+          <lang id="ru" time="20261228T100000Z">Проверять EPG ID канала при проверке изменений</lang>
         </row>
         <row id="615" si="576">
           <value>Checks for the icon url when comparing the channels differences</value>
@@ -5713,12 +5906,12 @@ Copy: {:s} to {:s}</prev>
           <lang id="ru">Не могу загрузить конфигурации плагинов!</lang>
         </row>
         <row id="628" si="589">
-          <value>Add XMLTV source</value>
-          <lang id="ru" time="20240512T115425Z">Добавить XMLTV источник</lang>
+          <value>Set up XMLTV sources</value>
+          <lang id="ru" time="20261228T100000Z">Настроить XMLTV источники</lang>
         </row>
         <row id="629" si="590">
-          <value>XMLTV source</value>
-          <lang id="ru">XMLTV источник</lang>
+          <value>Set up JSON EPG sources</value>
+          <lang id="ru" time="20261228T100000Z">Настроить JSON источники EPG</lang>
         </row>
         <row id="630" si="591">
           <value>Stream type for live URL</value>
@@ -5853,6 +6046,18 @@ The report contains the program settings (including accounts), the log and syste
 
 Отчёт содержит настройки программы (включая аккаунты), журнал и сведения о системе.</lang>
         </row>
+        <row id="655" si="703" created="20261228T094635Z">
+          <value>Plugin "{:s}" includes channels lists saved by an older version of the editor:
+
+{:s}
+Open them in the editor and save to convert to the current format.
+Create the plugin with these lists anyway?</value>
+          <lang id="ru" time="20261228T100000Z">Плагин "{:s}" включает списки каналов, сохранённые в старой версии редактора:
+
+{:s}
+Чтобы преобразовать их в текущий формат, откройте их в редакторе и сохраните.
+Всё равно создать плагин с этими списками?</lang>
+        </row>
       </node>
       <node class="TWindowsStringNode" name="2051" resid="2051" langid="1033">
         <row id="32800" si="601">
@@ -5862,6 +6067,122 @@ The report contains the program settings (including accounts), the log and syste
         <row id="32802" si="602">
           <value>Make All Accounts</value>
           <lang id="ru" time="20220717T004126Z">Создать все аккаунты</lang>
+        </row>
+      </node>
+      <node class="TWindowsStringNode" name="42" resid="42" langid="1033" created="20261228T094635Z">
+        <row id="656" si="704">
+          <value>Yes to all</value>
+          <lang id="ru" time="20261228T100000Z">Да для всех</lang>
+        </row>
+        <row id="657" si="705">
+          <value>Plugins not created because of outdated channels lists:
+
+{:s}</value>
+          <lang id="ru" time="20261228T100000Z">Плагины не созданы из-за устаревших списков каналов:
+
+{:s}</lang>
+        </row>
+        <row id="658" si="706">
+          <value>Auto</value>
+          <lang id="ru" time="20261228T100000Z">Авто</lang>
+        </row>
+        <row id="659" si="707">
+          <value>Loading XMLTV source...</value>
+          <lang id="ru" time="20261228T100000Z">Загрузка XMLTV источника...</lang>
+        </row>
+        <row id="660" si="708">
+          <value>JSON EPG sources</value>
+          <lang id="ru" time="20261228T100000Z">JSON источники EPG</lang>
+        </row>
+        <row id="661" si="709">
+          <value>Type</value>
+          <lang id="ru" time="20261228T100000Z">Тип</lang>
+        </row>
+        <row id="662" si="710">
+          <value>Configuration</value>
+          <lang id="ru" time="20261228T100000Z">Конфигурация</lang>
+        </row>
+        <row id="663" si="711">
+          <value>Preset</value>
+          <lang id="ru" time="20261228T100000Z">Предустановка</lang>
+        </row>
+        <row id="664" si="712">
+          <value>Own</value>
+          <lang id="ru" time="20261228T100000Z">Свой</lang>
+        </row>
+        <row id="665" si="713">
+          <value>ProIPTV EPG server...</value>
+          <lang id="ru" time="20261228T100000Z">EPG сервер ProIPTV...</lang>
+        </row>
+        <row id="666" si="714">
+          <value>New own source...</value>
+          <lang id="ru" time="20261228T100000Z">Новый свой источник...</lang>
+        </row>
+        <row id="667" si="715">
+          <value>Source with name "{:s}" already exists!</value>
+          <lang id="ru" time="20261228T100000Z">Источник с именем "{:s}" уже существует!</lang>
+        </row>
+        <row id="668" si="716">
+          <value>Remove own source "{:s}" for all providers?
+
+Yes - remove it completely
+No - remove it only from this list</value>
+          <lang id="ru" time="20261228T100000Z">Удалить свой источник "{:s}" для всех провайдеров?
+
+Да - удалить полностью
+Нет - удалить только из этого списка</lang>
+        </row>
+        <row id="669" si="717">
+          <value>Required fields are not filled!</value>
+          <lang id="ru" time="20261228T100000Z">Не заполнены обязательные поля!</lang>
+        </row>
+        <row id="670" si="718">
+          <value>List is not loaded. Enter the name of the variant.</value>
+          <lang id="ru" time="20261228T100000Z">Список не загружен. Введите имя варианта.</lang>
+        </row>
+        <row id="671" si="719">
+          <value>Failed to download EPG!
+
+{:s}
+{:s}</value>
+          <lang id="ru" time="20261228T100000Z">Не удалось загрузить EPG!
+
+{:s}
+{:s}</lang>
+        </row>
+      </node>
+      <node class="TWindowsStringNode" name="43" resid="43" langid="1033" created="20261228T094635Z">
+        <row id="672" si="720">
+          <value>{:s}
+
+Programs found: {:d}
+{:s}
+
+Open received JSON?</value>
+          <lang id="ru" time="20261228T100000Z">{:s}
+
+Найдено программ: {:d}
+{:s}
+
+Открыть полученный JSON?</lang>
+        </row>
+        <row id="673" si="721">
+          <value>Name of the EPG variant on the server. This value used for {PROVIDER} macros</value>
+          <lang id="ru" time="20261228T100000Z">Имя варианта EPG на сервере. Подставляется в макрос {PROVIDER}</lang>
+        </row>
+        <row id="674" si="722">
+          <value>JSON field with link to the program image. Can be empty</value>
+          <lang id="ru" time="20261228T100000Z">Поле JSON со ссылкой на картинку программы. Может быть пустым</lang>
+        </row>
+        <row id="675" si="730">
+          <value>Image of the plugin is not available, the default one is used:
+
+{:s}
+{:s}</value>
+          <lang id="ru" time="20261229T100000Z">Картинка плагина недоступна, использована стандартная:
+
+{:s}
+{:s}</lang>
         </row>
       </node>
     </node>

@@ -80,15 +80,37 @@ public:
 
 	HTREEITEM SelectTreeItem(CTreeCtrlEx* ctl, const SearchParams& searchParams);
 	void ReloadConfigs();
-	void ClearCache();
+	void ClearCache(bool clear_sources = false);
 
 	std::shared_ptr<Credentials> GetCurrentAccount();
 	std::shared_ptr<base_plugin> GetPlugin() { return m_plugin; }
 
-	const std::array<EpgStorage, 3>& GetEpgCache() { return m_epg_cache; }
-	std::shared_mutex& GetEpgCacheMutex() { return m_mxEpgCache; }
-	std::wstring GetEpgId(const uri_stream* uri, const int epg_idx);
-	int GetEpgIdx();
+	/// <summary>
+	/// JSON or XMLTV source used to preview EPG
+	/// </summary>
+	struct EpgSourceInfo
+	{
+		bool is_xmltv = false;
+		std::wstring name;
+		std::wstring key; // unique key used for cache and settings
+		std::wstring url; // XMLTV url
+		EpgParameters params; // JSON parameters
+	};
+
+	struct EpgSearchResult
+	{
+		EpgSourceInfo source;
+		std::wstring epg_id;
+		EpgStorageItem epg; // all programs of the channel
+		std::shared_ptr<EpgInfo> current; // program for requested time
+		bool is_loading = false; // XMLTV source is not parsed yet, search will be repeated later
+	};
+
+	/// <summary>
+	/// search EPG in the selected source or in all sources in the priority order.
+	/// If there is no program for requested time returns EPG from the first source that knows this channel
+	/// </summary>
+	EpgSearchResult FindEpg(uri_stream* uri, time_t for_time);
 
 	// Implementation
 protected:
@@ -156,7 +178,6 @@ protected:
 	afx_msg void OnBnClickedButtonSearchNext();
 	afx_msg void OnBnClickedButtonSettings();
 	afx_msg void OnBnClickedButtonViewEpg();
-	afx_msg void OnBnClickedButtonEpg();
 	afx_msg void OnBnClickedButtonUpdateChanged();
 	afx_msg void OnUpdateUpdateChanged(CCmdUI* pCmdUI);
 	afx_msg void OnBnClickedCheckShowChanged();
@@ -166,7 +187,8 @@ protected:
 	afx_msg void OnBnClickedCheckShowUrl();
 	afx_msg void OnBnClickedExportM3U();
 	afx_msg void OnBnClickedButtonAddXmltvSource();
-	afx_msg void OnCbnSelchangeComboCustomXmltvEpg();
+	afx_msg void OnBnClickedButtonJsonSources();
+	afx_msg void OnCbnSelchangeComboEpgSource();
 
 	afx_msg void OnBnClickedCheckCustomUrl();
 	afx_msg void OnBnClickedCheckCustomArchive();
@@ -174,8 +196,7 @@ protected:
 	afx_msg void OnBnClickedCheckArchive();
 	afx_msg void OnBnClickedCheckLocked();
 	afx_msg void OnBnClickedCheckHighlighStream();
-	afx_msg void OnEnChangeEditEpg2ID();
-	afx_msg void OnEnChangeEditEpg1ID();
+	afx_msg void OnEnChangeEditEpgID();
 	afx_msg void OnEnChangeEditStreamUrl();
 	afx_msg void OnEnChangeEditStreamArchiveUrl();
 	afx_msg void OnEnChangeEditArchiveDays();
@@ -237,6 +258,7 @@ protected:
 	afx_msg LRESULT OnTrayIconNotify(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnExit(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnLoadChannelImage(WPARAM wParam, LPARAM lParam);
+	afx_msg LRESULT OnParseXmltvSource(WPARAM wParam = 0, LPARAM lParam = 0);
 	afx_msg LRESULT OnLoadPlaylistImage(WPARAM wParam, LPARAM lParam);
 
 	afx_msg BOOL OnToolTipText(UINT, NMHDR* pNMHDR, LRESULT* pResult);
@@ -257,7 +279,7 @@ private:
 	void FillTreeChannels(LPCWSTR select = nullptr);
 	void FillTreePlaylist();
 	std::vector<std::wstring> FilterPlaylist();
-	void FillXmlSources();
+	void FillEpgSources();
 
 	void LoadChannelInfo(std::shared_ptr<ChannelInfo> channel = nullptr);
 	void ClearEpgInfo();
@@ -304,8 +326,12 @@ private:
 
 	void TriggerEpg();
 	void FillEPG(std::stop_token stop);
-	void ParseJsonEpg(const int epg_idx);
-	void DownloadAndParseXmltvEpg(std::stop_token stop, std::wstring url);
+	void ParseJsonEpg(const EpgSourceInfo& source, const std::wstring& epg_id, uri_stream* uri);
+	void DownloadAndParseXmltvEpg(std::stop_token stop, EpgSourceInfo source);
+	std::wstring GetSourceEpgId(const EpgParameters& epg_param, const uri_stream* uri) const;
+	std::wstring GetJsonEpgId(const EpgSourceInfo& source, const uri_stream* uri);
+	std::vector<EpgSourceInfo> GetEpgSources();
+	void ResetEpgSources();
 
 	void UpdateExtToken(uri_stream* uri) const;
 	void UpdateVars(uri_stream* uri) const;
@@ -318,7 +344,7 @@ private:
 	void ProgressCallbackDownload(const utils::progress_info& info);
 	void ProgressCallbackXmltvParse(const utils::progress_info& info);
 	void ProgressCallbackStreamInfo(const utils::progress_info& info);
-	void StartXmltvParseThread();
+	void StartXmltvParseThread(const EpgSourceInfo& source);
 	void StopXmltvParseThread();
 
 protected:
@@ -337,7 +363,7 @@ protected:
 	CComboBox m_wndStreamType;
 	CComboBox m_wndCustomStreamType;
 	CComboBox m_wndCustomArcStreamType;
-	CComboBox m_wndXmltvEpgSource;
+	CComboBox m_wndEpgSource;
 	CRichEditCtrl m_wndEpg;
 	CMySplitButton m_wndUpdateChanged;
 	CSplitButton m_wndPack;
@@ -345,8 +371,7 @@ protected:
 	CEdit m_wndStreamID;
 	CMenuEdit m_wndStreamUrl;
 	CMenuEdit m_wndCustomArchiveUrl;
-	CColorEdit m_wndEpgID1;
-	CColorEdit m_wndEpgID2;
+	CColorEdit m_wndEpgID;
 	CColorEdit m_wndArchiveDays;
 	CColorEdit m_wndIconUrl;
 	CEdit m_wndInfoVideo;
@@ -376,7 +401,8 @@ protected:
 	CButton m_wndBtnCustomUrl;
 	CButton m_wndBtnCustomArchiveUrl;
 	CButton m_wndPlArchive;
-	CButton m_wndBtnAddEPG;
+	CButton m_wndBtnJsonSources;
+	CButton m_wndBtnXmltvSources;
 	CButton m_wndBtnViewEPG;
 	CButton m_wndBtnAccountSetting;
 	CButton m_wndBtnReloadPlaylist;
@@ -390,9 +416,6 @@ protected:
 	CStatic m_wndPlInfo;
 	CStatic m_wndProgressInfo;
 	CButton m_wndShowEPG;
-	CButton m_wndEpg1;
-	CButton m_wndEpg2;
-	CButton m_wndEpg3;
 	CButton m_wndBtnSettings;
 	CButton m_wndMakeWebUpdate;
 	CButton m_wndHighlightStream;
@@ -417,13 +440,11 @@ protected:
 	BOOL m_isLocked = FALSE; // m_wndLocked
 	BOOL m_highlightStream = FALSE; // m_wndHighlightStream
 	CString m_streamID; // m_wndStreamID
-	CString m_epgID1; // Primary EPG source m_wndEpg1ID
-	CString m_epgID2; // Secondary EPG source m_wndEpg2ID
+	CString m_epgID; // m_wndEpgID
 	int m_archiveDays = 0; // m_wndArchiveDays
 	int m_timeShiftHours = 0; // m_wndTimeShift
 	int m_timeShiftMins = 0; // m_wndTimeShiftMins
 	int m_archivePlDays = 0; // always read only field
-	int m_xmltvEpgSource = 0;
 
 private:
 	std::string m_plugin_type;
@@ -486,16 +507,25 @@ private:
 	// loaded when used icon resource list
 	std::array<std::shared_ptr<std::vector<CIconSourceData>>, 6> m_Icons;
 
-	// map epg to channel id
-	std::array<EpgStorage, 3> m_epg_cache;
+	struct EpgSourceCache
+	{
+		EpgStorage epg; // map epg to channel id
+		EpgAliases aliases; // map channel names to channel id
+		EpgAliases known_ids; // id's known by JSON server, lower case to real id
+		bool is_loaded = false; // XMLTV file parsed or JSON channels info requested
+	};
 
-	// map channel names to channel id
-	EpgAliases m_xml_epg_aliases;
+	// cache for each source, protected by m_mxEpgCache
+	std::map<std::wstring, EpgSourceCache> m_epg_cache;
 
-	// map channel names to channel id
-	EpgAliases m_json_epg_aliases;
+	// JSON and XMLTV sources in the priority order, protected by m_mxEpgCache
+	std::vector<EpgSourceInfo> m_epg_sources;
 
-	std::set<std::wstring> m_known_epg_ids;
+	// 0 - search in all sources, otherwise index of the source + 1
+	std::atomic<int> m_epgSourceIdx = 0;
+
+	// key of the XMLTV source processed by m_threadParseXml. Used only in UI thread
+	std::wstring m_parsing_source;
 
 	// Accounts
 	std::vector<std::shared_ptr<Credentials>> m_all_credentials;
@@ -543,8 +573,6 @@ private:
 
 	// dupes
 	std::set<std::wstring> m_playlistDupes;
-
-	std::vector<std::wstring> m_xmltv_sources;
 
 	// map HTREE items to entry
 	// Loaded when fill playlist tree

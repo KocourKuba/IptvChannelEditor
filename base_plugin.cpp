@@ -366,10 +366,8 @@ std::wstring base_plugin::get_vod_url(size_t idx, const TemplateParams& params)
 	return replace_params_vars(params, url);
 }
 
-std::wstring base_plugin::compile_epg_url(int epg_idx, const std::wstring& epg_id, time_t for_time, const uri_stream* info, const TemplateParams& params)
+std::wstring base_plugin::compile_epg_url(const EpgParameters& epg_param, const std::wstring& epg_id, time_t for_time, const uri_stream* info, const TemplateParams& params)
 {
-	const auto& epg_param = epg_params[epg_idx];
-
 	COleDateTime dt(for_time ? for_time : static_cast<time_t>(COleDateTime::GetCurrentTime()));
 	// set to begin of the day
 	std::tm lt{};
@@ -415,9 +413,124 @@ std::wstring base_plugin::compile_epg_url(int epg_idx, const std::wstring& epg_i
 	utils::string_replace_inplace<wchar_t>(epg_template, REPL_MONTH, std::to_wstring(dt.GetMonth()));
 	utils::string_replace_inplace<wchar_t>(epg_template, REPL_DAY, std::to_wstring(dt.GetDay()));
 	utils::string_replace_inplace<wchar_t>(epg_template, REPL_TIMESTAMP, std::format(L"{:d}", std::mktime(&lt)));
-	utils::string_replace_inplace<wchar_t>(epg_template, REPL_DUNE_IP, GetConfig().get_string(true, REG_DUNE_IP).c_str());
+	utils::string_replace_inplace<wchar_t>(epg_template, REPL_PROVIDER, epg_param.get_preset_id());
 
 	return replace_params_vars(params, epg_template);
+}
+
+EpgStorageItem base_plugin::parse_json_epg(const EpgParameters& epg_param, const nlohmann::json& parsed_json)
+{
+	EpgStorageItem epg_map;
+
+	std::wstring time_format = utils::utf8_to_utf16(epg_param.epg_time_format);
+	// replace to "%d-%m-%Y %H:%M"
+	if (!time_format.empty())
+	{
+		utils::string_replace_inplace<wchar_t>(time_format, REPL_YEAR, L"%Y");
+		utils::string_replace_inplace<wchar_t>(time_format, REPL_MONTH, L"%m");
+		utils::string_replace_inplace<wchar_t>(time_format, REPL_DAY, L"%d");
+		utils::string_replace_inplace<wchar_t>(time_format, REPL_HOUR, L"%H");
+		utils::string_replace_inplace<wchar_t>(time_format, REPL_MIN, L"%M");
+	}
+
+	time_t prev_start = 0;
+	const auto& root = get_epg_root(epg_param, parsed_json);
+	for (const auto& item : root.items())
+	{
+		const auto& val = item.value();
+
+		auto epg_info = std::make_shared<EpgInfo>();
+
+		if (time_format.empty())
+		{
+			epg_info->time_start = utils::get_json_number_value(epg_param.epg_start, val);
+		}
+		else
+		{
+			std::tm tm = {};
+			std::stringstream ss(utils::get_json_string(epg_param.epg_start, val));
+			ss >> std::get_time(&tm, utils::utf16_to_utf8(time_format).c_str());
+			epg_info->time_start = _mkgmtime(&tm); // parsed time assumed as UTC+00
+		}
+
+		epg_info->time_start -= 3600 * epg_param.epg_timezone; // subtract real EPG timezone offset
+
+		// Not valid time start or already added. Skip processing
+		if (epg_info->time_start == 0 || epg_map.find(epg_info->time_start) != epg_map.end()) continue;
+
+		if (epg_param.epg_end.empty())
+		{
+			if (prev_start != 0)
+			{
+				epg_map[prev_start]->time_end = epg_info->time_start;
+#ifdef _DEBUG
+				COleDateTime te(epg_info->time_start);
+				epg_map[prev_start]->end = std::format(L"{:04d}-{:02d}-{:02d} {:02d}:{:02d}",
+													   te.GetYear(), te.GetMonth(), te.GetDay(), te.GetHour(), te.GetMinute());
+#endif // _DEBUG
+			}
+			prev_start = epg_info->time_start;
+		}
+		else
+		{
+			epg_info->time_end = utils::get_json_number_value(epg_param.epg_end, val);
+		}
+
+		if (epg_param.epg_use_duration)
+		{
+			epg_info->time_end += epg_info->time_start;
+		}
+
+#ifdef _DEBUG
+		COleDateTime ts(epg_info->time_start);
+		COleDateTime te(epg_info->time_end);
+		epg_info->start = std::format(L"{:04d}-{:02d}-{:02d} {:02d}:{:02d}", ts.GetYear(), ts.GetMonth(), ts.GetDay(), ts.GetHour(), ts.GetMinute());
+		epg_info->end = std::format(L"{:04d}-{:02d}-{:02d} {:02d}:{:02d}", te.GetYear(), te.GetMonth(), te.GetDay(), te.GetHour(), te.GetMinute());
+#endif // _DEBUG
+
+		epg_info->name = std::move(utils::make_text_rtf_safe(utils::entityDecrypt(utils::get_json_string(epg_param.epg_name, val))));
+		epg_info->desc = std::move(utils::make_text_rtf_safe(utils::entityDecrypt(utils::get_json_string(epg_param.epg_desc, val))));
+		epg_info->img = utils::get_json_string(epg_param.epg_icon, val);
+
+		epg_map.emplace(epg_info->time_start, epg_info);
+	}
+
+	if (epg_param.epg_end.empty() && prev_start != 0)
+	{
+		epg_map[prev_start]->time_end = epg_map[prev_start]->time_start + 3600; // fake end
+	}
+
+	return epg_map;
+}
+
+bool base_plugin::download_json_epg(utils::http_request& req,
+									const EpgParameters& epg_param,
+									const std::wstring& epg_id,
+									time_t for_time,
+									const uri_stream* info,
+									TemplateParams& params)
+{
+	req.url = compile_epg_url(epg_param, epg_id, for_time, info, params);
+	req.user_agent = get_user_agent();
+	req.timeouts = GetConfig().GetTimeouts();
+
+	if (!epg_param.epg_auth.empty())
+	{
+		std::string api_token;
+		if (!get_api_token(params, api_token))
+		{
+			req.error_message = L"Failed to get token";
+			return false;
+		}
+
+		if (!api_token.empty())
+		{
+			std::wstring header = utils::string_replace<wchar_t>(epg_param.get_epg_auth(), REPL_TOKEN, utils::utf8_to_utf16(api_token));
+			req.request_headers.emplace_back(utils::utf16_to_utf8(header));
+		}
+	}
+
+	return utils::AsyncDownloadFile(req).get();
 }
 
 std::string base_plugin::get_file_cookie(const std::wstring& name) const

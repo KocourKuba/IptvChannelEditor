@@ -37,7 +37,7 @@ class Plugin_Macros
     const DATE           = "{DATE}";          // EPG date (set by format)
     const TIMESTAMP      = "{TIMESTAMP}";     // EPG time, unix timestamp (set by format)
     const OFFSET         = "{OFFSET}";        // EPG archive current time (unix timestamp)
-    const DUNE_IP        = "{DUNE_IP}";       // dune IP address. Useful for using My EPG Server plugin
+    const PROVIDER       = "{PROVIDER}";      // provider id on the EPG server
 
     const DURATION       = "{DURATION}";      // archive duration (in second) in flussonic archive
     const DURMIN         = "{DURMIN}";        // archive duration (in second) in flussonic archive

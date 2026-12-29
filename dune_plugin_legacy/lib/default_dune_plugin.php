@@ -262,9 +262,8 @@ class Default_Dune_Plugin implements DunePlugin
 
     public function is_json_capable()
     {
-        $epg_url1 = $this->config->get_epg_parameter(Plugin_Constants::EPG_FIRST, Epg_Manager_Json::EPG_URL);
-        $epg_url2 = $this->config->get_epg_parameter(Plugin_Constants::EPG_SECOND, Epg_Manager_Json::EPG_URL);
-        return !empty($epg_url1) || !empty($epg_url2);
+        $presets = $this->config->get_epg_presets();
+        return !empty($presets);
     }
 
     public function is_ext_epg_enabled()
@@ -1445,9 +1444,8 @@ class Default_Dune_Plugin implements DunePlugin
                 $day_start_ts = strtotime(date("Y-m-d", time())) + $time_shift;
 
                 self::format_smart_label($defs, TR::load('setup_epg_engine'), TR::load('setup_epg_engine_json'));
-                $first = reset($epg_ids);
-                foreach (array(Plugin_Constants::EPG_FIRST, Plugin_Constants::EPG_SECOND) as $key => $epg_source) {
-                    $epg_id = isset($epg_ids[$key]) ? $epg_ids[$key] : $first;
+                foreach ($this->config->get_epg_presets() as $epg_source) {
+                    $epg_id = $this->get_epg_manager()->get_source_epg_id($epg_source, $channel);
                     $epg_url = $this->get_epg_manager()->get_egp_url($epg_source, $epg_id, $channel_id, $day_start_ts);
                     if (!empty($epg_url)) {
                         self::format_smart_label($defs, TR::load('epg_url'), $epg_url);

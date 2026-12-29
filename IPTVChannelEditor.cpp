@@ -32,6 +32,7 @@ DEALINGS IN THE SOFTWARE.
 #pragma warning(pop)
 
 #include "IPTVChannelEditor.h"
+#include <afxtaskdialog.h>
 #include "IPTVChannelEditorDlg.h"
 #include "PluginFactory.h"
 #include "SettingsStorage.h"
@@ -368,7 +369,7 @@ BOOL CIPTVChannelEditorApp::InitInstance()
 			output_path = cmdInfo.m_strFileName.GetString();
 
 		const auto& plugin_type = GetConfig().get_plugin_type();
-		if (!PackPlugin(plugin_type, true, false, output_path, cmdInfo.m_bNoEmbed, cmdInfo.m_bNoCustom))
+		if (PackResult::enFailed == PackPlugin(plugin_type, true, false, output_path, cmdInfo.m_bNoEmbed, cmdInfo.m_bNoCustom))
 		{
 			auto plugin = GetPluginFactory().create_plugin(plugin_type);
 			if (plugin)
@@ -393,11 +394,12 @@ BOOL CIPTVChannelEditorApp::InitInstance()
 			output_path = cmdInfo.m_strFileName.GetString();
 		}
 
+		PackBatchInfo batch;
 		for (const auto& [key, value] : GetPluginFactory().get_all_configs())
 		{
 			if (value.get_custom()) continue;
 
-			if (!PackPlugin(key, false, false, output_path, cmdInfo.m_bNoEmbed, cmdInfo.m_bNoCustom))
+			if (PackResult::enFailed == PackPlugin(key, false, false, output_path, cmdInfo.m_bNoEmbed, cmdInfo.m_bNoCustom, &batch))
 			{
 				auto plugin = GetPluginFactory().create_plugin(key);
 				if (plugin)
@@ -717,12 +719,83 @@ void CIPTVChannelEditorApp::FillLangMap()
 	}
 }
 
-bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
+/// <summary>
+/// Ask user what to do if included channels lists was saved by the previous version of the editor.
+/// Lists with direct link are not checked
+/// </summary>
+/// <returns>false if plugin must not be created</returns>
+static bool CheckChannelsListVersion(const std::filesystem::path& lists_path,
+									 const std::map<std::string, std::string>& channels_list,
+									 const std::wstring& title,
+									 PackBatchInfo* batch)
+{
+	static constexpr std::string_view version_tag = "<list_version>";
+
+	std::wstring old_lists;
+	for (const auto& [name, link] : channels_list)
+	{
+		if (!link.empty()) continue;
+
+		std::ifstream in_file(lists_path / name, std::ifstream::binary);
+		const std::string data((std::istreambuf_iterator<char>(in_file)), std::istreambuf_iterator<char>());
+		const auto pos = data.find(version_tag);
+		const int version = pos != std::string::npos ? atoi(data.c_str() + pos + version_tag.size()) : 0;
+		if (version < CHANNELS_LIST_VERSION)
+		{
+			old_lists += std::filesystem::path(name).wstring() + L"\n";
+		}
+	}
+
+	if (old_lists.empty() || (batch && batch->yes_to_all))
+	{
+		return true;
+	}
+
+	const auto& key = title + L"\n" + old_lists;
+	if (batch)
+	{
+		if (const auto& pair = batch->answers.find(key); pair != batch->answers.end())
+		{
+			return pair->second;
+		}
+	}
+
+	const auto& msg = load_string_resource_fmt(IDS_STRING_ASK_OLD_CHANNELS_LIST, title, old_lists);
+	int answer = IDNO;
+	if (batch && CTaskDialog::IsSupported())
+	{
+		static constexpr int ID_YES_TO_ALL = 1000;
+		CTaskDialog dlg(msg.c_str(), L"", load_string_resource(IDS_STRING_APP_TITLE).c_str(), TDCBF_YES_BUTTON | TDCBF_NO_BUTTON, 0);
+		dlg.SetMainIcon(TD_WARNING_ICON);
+		dlg.AddCommandControl(ID_YES_TO_ALL, load_string_resource(IDS_STRING_YES_TO_ALL).c_str());
+		dlg.SetDefaultCommandControl(IDNO);
+		answer = (int)dlg.DoModal(AfxGetMainWnd() ? AfxGetMainWnd()->GetSafeHwnd() : nullptr);
+		if (answer == ID_YES_TO_ALL)
+		{
+			batch->yes_to_all = true;
+			return true;
+		}
+	}
+	else
+	{
+		answer = AfxMessageBox(msg.c_str(), MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2);
+	}
+
+	if (batch)
+	{
+		batch->answers[key] = (answer == IDYES);
+	}
+
+	return answer == IDYES;
+}
+
+PackResult CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 									   bool showMessage,
 									   bool make_web_update /*= false*/,
 									   std::wstring output_path /*= L""*/,
 									   bool noEmbed /*= false*/,
-									   bool noCustom /*= false*/)
+									   bool noCustom /*= false*/,
+									   PackBatchInfo* batch /*= nullptr*/)
 {
 	const std::wstring& pack_dll = GetPackDllPath();
 	if (!std::filesystem::exists(pack_dll))
@@ -736,7 +809,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			LOG_PROTOCOL(load_string_resource(IDS_STRING_ERR_DLL_MISSING));
 		}
 
-		return false;
+		return PackResult::enFailed;
 	}
 
 	if (output_path.empty())
@@ -762,7 +835,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		// revert back to previous state
 		GetConfig().set_plugin_type(old_plugin_type);
 		LOG_PROTOCOL("No active account selected");
-		return false;
+		return PackResult::enFailed;
 	}
 
 	auto plugin = GetPluginFactory().create_plugin(plugin_type);
@@ -774,7 +847,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		// revert back to previous state
 		GetConfig().set_plugin_type(old_plugin_type);
 		LOG_PROTOCOL("Incorrect credentials selected");
-		return false;
+		return PackResult::enFailed;
 	}
 
 	auto creds = all_credentials[selected];
@@ -811,7 +884,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		{
 			LOG_PROTOCOL(load_string_resource(IDS_STRING_ERR_SETTINGS_MISSING));
 		}
-		return false;
+		return PackResult::enFailed;
 	}
 
 	// collect plugin channels list;
@@ -880,7 +953,17 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		{
 			LOG_PROTOCOL(load_string_resource(IDS_STRING_ERR_NO_CHANNELS_SEL));
 		}
-		return false;
+		// revert back to previous state
+		GetConfig().set_plugin_type(old_plugin_type);
+		return PackResult::enFailed;
+	}
+
+	if (fake_channels_list.empty() && !CheckChannelsListVersion(channelsListPath, channels_list, plugin->get_title(), batch))
+	{
+		// revert back to previous state
+		GetConfig().set_plugin_type(old_plugin_type);
+		LOG_PROTOCOL(std::format(L"Plugin {:s} skipped, channels lists are outdated", plugin->get_title()));
+		return PackResult::enSkipped;
 	}
 
 	constexpr auto default_copy = std::filesystem::copy_options::none;
@@ -932,7 +1015,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			{
 				LOG_PROTOCOL(msg);
 			}
-			return false;
+			return PackResult::enFailed;
 		}
 	}
 	else
@@ -952,7 +1035,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			{
 				LOG_PROTOCOL(msg);
 			}
-			return false;
+			return PackResult::enFailed;
 		}
 	}
 
@@ -974,7 +1057,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			{
 				LOG_PROTOCOL(msg);
 			}
-			return false;
+			return PackResult::enFailed;
 		}
 	}
 
@@ -1094,7 +1177,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 				{
 					LOG_PROTOCOL(msg);
 				}
-				return false;
+				return PackResult::enFailed;
 			}
 		}
 	}
@@ -1117,7 +1200,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			{
 				LOG_PROTOCOL(msg);
 			}
-			return false;
+			return PackResult::enFailed;
 		}
 	}
 
@@ -1138,6 +1221,9 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		}
 	}
 
+	const bool is_custom_logo = !plugin_logo.empty();
+	const bool is_custom_bgnd = !plugin_bgnd.empty();
+
 	if (plugin_logo.empty())
 		plugin_logo = std::format(LR"({:s}plugins_image\logo_{:s}.png)", plugin_root.wstring(), plugin->get_internal_name());
 	else if (!plugin_logo.has_parent_path())
@@ -1149,17 +1235,29 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		plugin_bgnd = std::format(LR"({:s}plugins_image\{:s})", plugin_root.wstring(), plugin_bgnd.wstring());
 
 	const auto& packFolderIcons = packFolder / LR"(img\)";
-	const auto copy_image = [&](std::filesystem::path& image, const std::wstring& default_name)
+	const auto copy_image = [&](std::filesystem::path& image, const std::wstring& default_name, bool is_custom)
 	{
-		if (!std::filesystem::exists(image))
+		// image can be placed on the network share that is not available
+		std::filesystem::copy(image, packFolderIcons, err);
+		if (!err || err == std::errc::file_exists) return;
+
+		if (is_custom)
 		{
-			image = plugin_root / utils::PLUGINS_IMAGE_FOLDER / default_name;
+			const auto& msg = load_string_resource_fmt(IDS_STRING_WARN_PLUGIN_IMAGE, image.wstring(), std::wstring(CStringW(err.message().c_str())));
+			LOG_PROTOCOL(msg);
+			// the same image can be used by many accounts
+			if (batch ? batch->missing_images.emplace(image.wstring()).second : showMessage)
+			{
+				AfxMessageBox(msg.c_str(), MB_OK | MB_ICONEXCLAMATION);
+			}
 		}
+
+		image = plugin_root / utils::PLUGINS_IMAGE_FOLDER / default_name;
 		std::filesystem::copy(image, packFolderIcons, err);
 	};
 
-	copy_image(plugin_logo, L"default_logo.png");
-	copy_image(plugin_bgnd, L"default_bg.png");
+	copy_image(plugin_logo, L"default_logo.png", is_custom_logo);
+	copy_image(plugin_bgnd, L"default_bg.png", is_custom_bgnd);
 
 	const auto& logo_subst = utils::utf16_to_utf8(std::format(L"{:s}img/{:s}", utils::PLUGIN_SCHEME, plugin_logo.filename().wstring()));
 	const auto& bg_subst = utils::utf16_to_utf8(std::format(L"{:s}img/{:s}", utils::PLUGIN_SCHEME, plugin_bgnd.filename().wstring()));
@@ -1171,6 +1269,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 	int idx = GetConfig().get_int(false, REG_PLAYLIST_TYPE);
 	plugin->set_playlist_idx(idx);
 	plugin->set_dev_path(enc.GetResultAsString());
+	plugin->apply_epg_sources();
 	plugin->save_plugin_parameters(std::format(L"{:s}config.json", packFolder.wstring()), plugin->get_internal_name(), true);
 
 	// create plugin manifest
@@ -1334,7 +1433,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		{
 			LOG_PROTOCOL(ex.what());
 		}
-		return false;
+		return PackResult::enFailed;
 	}
 	catch (const std::exception& ex)
 	{
@@ -1347,7 +1446,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		{
 			LOG_PROTOCOL(ex.what());
 		}
-		return false;
+		return PackResult::enFailed;
 	}
 
 	std::ofstream os_supplier(packFolder / bin_path / L"update_suppliers.sh", std::ofstream::binary | std::ofstream::app);
@@ -1454,7 +1553,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			LOG_PROTOCOL(load_string_resource(IDS_STRING_ERR_FILES_MISSING));
 		}
 
-		return false;
+		return PackResult::enFailed;
 	}
 
 	std::wstring packed_file;
@@ -1513,7 +1612,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			LOG_PROTOCOL(msg);
 		}
 
-		return false;
+		return PackResult::enFailed;
 	}
 
 	if (make_web_update)
@@ -1587,7 +1686,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 				CString error(ex.what());
 				AfxMessageBox(error, MB_OK | MB_ICONERROR);
 			}
-			return false;
+			return PackResult::enFailed;
 		}
 		catch (const std::exception& ex)
 		{
@@ -1600,7 +1699,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 			{
 				LOG_PROTOCOL(ex.what());
 			}
-			return false;
+			return PackResult::enFailed;
 		}
 	}
 
@@ -1616,7 +1715,7 @@ bool CIPTVChannelEditorApp::PackPlugin(const std::string& plugin_type,
 		LOG_PROTOCOL(msg.GetString());
 	}
 
-	return true;
+	return PackResult::enOk;
 }
 
 void SetButtonImage(UINT imgId, CButton& btn)

@@ -41,6 +41,8 @@ enum class epg_id_sources
 struct EpgParameters
 {
 	std::string epg_param; // not changed! hardcoded
+	std::string epg_preset; // unique name of the source
+	std::string preset_id; // provider id on the EPG server, value of the {PROVIDER} macro
 	std::string epg_domain;
 	std::string epg_url;
 	std::string epg_root;
@@ -55,21 +57,42 @@ struct EpgParameters
 	int epg_id_source = (int)epg_id_sources::enEpgId;
 	size_t epg_timezone = 0;
 	bool epg_use_duration = false;
+	bool is_private = false; // preset can be used only by its provider, not saved to config
 
-	bool compare_preset(const EpgParameters& src) const
+	/// <summary>
+	/// copy only parameters used to parse json. Link, auth and name are not changed
+	/// </summary>
+	void copy_parser(const EpgParameters& src)
 	{
-		return (epg_root == src.epg_root
-				&& epg_name == src.epg_name
-				&& epg_desc == src.epg_desc
-				&& epg_start == src.epg_start
-				&& epg_end == src.epg_end
-				&& epg_time_format == src.epg_time_format
-				&& epg_timezone == src.epg_timezone
-				&& epg_use_duration == src.epg_use_duration
-				&& epg_auth == src.epg_auth
-				&& epg_id_source == src.epg_id_source
-				);
+		epg_root = src.epg_root;
+		epg_name = src.epg_name;
+		epg_desc = src.epg_desc;
+		epg_start = src.epg_start;
+		epg_end = src.epg_end;
+		epg_icon = src.epg_icon;
+		epg_time_format = src.epg_time_format;
+		epg_timezone = src.epg_timezone;
+		epg_use_duration = src.epg_use_duration;
 	}
+
+	bool is_same_parser(const EpgParameters& src) const
+	{
+		return epg_root == src.epg_root
+			&& epg_name == src.epg_name
+			&& epg_desc == src.epg_desc
+			&& epg_start == src.epg_start
+			&& epg_end == src.epg_end
+			&& epg_icon == src.epg_icon
+			&& epg_time_format == src.epg_time_format
+			&& epg_timezone == src.epg_timezone
+			&& epg_use_duration == src.epg_use_duration;
+	}
+
+	std::wstring get_epg_preset() const { return utils::utf8_to_utf16(epg_preset); }
+	void set_epg_preset(const std::wstring& val) { epg_preset = utils::utf16_to_utf8(val); }
+
+	std::wstring get_preset_id() const { return utils::utf8_to_utf16(preset_id); }
+	void set_preset_id(const std::wstring& val) { preset_id = utils::utf16_to_utf8(val); }
 
 	std::wstring get_epg_domain() const { return utils::utf8_to_utf16(epg_domain); }
 	void set_epg_domain(const std::wstring& val) { epg_domain = utils::utf16_to_utf8(val); }
@@ -101,6 +124,9 @@ struct EpgParameters
 	std::wstring get_epg_auth() const { return utils::utf8_to_utf16(epg_auth); }
 	void set_epg_auth(const std::wstring& val) { epg_auth = utils::utf16_to_utf8(val); }
 
+	std::wstring get_epg_icon() const { return utils::utf8_to_utf16(epg_icon); }
+	void set_epg_icon(const std::wstring& val) { epg_icon = utils::utf16_to_utf8(val); }
+
 	int get_epg_id_source() const { return epg_id_source; }
 	void set_epg_id_source(const int val) { epg_id_source = val; }
 
@@ -112,6 +138,8 @@ struct EpgParameters
 	friend void to_json(nlohmann::json& j, const EpgParameters& c)
 	{
 		SERIALIZE_STRUCT(j, c, epg_param);
+		SERIALIZE_STRUCT(j, c, epg_preset);
+		SERIALIZE_STRUCT(j, c, preset_id);
 		SERIALIZE_STRUCT(j, c, epg_domain);
 		SERIALIZE_STRUCT(j, c, epg_url);
 		SERIALIZE_STRUCT(j, c, epg_root);
@@ -136,6 +164,8 @@ struct EpgParameters
 	friend void from_json(const nlohmann::json& j, EpgParameters& c)
 	{
 		DESERIALIZE_STRUCT(j, c, epg_param);
+		DESERIALIZE_STRUCT(j, c, epg_preset);
+		DESERIALIZE_STRUCT(j, c, preset_id);
 		DESERIALIZE_STRUCT(j, c, epg_domain);
 		DESERIALIZE_STRUCT(j, c, epg_url);
 		DESERIALIZE_STRUCT(j, c, epg_root);
@@ -150,5 +180,24 @@ struct EpgParameters
 		DESERIALIZE_STRUCT(j, c, epg_timezone);
 		DESERIALIZE_STRUCT(j, c, epg_id_source);
 		DESERIALIZE_STRUCT(j, c, epg_use_duration);
+		if (j.contains("private")) j.at("private").get_to(c.is_private);
 	}
+};
+
+enum class EpgSourceType
+{
+	enConfig = 0, // parameters are taken from the plugin config by epg_param
+	enPreset = 1, // added from known presets, parameters are stored in the provider settings
+	enOwn = 2, // created by user, parameters are stored in the common settings
+};
+
+/// <summary>
+/// json EPG source selected for provider
+/// </summary>
+struct EpgSource
+{
+	EpgSourceType type = EpgSourceType::enConfig;
+	EpgParameters params;
+
+	NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(EpgSource, type, params);
 };

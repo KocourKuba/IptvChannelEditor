@@ -145,11 +145,8 @@ void plugin_config::clear()
 	streams_config.fill(StreamParameters());
 
 	internal_epg_urls.clear();
-	set_epg_preset(0, "drm");
-	epg_params[0].epg_param = "first";
-
-	set_epg_preset(1, "drm");
-	epg_params[1].epg_param = "second";
+	epg_params.clear();
+	epg_presets.clear();
 }
 
 bool plugin_config::save_plugin_parameters(const std::wstring& filename, const std::wstring& parent_name, bool use_full_path/* = false*/)
@@ -196,6 +193,7 @@ void plugin_config::load_plugin_parameters(const std::wstring& filename, const s
 			nlohmann::json node;
 			in_stream >> node;
 			from_json(node, *this);
+			GetPluginFactory().name_epg_sources(utils::utf16_to_utf8(parent_name), epg_params);
 		}
 		JSON_ALL_CATCH
 	}
@@ -210,39 +208,178 @@ std::wstring plugin_config::get_internal_epg_url(const std::wstring& source_id)
 	return it != internal_epg_urls.end() ? it->get_name() : L"";
 }
 
-void plugin_config::set_epg_preset(size_t epg_idx, const std::string& preset_name)
+void plugin_config::normalize_epg_params()
 {
-	auto& epg_param = epg_params[epg_idx];
-	const auto& preset = GetPluginFactory().get_epg_preset(preset_name);
-
-	epg_param.epg_root = preset.epg_root;
-	epg_param.epg_name = preset.epg_name;
-	epg_param.epg_desc = preset.epg_desc;
-	epg_param.epg_start = preset.epg_start;
-	epg_param.epg_end = preset.epg_end;
-	epg_param.epg_time_format = preset.epg_time_format;
-	epg_param.epg_timezone = preset.epg_timezone;
-	epg_param.epg_use_duration = preset.epg_use_duration;
-}
-
-size_t plugin_config::get_epg_preset_idx(size_t epg_idx) const
-{
-	size_t preset_idx = 0;
-	const auto& epg_param = epg_params[epg_idx];
-	for (const auto& preset : GetPluginFactory().get_epg_presets())
+	static constexpr std::array names = { "first", "second" };
+	for (size_t i = 0; i < epg_params.size(); ++i)
 	{
-		if (epg_param.compare_preset(preset.second))
-			return preset_idx;
+		auto& param = epg_params[i];
+		if (param.epg_param.empty())
+		{
+			param.epg_param = i < names.size() ? names[i] : std::format("source{:d}", i + 1);
+		}
 
-		preset_idx++;
+		if (param.epg_preset.empty())
+		{
+			param.epg_preset = param.epg_param;
+		}
 	}
 
-	return preset_idx;
+	std::erase_if(epg_params, [](const auto& item) { return item.epg_url.empty(); });
 }
 
-nlohmann::json plugin_config::get_epg_root(int epg_idx, const nlohmann::json& epg_data) const
+std::vector<EpgParameters> plugin_config::load_own_epg_sources()
 {
-	std::string epg_root = epg_params[epg_idx].epg_root;
+	std::vector<EpgParameters> own;
+	JSON_ALL_TRY
+	{
+		const auto& data = GetConfig().get_string(true, REG_EPG_OWN_SOURCES);
+		if (!data.empty())
+		{
+			own = nlohmann::json::parse(data).get<std::vector<EpgParameters>>();
+		}
+	}
+	JSON_ALL_CATCH
+
+	return own;
+}
+
+void plugin_config::save_own_epg_sources(const std::vector<EpgParameters>& sources)
+{
+	JSON_ALL_TRY
+	{
+		const nlohmann::json data = sources;
+		GetConfig().set_string(true, REG_EPG_OWN_SOURCES, sources.empty() ? L"" : utils::utf8_to_utf16(nlohmann::to_string(data)));
+	}
+	JSON_ALL_CATCH
+}
+
+void plugin_config::rename_own_epg_source(const std::string& old_name, const std::string& new_name)
+{
+	const auto current = GetConfig().get_plugin_type();
+	for (const auto& [type, config] : GetPluginFactory().get_all_configs())
+	{
+		GetConfig().set_plugin_type(type);
+		JSON_ALL_TRY
+		{
+			const auto& data = GetConfig().get_string(false, REG_JSON_SOURCES);
+			if (data.empty()) continue;
+
+			bool changed = false;
+			auto sources = nlohmann::json::parse(data).get<std::vector<EpgSource>>();
+			for (auto& item : sources)
+			{
+				if (item.type == EpgSourceType::enOwn && item.params.epg_preset == old_name)
+				{
+					item.params.epg_preset = new_name;
+					changed = true;
+				}
+			}
+
+			if (changed)
+			{
+				const nlohmann::json node = sources;
+				GetConfig().set_string(false, REG_JSON_SOURCES, utils::utf8_to_utf16(nlohmann::to_string(node)));
+			}
+		}
+		JSON_ALL_CATCH
+	}
+	GetConfig().set_plugin_type(current);
+}
+
+std::vector<EpgSource> plugin_config::get_epg_source_list() const
+{
+	std::vector<EpgSource> list;
+	const auto& data = GetConfig().get_string(false, REG_JSON_SOURCES);
+	if (data.empty())
+	{
+		for (const auto& param : epg_params)
+		{
+			list.emplace_back(EpgSourceType::enConfig, param);
+		}
+		return list;
+	}
+
+	std::vector<EpgSource> saved;
+	JSON_ALL_TRY
+	{
+		saved = nlohmann::json::parse(data).get<std::vector<EpgSource>>();
+	}
+	JSON_ALL_CATCH
+
+	const auto& own = load_own_epg_sources();
+	for (auto& item : saved)
+	{
+		// parameters of the config and own sources are references, always use actual values
+		if (item.type != EpgSourceType::enPreset)
+		{
+			const bool is_config = item.type == EpgSourceType::enConfig;
+			const auto& storage = is_config ? epg_params : own;
+			const auto& it = std::find_if(storage.begin(), storage.end(), [&](const auto& param)
+										  {
+											  return is_config ? param.epg_param == item.params.epg_param : param.epg_preset == item.params.epg_preset;
+										  });
+			if (it == storage.end()) continue;
+
+			item.params = *it;
+		}
+
+		list.emplace_back(item);
+	}
+
+	return list;
+}
+
+void plugin_config::set_epg_source_list(const std::vector<EpgSource>& sources)
+{
+	std::vector<EpgSource> saved;
+	for (const auto& item : sources)
+	{
+		auto& it = saved.emplace_back(item);
+		if (item.type != EpgSourceType::enPreset)
+		{
+			it.params = EpgParameters();
+			it.params.epg_param = item.params.epg_param;
+			it.params.epg_preset = item.params.epg_preset;
+		}
+	}
+
+	JSON_ALL_TRY
+	{
+		const nlohmann::json data = saved;
+		GetConfig().set_string(false, REG_JSON_SOURCES, utils::utf8_to_utf16(nlohmann::to_string(data)));
+	}
+	JSON_ALL_CATCH
+}
+
+std::vector<EpgParameters> plugin_config::get_epg_sources() const
+{
+	std::vector<EpgParameters> result;
+	for (const auto& item : get_epg_source_list())
+	{
+		if (!item.params.epg_url.empty())
+		{
+			result.emplace_back(item.params);
+		}
+	}
+
+	return result;
+}
+
+void plugin_config::apply_epg_sources()
+{
+	epg_id_source = get_main_epg_id_source();
+	epg_params = get_epg_sources();
+	epg_presets.clear();
+	for (const auto& param : epg_params)
+	{
+		epg_presets.emplace_back(param.epg_preset);
+	}
+}
+
+nlohmann::json plugin_config::get_epg_root(const EpgParameters& epg_param, const nlohmann::json& epg_data)
+{
+	std::string epg_root = epg_param.epg_root;
 	nlohmann::json ch_data = epg_data;
 	if (epg_root.empty())
 	{

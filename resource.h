@@ -63,7 +63,6 @@
 #define IDS_STRING_PLUGIN_CONFIG        136
 #define IDD_DIALOG_PLUGIN_CONFIG_TV     136
 #define IDS_STRING_FAVORITES            137
-#define IDD_DIALOG_PLUGIN_CONFIG_EPG    137
 #define IDD_DIALOG_PLUGIN_CONFIG_VOD    138
 #define IDS_STRING_MEDIATEKA            138
 #define IDS_STRING_ALL_CHANNELS         139
@@ -88,7 +87,6 @@
 #define IDS_STRING_FMT_READED           156
 #define IDS_STRING_FMT_STREAM_INFO      157
 #define IDS_STRING_FMT_CHANNELS_TOOLTIP1 158
-#define IDS_STRING_FMT_CHANNELS_TOOLTIP2 159
 #define IDS_STRING_FMT_CHANNELS_TOOLTIP3 160
 #define IDS_STRING_FMT_PLAYLIST_TOOLTIPS 161
 #define IDS_STRING_YES                  162
@@ -103,8 +101,8 @@
 #define IDS_STRING_BUTTON_SEARCH_NEXT   171
 #define IDS_STRING_EDIT_URL_ID          172
 #define IDS_STRING_BUTTON_TEST_EPG      173
-#define IDS_STRING_EDIT_EPG1_ID         174
-#define IDS_STRING_EDIT_EPG2_ID         175
+#define IDS_STRING_EDIT_EPG_ID          174
+#define IDS_STRING_COMBO_EPG_SOURCE     175
 #define IDS_STRING_CHECK_ARCHIVE        177
 #define IDS_STRING_EDIT_ARCHIVE_DAYS    178
 #define IDS_STRING_CHECK_ADULT          179
@@ -248,7 +246,6 @@
 #define IDS_STRING_EDIT_EPG_TZ          319
 #define IDS_STRING_COMBO_ACCESS_TYPE    320
 #define IDS_STRING_COMBO_CATCHUP_TYPE   321
-#define IDS_STRING_EPG_TYPE             322
 #define IDS_STRING_BUTTON_EPG_SHOW      323
 #define IDS_STRING_EDIT_SET_ID          324
 #define IDS_STRING_EDIT_SET_TOKEN       325
@@ -410,8 +407,7 @@
 #define IDS_STRING_SATQ_P7              567
 #define IDS_STRING_BUTTON_RESET         600
 #define IDS_STRING_CHECK_CMP_TITLE      601
-#define IDS_STRING_CHECK_CMP_EPG1       613
-#define IDS_STRING_CHECK_CMP_EPG2       614
+#define IDS_STRING_CHECK_CMP_EPG        613
 #define IDS_STRING_CMP_ICON             615
 #define IDS_STRING_CMP_ARCHIVE          616
 #define IDS_STRING_COL_ARCHIVE          617
@@ -425,8 +421,8 @@
 #define IDS_STRING_EDEM_THEMATIC_SQ     625
 #define IDS_STRING_EDEM_THEMATIC_SORTED_SQ 626
 #define IDS_STRING_ERR_CANT_LOAD_CONFIG 627
-#define IDS_STRING_BUTTON_ADD_EPG       628
-#define IDS_STRING_COMBO_CUSTOM_XMLTV_EPG 629
+#define IDS_STRING_BUTTON_XMLTV_SOURCES 628
+#define IDS_STRING_BUTTON_JSON_SOURCES  629
 #define IDS_STRING_COMBO_CUSTOM_STREAM_TYPE 630
 #define IDS_STRING_COMBO_CUSTOM_ARC_STREAM_TYPE 631
 #define IDS_STRING_ERR_FAILED_UNPACK_PACKAGE 632
@@ -450,6 +446,30 @@
 #define IDD_DIALOG_VOD_CODE             649
 #define IDS_STRING_ASK_RESET_CONFIG     650
 #define IDS_STRING_ASK_SEND_REPORT      651
+#define IDD_DIALOG_EPG_SOURCES          652
+#define IDD_DIALOG_EPG_SOURCE           653
+#define IDD_DIALOG_EPG_SERVER           654
+#define IDS_STRING_ASK_OLD_CHANNELS_LIST 655
+#define IDS_STRING_YES_TO_ALL           656
+#define IDS_STRING_INFO_PLUGINS_SKIPPED 657
+#define IDS_STRING_EPG_SOURCE_AUTO      658
+#define IDS_STRING_EPG_LOADING          659
+#define IDS_STRING_JSON_SOURCES         660
+#define IDS_STRING_EPG_SOURCE_TYPE      661
+#define IDS_STRING_EPG_SOURCE_CONFIG    662
+#define IDS_STRING_EPG_SOURCE_PRESET    663
+#define IDS_STRING_EPG_SOURCE_OWN       664
+#define IDS_STRING_EPG_ADD_SERVER       665
+#define IDS_STRING_EPG_ADD_OWN          666
+#define IDS_STRING_EPG_NAME_USED        667
+#define IDS_STRING_EPG_REMOVE_OWN       668
+#define IDS_STRING_EPG_EMPTY_FIELDS     669
+#define IDS_STRING_EPG_SERVER_FAILED    670
+#define IDS_STRING_EPG_TEST_FAILED      671
+#define IDS_STRING_EPG_TEST_RESULT      672
+#define IDS_STRING_EDIT_EPG_PROVIDER    673
+#define IDS_STRING_EDIT_EPG_ICON        674
+#define IDS_STRING_WARN_PLUGIN_IMAGE    675
 #define IDC_BUTTON_ABOUT                1001
 #define IDC_CHECK_CASE_HIDE             1002
 #define IDC_CHECK_REGEX_HIDE            1003
@@ -457,7 +477,7 @@
 #define IDC_BUTTON_DOWNLOAD_PLAYLIST    1006
 #define IDC_BUTTON_GET                  1007
 #define IDC_BUTTON_RELOAD_ICON          1008
-#define IDC_BUTTON_ADD_EPG              1009
+#define IDC_BUTTON_XMLTV_SOURCES        1009
 #define IDC_BUTTON_IMPORT               1010
 #define IDC_BUTTON_ADD_NEW_CHANNELS_LIST 1011
 #define IDC_BUTTON_ACCOUNT_SETTINGS     1012
@@ -492,7 +512,7 @@
 #define IDC_CHECK_SHOW_CHANGED_CH       1041
 #define IDC_EDIT_PASSWORD               1042
 #define IDC_CHECK_SHOW_DUPLICATES       1042
-#define IDC_EDIT_EPG1_ID                1043
+#define IDC_EDIT_EPG_ID                 1043
 #define IDC_EDIT_INFO_AUDIO             1044
 #define IDC_EDIT_INFO_VIDEO             1045
 #define IDC_EDIT_LOGIN                  1047
@@ -505,7 +525,6 @@
 #define IDC_EDIT_EPG_DESC               1053
 #define IDC_EDIT_STREAM_ARCHIVE_URL     1053
 #define IDC_EDIT_ICON_URL               1053
-#define IDC_EDIT_EPG2_ID                1054
 #define IDC_EDIT_EPG_START              1054
 #define IDC_EDIT_URL_ID                 1055
 #define IDC_EDIT_EPG_END                1055
@@ -518,10 +537,7 @@
 #define IDC_MFCLINK_DONATE              1059
 #define IDC_EDIT_SET_ID                 1059
 #define IDC_PROGRESS_LOAD               1060
-#define IDC_EDIT_SET_TOKEN              1060
-#define IDC_EDIT_UTC                    1061
 #define IDC_EDIT_ARCHIVE_URL            1062
-#define IDC_EDIT_SET_DUNE_IP            1062
 #define IDC_EDIT_EPG_DOMAIN             1063
 #define IDC_STATIC_APP_TITLE            1064
 #define IDC_EDIT_EPG_DOMAIN2            1064
@@ -565,9 +581,6 @@
 #define IDC_STATIC_PROFILE              1098
 #define IDC_EDIT_EPG                    1099
 #define IDC_RICHEDIT_EPG                1100
-#define IDC_RADIO_EPG1                  1101
-#define IDC_RADIO_EPG2                  1102
-#define IDC_RADIO_EPG3                  1103
 #define IDC_COMBO_LANG                  1105
 #define IDC_SPLIT_BUTTON_PACK           1106
 #define IDC_EDIT_CACHE_TTL              1106
@@ -578,8 +591,7 @@
 #define IDC_STATIC_ICON_SIZE            1109
 #define IDC_CHECK_CMP_TITLE             1110
 #define IDC_CHECK_CMP_ICON              1111
-#define IDC_CHECK_CMP_EPG1              1112
-#define IDC_CHECK_CMP_EPG2              1113
+#define IDC_CHECK_CMP_EPG               1112
 #define IDC_CHECK_CMP_ARCHIVE           1114
 #define IDC_CHECK_AUTO_HIDE             1115
 #define IDC_COMBO_STRING_SHOW           1116
@@ -685,7 +697,6 @@
 #define IDC_COMBO_STREAM_TYPE           1194
 #define IDC_COMBO_CATCHUP_TYPE          1195
 #define IDC_COMBO_CUSTOM_STREAM_TYPE    1195
-#define IDC_COMBO_EPG_TYPE              1196
 #define IDC_STATIC_SUBST2               1196
 #define IDC_BUTTON_EPG_SHOW             1197
 #define IDC_EDIT_PLUGIN_NAME            1198
@@ -693,7 +704,7 @@
 #define IDC_DATETIMEPICKER_DATE         1199
 #define IDC_COMBO_CUSTOM_ARC_STREAM_TYPE 1200
 #define IDC_CHECK_SQUARE_ICONS          1201
-#define IDC_COMBO_CUSTOM_XMLTV_EPG      1201
+#define IDC_COMBO_EPG_SOURCE            1201
 #define IDC_BUTTON_PLAYLIST_SHOW        1202
 #define IDC_CHECK_ENABLE_BALANCE        1202
 #define IDC_BUTTON_STREAM_PARSE         1203
@@ -752,7 +763,6 @@
 #define IDC_STATIC_PL_DOMAIN            1244
 #define IDC_COMBO_VOD_ENGINE            1245
 #define IDC_COMBO_SERVER                1246
-#define IDC_CHECK_EPG_SHOW_LINK         1247
 #define IDC_EDIT_TIME_SHIFT_MINS        1248
 #define IDC_SPIN_TIME_SHIFT_MINS        1249
 #define IDC_STATIC_API_DOMAIN           1250
@@ -801,6 +811,19 @@
 #define IDC_CHECK_LOCKED                1350
 #define IDC_CHECK_LEGACY_PLUGIN         1351
 #define IDC_EDIT_VOD_CODE               1352
+#define IDC_BUTTON_JSON_SOURCES         1353
+#define IDC_EDIT_EPG_SOURCE_NAME        1354
+#define IDC_EDIT_EPG_PROVIDER           1355
+#define IDC_EDIT_EPG_ICON               1356
+#define IDC_LIST_EPG_SOURCES            1357
+#define IDC_BUTTON_MOVE_UP              1358
+#define IDC_BUTTON_MOVE_DOWN            1359
+#define IDC_BUTTON_EPG_EDIT             1360
+#define IDC_COMBO_EPG_SERVER            1361
+#define IDC_COMBO_EPG_PROVIDER          1362
+#define IDC_BUTTON_EPG_LOAD             1363
+#define IDC_STATIC_EPG_SERVER_INFO      1364
+#define IDC_BUTTON_EPG_JSON             1365
 
 // Next default values for new objects
 //
@@ -808,7 +831,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        283
 #define _APS_NEXT_COMMAND_VALUE         32812
-#define _APS_NEXT_CONTROL_VALUE         1353
+#define _APS_NEXT_CONTROL_VALUE         1366
 #define _APS_NEXT_SYMED_VALUE           1180
 #endif
 #endif

@@ -74,8 +74,7 @@ void CMainSettingsPage::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_CHECK_CMP_TITLE, m_bCmpTitle);
 	DDX_Check(pDX, IDC_CHECK_CMP_ICON, m_bCmpIcon);
 	DDX_Check(pDX, IDC_CHECK_CMP_ARCHIVE, m_bCmpArchive);
-	DDX_Check(pDX, IDC_CHECK_CMP_EPG1, m_bCmpEpg1);
-	DDX_Check(pDX, IDC_CHECK_CMP_EPG2, m_bCmpEpg2);
+	DDX_Check(pDX, IDC_CHECK_CMP_EPG, m_bCmpEpg);
 	DDX_Control(pDX, IDC_BUTTON_CLEAR_CACHE, m_wndClearCache);
 }
 
@@ -92,8 +91,7 @@ BOOL CMainSettingsPage::OnInitDialog()
 	AddTooltip(IDC_CHECK_PORTABLE, IDS_STRING_CHECK_PORTABLE);
 	AddTooltip(IDC_CHECK_CONVERT_DUPES, IDS_STRING_CHECK_CONVERT_DUPES);
 	AddTooltip(IDC_CHECK_CMP_TITLE, IDS_STRING_CHECK_CMP_TITLE);
-	AddTooltip(IDC_CHECK_CMP_EPG1, IDS_STRING_CHECK_CMP_EPG1);
-	AddTooltip(IDC_CHECK_CMP_EPG2, IDS_STRING_CHECK_CMP_EPG2);
+	AddTooltip(IDC_CHECK_CMP_EPG, IDS_STRING_CHECK_CMP_EPG);
 	AddTooltip(IDC_CHECK_CMP_ICON, IDS_STRING_CMP_ICON);
 	AddTooltip(IDC_CHECK_CMP_ARCHIVE, IDS_STRING_CMP_ARCHIVE);
 
@@ -112,8 +110,7 @@ BOOL CMainSettingsPage::OnInitDialog()
 	m_bCmpTitle   = (flags & CMP_FLAG_TITLE) ? TRUE : FALSE;
 	m_bCmpIcon    = (flags & CMP_FLAG_ICON) ? TRUE : FALSE;
 	m_bCmpArchive = (flags & CMP_FLAG_ARCHIVE) ? TRUE : FALSE;
-	m_bCmpEpg1    = (flags & CMP_FLAG_EPG1) ? TRUE : FALSE;
-	m_bCmpEpg2    = (flags & CMP_FLAG_EPG2) ? TRUE : FALSE;
+	m_bCmpEpg    = (flags & CMP_FLAG_EPG) ? TRUE : FALSE;
 
 	int nCurrent = 0;
 	for (const auto& [key, value] : theApp.m_LangMap)
@@ -154,8 +151,7 @@ BOOL CMainSettingsPage::OnApply()
 	flags |= (m_bCmpTitle ? CMP_FLAG_TITLE : 0);
 	flags |= (m_bCmpIcon ? CMP_FLAG_ICON : 0);
 	flags |= (m_bCmpArchive ? CMP_FLAG_ARCHIVE : 0);
-	flags |= (m_bCmpEpg1 ? CMP_FLAG_EPG1 : 0);
-	flags |= (m_bCmpEpg2 ? CMP_FLAG_EPG2 : 0);
+	flags |= (m_bCmpEpg ? CMP_FLAG_EPG : 0);
 	GetConfig().set_int(true, REG_CMP_FLAGS, flags);
 
 	GetConfig().SetPortable(m_bPortable);

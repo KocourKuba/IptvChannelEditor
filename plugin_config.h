@@ -102,14 +102,46 @@ public:
 	std::wstring get_internal_epg_url(const std::wstring& source_id);
 
 	/// <summary>
-	/// set prefilled EPG parsing preset for selected epg type
+	/// ordered list of json EPG sources selected for the provider. Order is a search priority.
+	/// If nothing was selected - all sources of the config
 	/// </summary>
-	void set_epg_preset(size_t epg_idx, const std::string& preset_name);
+	std::vector<EpgSource> get_epg_source_list() const;
 
 	/// <summary>
-	/// get EPG parsing preset index for selected epg type
+	/// store ordered list of json EPG sources to the settings
 	/// </summary>
-	size_t get_epg_preset_idx(size_t epg_idx) const;
+	void set_epg_source_list(const std::vector<EpgSource>& sources);
+
+	/// <summary>
+	/// json EPG sources created by user, common for all providers
+	/// </summary>
+	static std::vector<EpgParameters> load_own_epg_sources();
+	static void save_own_epg_sources(const std::vector<EpgParameters>& sources);
+
+	/// <summary>
+	/// update references to the renamed own source in the settings of all providers
+	/// </summary>
+	static void rename_own_epg_source(const std::string& old_name, const std::string& new_name);
+
+	/// <summary>
+	/// parameters of selected json EPG sources in the priority order
+	/// </summary>
+	std::vector<EpgParameters> get_epg_sources() const;
+
+	/// <summary>
+	/// type of the EPG ID stored in the channels list. It defined by the first source of the config
+	/// </summary>
+	int get_main_epg_id_source() const { return epg_params.empty() ? (int)epg_id_sources::enEpgId : epg_params.front().epg_id_source; }
+
+	/// <summary>
+	/// write selected sources to the config of the packed plugin
+	/// </summary>
+	void apply_epg_sources();
+
+	/// <summary>
+	/// remove unused parameters and set names for configs saved by the previous versions
+	/// </summary>
+	void normalize_epg_params();
 
 	/// <summary>
 	/// set path used to send logs to developer
@@ -267,30 +299,18 @@ public:
 	void set_supported_stream(size_t idx, const StreamParameters& val) { streams_config[idx] = val; }
 
 	/// <summary>
-	/// return supported stream
+	/// property json EPG sources of the config
 	/// </summary>
-	/// <returns>const StreamParameters&</returns>
-	const std::array<EpgParameters, 2>& get_epg_parameters() const { return epg_params; }
-	std::array<EpgParameters, 2>& get_epg_parameters() { return epg_params; }
-
-	/// <summary>
-	/// property epg parameter by index
-	/// </summary>
-	EpgParameters& get_epg_parameter(int idx) { return epg_params[idx]; };
-
-	/// <summary>
-	/// property epg domain
-	/// </summary>
-	std::wstring get_epg_domain(size_t idx) { return epg_params[idx].get_epg_domain(); };
-	void set_epg_domain(size_t idx, const std::wstring& val) { epg_params[idx].set_epg_domain(val); };
+	const std::vector<EpgParameters>& get_epg_parameters() const { return epg_params; }
+	std::vector<EpgParameters>& get_epg_parameters() { return epg_params; }
 
 	/// <summary>
 	/// returns json root for epg iteration
 	/// </summary>
-	/// <param name="epg_idx">index of epg, primary/secondary</param>
+	/// <param name="epg_param">json EPG source</param>
 	/// <param name="epg_data">downloaded json</param>
 	/// <returns>json entry pointed to epg list</returns>
-	nlohmann::json get_epg_root(int epg_idx, const nlohmann::json& epg_data) const;
+	static nlohmann::json get_epg_root(const EpgParameters& epg_param, const nlohmann::json& epg_data);
 
 	/// <summary>
 	/// property servers list static, not loaded from provider settings
@@ -512,6 +532,12 @@ public:
 		SERIALIZE_STRUCT(j, c, static_api_domains); //-V601
 		SERIALIZE_STRUCT(j, c, streams_config);
 		SERIALIZE_STRUCT(j, c, epg_params);
+		// only for packed plugin
+		if (!c.epg_presets.empty())
+		{
+			SERIALIZE_STRUCT(j, c, epg_presets);
+			SERIALIZE_STRUCT(j, c, epg_id_source);
+		}
 		SERIALIZE_STRUCT(j, c, files_list);
 		SERIALIZE_STRUCT(j, c, manifest_list);
 		SERIALIZE_STRUCT(j, c, servers_list);
@@ -560,6 +586,7 @@ public:
 		DESERIALIZE_STRUCT(j, c, static_api_domains);
 		DESERIALIZE_STRUCT(j, c, streams_config);
 		DESERIALIZE_STRUCT(j, c, epg_params);
+		c.normalize_epg_params();
 		DESERIALIZE_STRUCT(j, c, files_list);
 		DESERIALIZE_STRUCT(j, c, manifest_list);
 		DESERIALIZE_STRUCT(j, c, servers_list);
@@ -632,7 +659,11 @@ protected:
 	// setting for parsing uri streams
 	std::array<StreamParameters, 2> streams_config;
 	// setting for parsing json EPG
-	std::array<EpgParameters, 2> epg_params;
+	std::vector<EpgParameters> epg_params;
+	// names of json EPG sources in the priority order, filled only for the packed plugin
+	std::vector<std::string> epg_presets;
+	// type of the EPG ID in the channels list, filled only for the packed plugin
+	int epg_id_source = (int)epg_id_sources::enEpgId;
 	std::vector<DynamicParamsInfo> files_list;
 	std::vector<DynamicParamsInfo> manifest_list;
 	std::vector<DynamicParamsInfo> servers_list;

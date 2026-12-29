@@ -28,6 +28,9 @@ require_once 'epg_manager_xmltv.php';
 class Epg_Manager_Json extends Epg_Manager_Xmltv
 {
     const /* (int)	  */ EPG_PARAM = 'epg_param';
+    const /* (char *) */ EPG_PRESET = 'epg_preset';
+    const /* (char *) */ PRESET_ID = 'preset_id';
+    const /* (int)	  */ EPG_ID_SOURCE = 'epg_id_source';
     const /* (char *) */ EPG_DOMAIN = 'epg_domain';
     const /* (char *) */ EPG_URL = 'epg_url';
     const /* (char *) */ EPG_ROOT = 'epg_root';
@@ -41,6 +44,18 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
     const /* (char *) */ EPG_USE_DURATION = 'epg_use_duration';
     const /* (char *) */ EPG_TIMEZONE = 'epg_timezone';
 
+    // values of epg_id_source
+    const SOURCE_TVG_ID = 0;
+    const SOURCE_CHANNEL_ID = 1;
+    const SOURCE_TITLE = 2;
+
+    // keys of the channel EPG ids
+    const ID_EPG = 'epg_id';
+    const ID_CHANNEL = 'id';
+    const ID_TITLE = 'title';
+
+    const EMPTY_EPG_TTL = 300; // empty answer of the server is not requested again for 5 minutes
+
     // channels_info.json of the proiptv EPG server
     const INFO_EPG_ID = 'epg_id';
     const INFO_EPG_ALIASES = 'epg_aliases';
@@ -50,10 +65,10 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
     const CHANNELS_INFO_NOT_AVAILABLE_TTL = 86400; // server without channels info is checked again after 24 hours
 
     /**
-     * contains current dune IP
-     * @var string
+     * urls without EPG and time when they can be requested again
+     * @var array
      */
-    protected $dune_ip;
+    protected $empty_epg_urls = array();
 
     /**
      * contains known channels and aliases
@@ -90,16 +105,13 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
         $day_epg = array();
         $unknown_on_server = 0;
         $requested = 0;
-        $first = reset($epg_ids);
-        foreach (array(Plugin_Constants::EPG_FIRST, Plugin_Constants::EPG_SECOND) as $key => $epg_source) {
-            $channel_id = $channel->get_id();
-            $channel_title = $channel->get_title();
-            $epg_id = isset($epg_ids[$key]) ? $epg_ids[$key] : $first;
+        $channel_id = $channel->get_id();
+        $channel_title = $channel->get_title();
+        // sources are listed in the order of priority, next one is used only if previous has no EPG for this day
+        foreach ($this->plugin->config->get_epg_presets() as $epg_source) {
+            $epg_id = $this->get_source_epg_id($epg_source, $channel);
 
-            hd_debug_print("Try to load EPG ID: '$epg_id' for channel '$channel_id' ($channel_title)");
-
-            $epg_template_url = $this->plugin->config->get_epg_parameter($epg_source, self::EPG_URL);
-            if (empty($epg_template_url)) continue;
+            hd_debug_print("Try to load EPG ID: '$epg_id' from '$epg_source' for channel '$channel_id' ($channel_title)");
 
             // proiptv type EPG server knows which channels it has EPG for: do not request unknown ones
             $known_id = $this->resolve_known_epg_id($epg_source, $epg_id, $channel_title);
@@ -113,10 +125,23 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
                 $epg_id = $known_id;
             }
 
+            if ((string)$epg_id === '') {
+                hd_debug_print("EPG ID not defined for source '$epg_source'");
+                continue;
+            }
+
             $epg_url = $this->get_egp_url($epg_source, $epg_id, $channel_id, $day_start_ts);
             if (empty($epg_url)) continue;
 
             $requested++;
+
+            if (isset($this->empty_epg_urls[$epg_url])) {
+                if ($this->empty_epg_urls[$epg_url] > time()) {
+                    hd_debug_print("No EPG on server (cached): $epg_url");
+                    continue;
+                }
+                unset($this->empty_epg_urls[$epg_url]);
+            }
 
             $epg_cache_file = get_data_path('/epg_cache/' . Hashed_Array::hash($epg_url) . ".cache");
             $from_cache = false;
@@ -146,7 +171,12 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
 
             $counts = count($all_epg);
             if ($counts === 0) {
-                hd_debug_print("Empty or no EPG data for " . $channel->get_id());
+                hd_debug_print("Empty or no EPG data for $channel_id");
+                // connection errors are not remembered, server can be available at the next request
+                $curl = Curl_Wrapper::getInstance();
+                if ($from_cache || (in_array((int)$curl->get_error_no(), array(0, 22)) && $curl->get_http_code() > 0 && $curl->get_http_code() < 500)) {
+                    $this->empty_epg_urls[$epg_url] = time() + self::EMPTY_EPG_TTL;
+                }
                 continue;
             }
 
@@ -191,6 +221,35 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
         return $day_epg;
     }
 
+    /**
+     * EPG ID of the channel for selected json source
+     *
+     * @param string $epg_source
+     * @param Channel $channel
+     * @return string
+     */
+    public function get_source_epg_id($epg_source, $channel)
+    {
+        $epg_ids = $channel->get_epg_ids();
+        $epg_id = isset($epg_ids[self::ID_EPG]) ? $epg_ids[self::ID_EPG] : '';
+
+        $id_source = (int)$this->plugin->config->get_epg_parameter($epg_source, self::EPG_ID_SOURCE);
+        if ($id_source === $this->plugin->config->get_main_epg_id_source()) {
+            // the same type as in the channels list, it can be changed by user in the editor
+            return $epg_id;
+        }
+
+        switch ($id_source) {
+            case self::SOURCE_CHANNEL_ID:
+                return (string)$channel->get_id();
+            case self::SOURCE_TITLE:
+                return $channel->get_title();
+            default:
+                $ext_params = $channel->get_ext_params();
+                return empty($ext_params[Stream_Params::TVG_ID]) ? $epg_id : $ext_params[Stream_Params::TVG_ID];
+        }
+    }
+
      public function get_egp_url($epg_source, $epg_id, $channel_id, $day_start_ts)
      {
          $epg_url = $this->plugin->config->get_epg_parameter($epg_source, self::EPG_URL);
@@ -204,12 +263,12 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
              array(Plugin_Macros::EPG_DOMAIN,
                  Plugin_Macros::EPG_ID,
                  Plugin_Macros::ID,
-                 Plugin_Macros::DUNE_IP
+                 Plugin_Macros::PROVIDER
              ),
              array($this->plugin->config->get_epg_parameter($epg_source, self::EPG_DOMAIN),
                  $epg_id,
                  $channel_id,
-                 $this->dune_ip
+                 $this->plugin->config->get_epg_parameter($epg_source, self::PRESET_ID)
              ),
              $epg_url);
 
@@ -236,6 +295,7 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
     {
         $this->ch_info_cache = array();
         $this->ch_info_url_cache = array();
+        $this->empty_epg_urls = array();
         $mask = get_data_path(EPG_CACHE_SUBDIR . '/*.cache');
         hd_debug_print("clear cache files: $mask");
         $files = glob($mask);
@@ -426,13 +486,16 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
             return '';
         }
 
-        if (isset($this->ch_info_url_cache[$folder])) {
-            return $this->ch_info_url_cache[$folder];
+        // the same link template can be used by several sources
+        $preset_id = $this->plugin->config->get_epg_parameter($epg_source, self::PRESET_ID);
+        $key = $epg_source . '|' . $folder;
+        if (isset($this->ch_info_url_cache[$key])) {
+            return $this->ch_info_url_cache[$key];
         }
 
         $url = str_replace(
-            array(Plugin_Macros::EPG_DOMAIN, Plugin_Macros::DUNE_IP),
-            array($this->plugin->config->get_epg_parameter($epg_source, self::EPG_DOMAIN), $this->dune_ip),
+            array(Plugin_Macros::EPG_DOMAIN, Plugin_Macros::PROVIDER),
+            array($this->plugin->config->get_epg_parameter($epg_source, self::EPG_DOMAIN), $preset_id),
             $this->plugin->config->replace_account_vars($folder));
 
         // all macros must be resolved
@@ -442,7 +505,7 @@ class Epg_Manager_Json extends Epg_Manager_Xmltv
             $url .= 'channels_info.json';
         }
 
-        $this->ch_info_url_cache[$folder] = $url;
+        $this->ch_info_url_cache[$key] = $url;
         return $url;
     }
 

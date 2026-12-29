@@ -203,6 +203,68 @@ const std::map<std::string, EpgParameters>& PluginFactory::get_epg_presets() con
 	return m_known_presets;
 }
 
+std::string PluginFactory::find_epg_preset(const EpgParameters& params, const std::string& preferred) const
+{
+	// name can contain alias: "proiptv (edem)"
+	const auto& name = preferred.substr(0, preferred.find(" ("));
+	if (const auto& it = m_known_presets.find(name); it != m_known_presets.end() && it->second.is_same_parser(params))
+	{
+		return name;
+	}
+
+	std::string found;
+	for (const auto& [key, preset] : m_known_presets)
+	{
+		if (!preset.is_same_parser(params)) continue;
+
+		if (preset.epg_url == params.epg_url)
+		{
+			return key;
+		}
+
+		if (found.empty())
+		{
+			found = key;
+		}
+	}
+
+	return found;
+}
+
+void PluginFactory::name_epg_sources(const std::string& type, std::vector<EpgParameters>& params) const
+{
+	const auto& pair = m_config_storage.find(type);
+	for (auto& param : params)
+	{
+		if (param.epg_preset != param.epg_param) continue;
+
+		std::string name;
+		if (pair != m_config_storage.end())
+		{
+			// source of the user config, use the name from the default config
+			const auto& defaults = pair->second.get_epg_parameters();
+			const auto& it = std::find_if(defaults.begin(), defaults.end(), [&param](const auto& item)
+										  {
+											  return item.epg_param == param.epg_param && item.is_same_parser(param);
+										  });
+			if (it != defaults.end())
+			{
+				name = it->epg_preset;
+			}
+		}
+
+		if (name.empty())
+		{
+			name = find_epg_preset(param, type);
+		}
+
+		if (!name.empty() && std::none_of(params.begin(), params.end(), [&name](const auto& item) { return item.epg_preset == name; }))
+		{
+			param.epg_preset = name;
+		}
+	}
+}
+
 IconPackInfo PluginFactory::get_icon_pack_info(const size_t idx) const
 {
 	if (idx < m_image_libs.size())
@@ -216,6 +278,31 @@ IconPackInfo PluginFactory::get_icon_pack_info(const size_t idx) const
 const std::vector<IconPackInfo>& PluginFactory::get_icon_packs() const
 {
 	return m_image_libs;
+}
+
+void PluginFactory::add_config_presets(const nlohmann::json& presets, plugin_config& cfg) const
+{
+	// "epg_presets": [{ "name": "proiptv", "alias": "edem" }], other fields overrides values of the preset
+	auto& params = cfg.get_epg_parameters();
+	for (const auto& item : presets)
+	{
+		const auto& name = utils::get_json_string("name", item);
+		const auto& pair = m_known_presets.find(name);
+		if (pair == m_known_presets.end()) continue;
+
+		EpgParameters param = pair->second;
+		param.epg_preset = name;
+		if (const auto& alias = utils::get_json_string("alias", item); !alias.empty())
+		{
+			param.preset_id = alias;
+			param.epg_preset = std::format("{:s} ({:s})", name, alias);
+		}
+		EpgParameters::from_json_wrapper(item, param);
+		params.emplace_back(param);
+	}
+
+	// set epg_param
+	cfg.normalize_epg_params();
 }
 
 bool PluginFactory::load_configs(bool dev /*= false*/)
@@ -290,6 +377,12 @@ bool PluginFactory::load_configs(bool dev /*= false*/)
 			plugin_config cfg;
 			cfg.clear();
 			plugin_config::from_json_wrapper(item.value(), cfg);
+			if (item.value().contains("epg_presets"))
+			{
+				add_config_presets(item.value()["epg_presets"], cfg);
+			}
+			name_epg_sources(item.key(), cfg.get_epg_parameters());
+
 			if (cfg.get_enabled())
 			{
 				m_config_storage.emplace(item.key(), cfg);

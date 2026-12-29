@@ -654,22 +654,33 @@ class Epg_Indexer
             }
 
             $channel_title = $channel->get_title();
-            $epg_ids = array_values($channel->get_epg_ids());
+            // names and id's of the channel in the order of priority: EPG ID, channel ID, title
+            $channel_ids = array_values($channel->get_epg_ids());
 
-            $placeHolders = implode(',', array_fill(0, count($epg_ids), '?'));
-            $stm = $db->prepare("SELECT DISTINCT channel_id FROM $table_ch WHERE alias IN ($placeHolders);");
+            $found = array();
+            $placeHolders = implode(',', array_fill(0, count($channel_ids), '?'));
+            $stm = $db->prepare("SELECT DISTINCT alias, channel_id FROM $table_ch WHERE alias IN ($placeHolders);");
             if ($stm !== false) {
-                foreach ($epg_ids as $index => $val) {
+                foreach ($channel_ids as $index => $val) {
                     $stm->bindValue($index + 1, mb_convert_case($val, MB_CASE_LOWER, "UTF-8"));
                 }
 
                 $res = $stm->execute();
                 if (!$res) {
-                    throw new Exception("Query failed for epg's: " . json_format_unescaped($epg_ids) . " ($channel_title)");
+                    throw new Exception("Query failed for epg's: " . json_format_unescaped($channel_ids) . " ($channel_title)");
                 }
 
                 while ($row = $res->fetchArray(SQLITE3_NUM)) {
-                    $epg_ids[] = (string)$row[0];
+                    $found[(string)$row[0]][] = (string)$row[1];
+                }
+            }
+
+            $epg_ids = array();
+            foreach ($channel_ids as $val) {
+                $epg_ids[] = $val;
+                $alias = mb_convert_case($val, MB_CASE_LOWER, "UTF-8");
+                if (isset($found[$alias])) {
+                    $epg_ids = array_merge($epg_ids, $found[$alias]);
                 }
             }
 
@@ -692,9 +703,16 @@ class Epg_Indexer
                         throw new Exception("Query failed for epg's: " . json_format_unescaped($epg_ids) . " ($channel_title)");
                     }
 
+                    $positions = array();
                     while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
                         $row['channel_id'] = (string)$row['channel_id'];
-                        $channel_position[] = $row;
+                        $positions[$row['channel_id']][] = $row;
+                    }
+
+                    foreach ($epg_ids as $val) {
+                        if (isset($positions[$val])) {
+                            $channel_position = array_merge($channel_position, $positions[$val]);
+                        }
                     }
                 }
             }

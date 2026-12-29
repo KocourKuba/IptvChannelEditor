@@ -68,17 +68,26 @@ class Epg_Indexer_Classic extends Epg_Indexer
             $this->xmltv_indexes[$hash][self::INDEX_CHANNELS] = $data;
         }
 
-        // try found channel_id by epg_id
-        $epg_ids = $channel->get_epg_ids();
+        // try found channel_id by epg_id, order of ids is a priority
+        $first_id = '';
         $channels = $this->xmltv_indexes[$hash][self::INDEX_CHANNELS];
-        foreach ($epg_ids as $epg_id) {
+        foreach ($channel->get_epg_ids() as $epg_id) {
             $epg_id_lower = mb_convert_case($epg_id, MB_CASE_LOWER, "UTF-8");
-            if (array_key_exists($epg_id_lower, $channels)) {
-                return $channels[$epg_id_lower];
+            if (!isset($channels[$epg_id_lower])) continue;
+
+            $found_id = $channels[$epg_id_lower];
+            // channel can be described in the source without programs, then use the next id.
+            if (empty($this->xmltv_indexes[$hash][self::INDEX_ENTRIES])
+                || isset($this->xmltv_indexes[$hash][self::INDEX_ENTRIES][$found_id])) {
+                return $found_id;
+            }
+
+            if ($first_id === '') {
+                $first_id = $found_id;
             }
         }
 
-        return '';
+        return $first_id;
     }
 
     /**
@@ -113,6 +122,11 @@ class Epg_Indexer_Classic extends Epg_Indexer
             }
 
             $positions = $this->xmltv_indexes[$hash][self::INDEX_ENTRIES];
+            if (!isset($positions[$channel_id])) {
+                // positions are loaded now, search again only for ids with programs
+                $channel_id = $this->get_epg_id($hash, $channel);
+            }
+
             if (!isset($positions[$channel_id])) {
                 throw new Exception("index positions for epg $channel_id is not exist");
             }

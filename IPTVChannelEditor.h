@@ -39,6 +39,22 @@ class Credentials;
 // See EdemChannelEditor.cpp for the implementation of this class
 //
 
+enum class PackResult
+{
+	enOk,
+	enFailed,
+	enSkipped, // user does not want to create plugin with outdated channels lists
+};
+
+/// answers of the user stored until the end of the batch creation
+struct PackBatchInfo
+{
+	bool yes_to_all = false;
+	std::map<std::wstring, bool> answers;
+	// images of the plugins that already were reported as not available
+	std::set<std::wstring> missing_images;
+};
+
 class CIPTVChannelEditorApp : public CWinAppEx
 {
 public:
@@ -54,12 +70,13 @@ public:
 
 	void FillLangMap();
 
-	bool PackPlugin(const std::string& plugin_type,
+	PackResult PackPlugin(const std::string& plugin_type,
 					bool showMessage,
 					bool make_web_update = false,
 					std::wstring output_path = L"",
 					bool noEmbed = false,
-					bool noCustom = false);
+					bool noCustom = false,
+					PackBatchInfo* batch = nullptr);
 
 
 	DECLARE_MESSAGE_MAP()

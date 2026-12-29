@@ -196,13 +196,12 @@ BEGIN
     CONTROL         "Custom Archive Url",IDC_CHECK_CUSTOM_ARCHIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,176,120,158,10
     EDITTEXT        IDC_EDIT_STREAM_ARCHIVE_URL,176,134,233,12,ES_AUTOHSCROLL
     COMBOBOX        IDC_COMBO_CUSTOM_ARC_STREAM_TYPE,338,118,71,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    CONTROL         "First EPG ID",IDC_RADIO_EPG1,"Button",BS_AUTORADIOBUTTON | WS_GROUP,177,150,70,10
-    CONTROL         "Second EPG ID",IDC_RADIO_EPG2,"Button",BS_AUTORADIOBUTTON,253,150,70,10
-    CONTROL         "XMLTV",IDC_RADIO_EPG3,"Button",BS_AUTORADIOBUTTON,328,150,38,10
-    PUSHBUTTON      "+",IDC_BUTTON_ADD_EPG,393,147,16,15,BS_ICON | BS_MULTILINE
-    EDITTEXT        IDC_EDIT_EPG1_ID,176,164,66,12,ES_AUTOHSCROLL
-    EDITTEXT        IDC_EDIT_EPG2_ID,253,164,66,12,ES_AUTOHSCROLL
-    COMBOBOX        IDC_COMBO_CUSTOM_XMLTV_EPG,328,164,80,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "EPG ID",IDC_STATIC,177,152,66,8
+    EDITTEXT        IDC_EDIT_EPG_ID,176,163,70,12,ES_AUTOHSCROLL
+    LTEXT           "EPG source",IDC_STATIC,250,152,80,8
+    COMBOBOX        IDC_COMBO_EPG_SOURCE,250,163,82,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "JSON",IDC_BUTTON_JSON_SOURCES,335,162,36,14
+    PUSHBUTTON      "XMLTV",IDC_BUTTON_XMLTV_SOURCES,373,162,36,14
     CONTROL         "Preview EPG",IDC_CHECK_SHOW_EPG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,177,224,84,10
     PUSHBUTTON      "View EPG",IDC_BUTTON_TEST_EPG,265,222,77,14
     CONTROL         "",IDC_RICHEDIT_EPG,"RichEdit20W",WS_VSCROLL | WS_TABSTOP | 0x844,176,179,232,41,WS_EX_STATICEDGE
@@ -312,8 +311,7 @@ BEGIN
     GROUPBOX        "Update changes",IDC_STATIC,7,129,330,43
     CONTROL         "Title",IDC_CHECK_CMP_TITLE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,143,71,10
     CONTROL         "Icon",IDC_CHECK_CMP_ICON,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,157,71,10
-    CONTROL         "First EPG",IDC_CHECK_CMP_EPG1,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,99,143,71,10
-    CONTROL         "Second EPG",IDC_CHECK_CMP_EPG2,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,99,157,71,10
+    CONTROL         "EPG ID",IDC_CHECK_CMP_EPG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,99,143,71,10
     CONTROL         "Archive",IDC_CHECK_CMP_ARCHIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,202,143,70,10
     EDITTEXT        IDC_EDIT_CACHE_TTL,138,19,19,12,ES_AUTOHSCROLL
     CONTROL         "",IDC_SPIN_CACHE_TTL,"msctls_updown32",UDS_SETBUDDYINT | UDS_ARROWKEYS,156,18,11,14
@@ -516,6 +514,7 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,151,260,50,14
     EDITTEXT        IDC_EDIT_ARCHIVE_URL,7,158,351,12,ES_AUTOHSCROLL | ES_READONLY
     CONTROL         "",IDC_STATIC_ICON,"Static",SS_BITMAP | SS_NOTIFY | SS_CENTERIMAGE | SS_SUNKEN,214,172,144,85
+    PUSHBUTTON      "JSON",IDC_BUTTON_EPG_JSON,308,260,50,14,NOT WS_VISIBLE
 END
 
 IDD_DIALOG_URL DIALOGEX 0, 0, 241, 47
@@ -619,7 +618,9 @@ BEGIN
     PUSHBUTTON      "+",IDC_BUTTON_ADD,7,99,16,14
     PUSHBUTTON      "-",IDC_BUTTON_REMOVE,24,99,16,14
     PUSHBUTTON      "Copy",IDC_BUTTON_COPY,42,99,44,14
-    PUSHBUTTON      "From playlist",IDC_BUTTON_PLAYLIST,89,99,73,14
+    PUSHBUTTON      "From playlist",IDC_BUTTON_PLAYLIST,89,99,57,14
+    PUSHBUTTON      "▲",IDC_BUTTON_MOVE_UP,150,99,16,14
+    PUSHBUTTON      "▼",IDC_BUTTON_MOVE_DOWN,168,99,16,14
 END
 
 IDD_DIALOG_PLUGIN_CONFIG_TV DIALOGEX 0, 0, 377, 236
@@ -659,59 +660,90 @@ BEGIN
     EDITTEXT        IDC_EDIT_CUSTOM_STREAM_ARC_TEMPLATE,7,203,363,12,ES_AUTOHSCROLL
 END
 
-IDD_DIALOG_PLUGIN_CONFIG_EPG DIALOGEX 0, 0, 377, 246
-STYLE DS_SETFONT | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
-EXSTYLE WS_EX_TOOLWINDOW
-CAPTION "EPG"
+IDD_DIALOG_EPG_SOURCES DIALOGEX 0, 0, 377, 166
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "JSON EPG sources"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    LTEXT           "EPG Type",-1,7,7,60,8
-    COMBOBOX        IDC_COMBO_EPG_TYPE,7,18,63,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "EPG ID Source",-1,75,7,77,8
-    COMBOBOX        IDC_COMBO_EPG_ID_SOURCE,75,18,97,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "EPG Domain",-1,7,32,116,8
-    EDITTEXT        IDC_EDIT_EPG_DOMAIN,7,43,117,12,ES_AUTOHSCROLL
-    LTEXT           "EPG Authorization",-1,129,32,116,8
-    EDITTEXT        IDC_EDIT_EPG_AUTH,129,43,175,12,ES_AUTOHSCROLL
-    LTEXT           "EPG source (URL or template)",-1,7,58,175,8
-    EDITTEXT        IDC_EDIT_EPG_URL,7,69,247,12,ES_AUTOHSCROLL
-    CONTROL         "<>",IDC_CHECK_EPG_SHOW_LINK,"Button",BS_AUTOCHECKBOX | BS_PUSHLIKE | WS_TABSTOP,256,68,15,13
-    LTEXT           "{DATE}",-1,272,58,98,8
-    EDITTEXT        IDC_EDIT_EPG_FMT_DATE,272,69,98,12,ES_AUTOHSCROLL
-    LTEXT           "Test EPG Url",-1,7,88,42,8
-    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,53,92,316,1
-    LTEXT           "{EPG_ID}",-1,7,98,39,8
-    EDITTEXT        IDC_EDIT_SET_EPG_ID,7,109,66,12,ES_AUTOHSCROLL
-    LTEXT           "{TOKEN}",-1,79,98,35,8
-    EDITTEXT        IDC_EDIT_SET_TOKEN,79,109,83,12,ES_AUTOHSCROLL
-    LTEXT           "{ID}",-1,168,98,39,8
-    EDITTEXT        IDC_EDIT_SET_ID,168,109,83,12,ES_AUTOHSCROLL
-    LTEXT           "{DATE}",-1,7,124,61,8
-    CONTROL         "",IDC_DATETIMEPICKER_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP,7,135,66,15
-    LTEXT           "{TIMESTAMP}",-1,79,124,59,8
-    EDITTEXT        IDC_EDIT_UTC,79,136,83,12,ES_AUTOHSCROLL | ES_NUMBER
-    LTEXT           "{DUNE_IP}",-1,168,125,35,8
-    EDITTEXT        IDC_EDIT_SET_DUNE_IP,168,136,83,12,ES_AUTOHSCROLL
-    PUSHBUTTON      "Test",IDC_BUTTON_EPG_SHOW,303,108,51,14
-    LTEXT           "JSON Parse",-1,7,153,42,8
-    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,53,158,315,1
-    LTEXT           "Parsing preset",-1,7,164,109,8
-    COMBOBOX        IDC_COMBO_EPG_PARSER_PRESET,7,175,76,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "EPG Root",-1,7,191,77,8
-    EDITTEXT        IDC_EDIT_EPG_ROOT,7,200,77,12,ES_AUTOHSCROLL
-    LTEXT           "EPG Name",-1,89,191,57,8
-    EDITTEXT        IDC_EDIT_EPG_NAME,89,200,77,12,ES_AUTOHSCROLL
-    LTEXT           "EPG Description",-1,171,191,61,8
-    EDITTEXT        IDC_EDIT_EPG_DESC,171,200,77,12,ES_AUTOHSCROLL
-    LTEXT           "EPG Timezone (UTC+)",-1,255,189,99,8
-    EDITTEXT        IDC_EDIT_EPG_TZ,255,200,28,12,ES_AUTOHSCROLL
-    LTEXT           "EPG Start",-1,7,216,57,8
-    EDITTEXT        IDC_EDIT_EPG_START,7,227,77,12,ES_AUTOHSCROLL
-    LTEXT           "EPG End",-1,89,216,57,8
-    EDITTEXT        IDC_EDIT_EPG_END,89,227,77,12,ES_AUTOHSCROLL
-    CONTROL         "Use duration",IDC_CHECK_USE_DURATION,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,171,228,82,10
-    LTEXT           "EPG Start Format",-1,255,215,99,8
-    EDITTEXT        IDC_EDIT_EPG_FMT_TIME,255,227,107,12,ES_AUTOHSCROLL
+    LTEXT           "Sources are used in the order of the list",-1,7,7,363,8
+    CONTROL         "",IDC_LIST_EPG_SOURCES,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,7,18,295,119
+    PUSHBUTTON      "Add",IDC_BUTTON_ADD,308,18,62,14
+    PUSHBUTTON      "Edit",IDC_BUTTON_EPG_EDIT,308,34,62,14
+    PUSHBUTTON      "Copy",IDC_BUTTON_COPY,308,50,62,14
+    PUSHBUTTON      "Remove",IDC_BUTTON_REMOVE,308,66,62,14
+    PUSHBUTTON      "Up",IDC_BUTTON_MOVE_UP,308,86,62,14
+    PUSHBUTTON      "Down",IDC_BUTTON_MOVE_DOWN,308,102,62,14
+    PUSHBUTTON      "Test",IDC_BUTTON_EPG_SHOW,308,122,62,14
+    DEFPUSHBUTTON   "OK",IDOK,266,145,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,320,145,50,14
+END
+
+IDD_DIALOG_EPG_SOURCE DIALOGEX 0, 0, 377, 232
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "JSON EPG source"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Name",-1,7,7,117,8
+    EDITTEXT        IDC_EDIT_EPG_SOURCE_NAME,7,17,150,12,ES_AUTOHSCROLL
+    LTEXT           "EPG ID Source",-1,163,7,100,8
+    COMBOBOX        IDC_COMBO_EPG_ID_SOURCE,163,17,103,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "{PROVIDER}",-1,272,7,98,8
+    EDITTEXT        IDC_EDIT_EPG_PROVIDER,272,17,98,12,ES_AUTOHSCROLL
+    LTEXT           "EPG source (URL or template)",-1,7,33,175,8
+    EDITTEXT        IDC_EDIT_EPG_URL,7,43,259,12,ES_AUTOHSCROLL
+    LTEXT           "{DATE}",-1,272,33,98,8
+    EDITTEXT        IDC_EDIT_EPG_FMT_DATE,272,43,98,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Domain",-1,7,59,116,8
+    EDITTEXT        IDC_EDIT_EPG_DOMAIN,7,69,150,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Authorization",-1,163,59,116,8
+    EDITTEXT        IDC_EDIT_EPG_AUTH,163,69,207,12,ES_AUTOHSCROLL
+    LTEXT           "JSON Parse",-1,7,87,60,8
+    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,70,91,300,1
+    LTEXT           "Parsing preset",-1,7,98,85,8
+    COMBOBOX        IDC_COMBO_EPG_PARSER_PRESET,7,108,87,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "EPG Root",-1,99,98,87,8
+    EDITTEXT        IDC_EDIT_EPG_ROOT,99,108,87,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Name",-1,191,98,87,8
+    EDITTEXT        IDC_EDIT_EPG_NAME,191,108,87,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Description",-1,283,98,87,8
+    EDITTEXT        IDC_EDIT_EPG_DESC,283,108,87,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Icon",-1,7,124,87,8
+    EDITTEXT        IDC_EDIT_EPG_ICON,7,134,87,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Start",-1,99,124,87,8
+    EDITTEXT        IDC_EDIT_EPG_START,99,134,87,12,ES_AUTOHSCROLL
+    LTEXT           "EPG End",-1,191,124,87,8
+    EDITTEXT        IDC_EDIT_EPG_END,191,134,87,12,ES_AUTOHSCROLL
+    CONTROL         "Use duration",IDC_CHECK_USE_DURATION,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,283,135,87,10
+    LTEXT           "EPG Start Format",-1,7,150,175,8
+    EDITTEXT        IDC_EDIT_EPG_FMT_TIME,7,160,179,12,ES_AUTOHSCROLL
+    LTEXT           "EPG Timezone (UTC+)",-1,191,150,110,8
+    EDITTEXT        IDC_EDIT_EPG_TZ,191,160,28,12,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Test EPG Url",-1,7,177,60,8
+    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,70,181,300,1
+    LTEXT           "{EPG_ID}",-1,7,187,60,8
+    EDITTEXT        IDC_EDIT_SET_EPG_ID,7,197,87,12,ES_AUTOHSCROLL
+    LTEXT           "{ID}",-1,99,187,60,8
+    EDITTEXT        IDC_EDIT_SET_ID,99,197,87,12,ES_AUTOHSCROLL
+    LTEXT           "{DATE}",-1,191,187,60,8
+    CONTROL         "",IDC_DATETIMEPICKER_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP,191,196,66,14
+    PUSHBUTTON      "Test",IDC_BUTTON_EPG_SHOW,262,196,51,14
+    DEFPUSHBUTTON   "OK",IDOK,266,213,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,320,213,50,14
+END
+
+IDD_DIALOG_EPG_SERVER DIALOGEX 0, 0, 240, 96
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "ProIPTV EPG server"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Server address",-1,7,7,160,8
+    COMBOBOX        IDC_COMBO_EPG_SERVER,7,17,170,60,CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Load",IDC_BUTTON_EPG_LOAD,182,16,51,14
+    LTEXT           "EPG variant (provider)",-1,7,35,160,8
+    COMBOBOX        IDC_COMBO_EPG_PROVIDER,7,45,170,120,CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "",IDC_STATIC_EPG_SERVER_INFO,7,62,226,8,SS_WORDELLIPSIS
+    DEFPUSHBUTTON   "OK",IDOK,129,75,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,183,75,50,14
 END
 
 IDD_DIALOG_PLUGIN_CONFIG_VOD DIALOGEX 0, 0, 377, 154
@@ -905,12 +937,28 @@ BEGIN
         BOTTOMMARGIN, 229
     END
 
-    IDD_DIALOG_PLUGIN_CONFIG_EPG, DIALOG
+    IDD_DIALOG_EPG_SOURCES, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 370
         TOPMARGIN, 7
-        BOTTOMMARGIN, 239
+        BOTTOMMARGIN, 159
+    END
+
+    IDD_DIALOG_EPG_SOURCE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 370
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 225
+    END
+
+    IDD_DIALOG_EPG_SERVER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 233
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 89
     END
 
     IDD_DIALOG_PLUGIN_CONFIG_VOD, DIALOG
@@ -953,7 +1001,6 @@ BEGIN
     50, 0, 0, 0,
     50, 0, 0, 0,
     50, 0, 0, 100,
-    50, 0, 0, 0,
     50, 0, 0, 0,
     50, 0, 0, 0,
     50, 0, 0, 0,
@@ -1054,7 +1101,6 @@ BEGIN
     0, 0, 0, 0,
     50, 100, 0, 0,
     50, 100, 0, 0,
-    0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
@@ -1169,6 +1215,7 @@ BEGIN
     0, 0, 100, 0,
     50, 100, 0, 0,
     0, 100, 100, 0,
+    100, 100, 0, 0,
     100, 100, 0, 0
 END
 
@@ -1267,6 +1314,8 @@ BEGIN
     0, 100, 0, 0,
     0, 100, 0, 0,
     0, 100, 0, 0,
+    0, 100, 0, 0,
+    0, 100, 0, 0,
     0, 100, 0, 0
 END
 
@@ -1314,56 +1363,76 @@ BEGIN
     0, 0, 100, 0
 END
 
-IDD_DIALOG_PLUGIN_CONFIG_EPG AFX_DIALOG_LAYOUT
+IDD_DIALOG_EPG_SOURCES AFX_DIALOG_LAYOUT
 BEGIN
     0,
+    0, 0, 100, 0,
+    0, 0, 100, 100,
+    100, 0, 0, 0,
+    100, 0, 0, 0,
+    100, 0, 0, 0,
+    100, 0, 0, 0,
+    100, 0, 0, 0,
+    100, 0, 0, 0,
+    100, 0, 0, 0,
+    100, 100, 0, 0,
+    100, 100, 0, 0
+END
+
+IDD_DIALOG_EPG_SOURCE AFX_DIALOG_LAYOUT
+BEGIN
+    0,
+    0, 0, 40, 0,
+    0, 0, 40, 0,
+    40, 0, 30, 0,
+    40, 0, 30, 0,
+    70, 0, 30, 0,
+    70, 0, 30, 0,
+    0, 0, 70, 0,
+    0, 0, 70, 0,
+    70, 0, 30, 0,
+    70, 0, 30, 0,
+    0, 0, 40, 0,
+    0, 0, 40, 0,
+    40, 0, 60, 0,
+    40, 0, 60, 0,
     0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
+    0, 0, 100, 0,
+    0, 0, 25, 0,
+    0, 0, 25, 0,
+    25, 0, 25, 0,
+    25, 0, 25, 0,
+    50, 0, 25, 0,
+    50, 0, 25, 0,
+    75, 0, 25, 0,
+    75, 0, 25, 0,
+    0, 0, 25, 0,
+    0, 0, 25, 0,
+    25, 0, 25, 0,
+    25, 0, 25, 0,
+    50, 0, 25, 0,
+    50, 0, 25, 0,
+    75, 0, 25, 0,
+    0, 0, 50, 0,
     0, 0, 50, 0,
     50, 0, 0, 0,
-    50, 0, 50, 0,
+    50, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 100, 0,
+    0, 0, 25, 0,
+    0, 0, 25, 0,
+    25, 0, 25, 0,
+    25, 0, 25, 0,
+    50, 0, 0, 0,
+    50, 0, 0, 0,
+    50, 0, 0, 0,
     100, 0, 0, 0,
-    100, 0, 0, 0,
-    100, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 100, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 100, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0,
-    0, 0, 0, 0
+    100, 0, 0, 0
+END
+
+IDD_DIALOG_EPG_SERVER AFX_DIALOG_LAYOUT
+BEGIN
+    0
 END
 
 IDD_DIALOG_PLUGIN_CONFIG_VOD AFX_DIALOG_LAYOUT
@@ -1554,7 +1623,7 @@ BEGIN
     0
 END
 
-IDD_DIALOG_PLUGIN_CONFIG_EPG DLGINIT
+IDD_DIALOG_EPG_SOURCE DLGINIT
 BEGIN
     IDC_COMBO_EPG_ID_SOURCE, 0x403, 7, 0
 0x5045, 0x2047, 0x4449, "\000" 
@@ -1852,8 +1921,7 @@ BEGIN
     IDS_STRING_FMT_PLAYLIST "{:s}, Channels: {:d}"
     IDS_STRING_FMT_READED   "Entries read: %d"
     IDS_STRING_FMT_STREAM_INFO "Get Stream Info: %d from %d"
-    IDS_STRING_FMT_CHANNELS_TOOLTIP1 "Name:\t\t%s\nID:\t\t%s\nEPG1 ID:\t%s\n"
-    IDS_STRING_FMT_CHANNELS_TOOLTIP2 "EPG2 ID:\t%s\n"
+    IDS_STRING_FMT_CHANNELS_TOOLTIP1 "Name:\t\t%s\nID:\t\t%s\nEPG ID:\t\t%s\n"
 END
 
 STRINGTABLE
@@ -1862,8 +1930,8 @@ BEGIN
     IDS_STRING_EDEM_THEMATIC_SQ "Thematic (Square icons)"
     IDS_STRING_EDEM_THEMATIC_SORTED_SQ "Thematic Sorted (Square icons)"
     IDS_STRING_ERR_CANT_LOAD_CONFIG "Can't load plugins configurations!"
-    IDS_STRING_BUTTON_ADD_EPG "Add XMLTV source"
-    IDS_STRING_COMBO_CUSTOM_XMLTV_EPG "XMLTV source"
+    IDS_STRING_BUTTON_XMLTV_SOURCES "Set up XMLTV sources"
+    IDS_STRING_BUTTON_JSON_SOURCES "Set up JSON EPG sources"
     IDS_STRING_COMBO_CUSTOM_STREAM_TYPE "Stream type for live URL"
     IDS_STRING_COMBO_CUSTOM_ARC_STREAM_TYPE "Stream type for archive URL"
     IDS_STRING_ERR_FAILED_UNPACK_PACKAGE 
@@ -1898,8 +1966,9 @@ BEGIN
     IDS_STRING_BUTTON_SEARCH_NEXT "Search next"
     IDS_STRING_EDIT_URL_ID  "Channel ID"
     IDS_STRING_BUTTON_TEST_EPG "View channel EPG in browser"
-    IDS_STRING_EDIT_EPG1_ID "Main EPG ID"
-    IDS_STRING_EDIT_EPG2_ID "Secondary EPG ID"
+    IDS_STRING_EDIT_EPG_ID  "Channel EPG ID"
+    IDS_STRING_COMBO_EPG_SOURCE 
+                            "Source used to preview EPG. Auto - search in all sources in the order of priority, as in the plugin"
 END
 
 STRINGTABLE
@@ -2146,7 +2215,6 @@ BEGIN
     IDS_STRING_COMBO_ACCESS_TYPE 
                             "Type of authorization used to download provider playlist or access to user account.\nOTTKey - iEdem/iLook, Login/Password or only Token."
     IDS_STRING_COMBO_CATCHUP_TYPE "Type of archive url. shift or flussonic."
-    IDS_STRING_EPG_TYPE     "Type of the EPG source. Primary or Secondary."
     IDS_STRING_BUTTON_EPG_SHOW 
                             "Load EPG from EPG url template with filled macroses. For test purposes."
     IDS_STRING_EDIT_SET_ID  "Set value for {ID} macros to test EPG template url."
@@ -2255,10 +2323,8 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_STRING_CHECK_CMP_EPG1 
-                            "Checks for the first EPG ID when comparing the channels differences"
-    IDS_STRING_CHECK_CMP_EPG2 
-                            "Checks for the second EPG ID when comparing the channels differences"
+    IDS_STRING_CHECK_CMP_EPG 
+                            "Checks for the EPG ID when comparing the channels differences"
     IDS_STRING_CMP_ICON     "Checks for the icon url when comparing the channels differences"
     IDS_STRING_CMP_ARCHIVE  "Checks for the archive days when comparing the channels differences"
     IDS_STRING_COL_ARCHIVE  "R"
@@ -2292,6 +2358,56 @@ BEGIN
                             "The saved configuration ""{:s}"" of the plugin ""{:s}"" was created by an older version of the editor and is not compatible with the current one.\nReset to the default configuration? The configuration file will not be deleted."
     IDS_STRING_ASK_SEND_REPORT 
                             "The program has crashed. Send the error report to the developer?"
+    IDS_STRING_ASK_OLD_CHANNELS_LIST 
+                            "Plugin ""{:s}"" includes channels lists saved by an older version of the editor:\n\n{:s}\nOpen them in the editor and save to convert to the current format.\nCreate the plugin with these lists anyway?"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_STRING_YES_TO_ALL 
+                            "Yes to all"
+    IDS_STRING_INFO_PLUGINS_SKIPPED 
+                            "Plugins not created because of outdated channels lists:\n\n{:s}"
+    IDS_STRING_EPG_SOURCE_AUTO 
+                            "Auto"
+    IDS_STRING_EPG_LOADING 
+                            "Loading XMLTV source..."
+    IDS_STRING_JSON_SOURCES 
+                            "JSON EPG sources"
+    IDS_STRING_EPG_SOURCE_TYPE 
+                            "Type"
+    IDS_STRING_EPG_SOURCE_CONFIG 
+                            "Configuration"
+    IDS_STRING_EPG_SOURCE_PRESET 
+                            "Preset"
+    IDS_STRING_EPG_SOURCE_OWN 
+                            "Own"
+    IDS_STRING_EPG_ADD_SERVER 
+                            "ProIPTV EPG server..."
+    IDS_STRING_EPG_ADD_OWN 
+                            "New own source..."
+    IDS_STRING_EPG_NAME_USED 
+                            "Source with name ""{:s}"" already exists!"
+    IDS_STRING_EPG_REMOVE_OWN 
+                            "Remove own source ""{:s}"" for all providers?\n\nYes - remove it completely\nNo - remove it only from this list"
+    IDS_STRING_EPG_EMPTY_FIELDS 
+                            "Required fields are not filled!"
+    IDS_STRING_EPG_SERVER_FAILED 
+                            "List is not loaded. Enter the name of the variant."
+    IDS_STRING_EPG_TEST_FAILED 
+                            "Failed to download EPG!\n\n{:s}\n{:s}"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_STRING_EPG_TEST_RESULT 
+                            "{:s}\n\nPrograms found: {:d}\n{:s}\n\nOpen received JSON?"
+    IDS_STRING_EDIT_EPG_PROVIDER 
+                            "Name of the EPG variant on the server. This value used for {PROVIDER} macros"
+    IDS_STRING_EDIT_EPG_ICON 
+                            "JSON field with link to the program image. Can be empty"
+    IDS_STRING_WARN_PLUGIN_IMAGE 
+                            "Image of the plugin is not available, the default one is used:\n\n{:s}\n{:s}"
 END
 
 #endif    // English (United States) resources

@@ -47,7 +47,7 @@ void PlaylistParseM3U8Thread(const std::shared_ptr<ThreadConfig> config, const s
 		{
 			auto entry = std::make_shared<PlaylistEntry>(playlist, rootPath);
 			const auto& pl_info = parent_plugin->get_current_playlist_info();
-			const auto& epg_info = parent_plugin->get_epg_parameters();
+			const auto epg_id_source = static_cast<epg_id_sources>(parent_plugin->get_main_epg_id_source());
 			int channels = 0;
 			int step = 0;
 
@@ -86,25 +86,16 @@ void PlaylistParseM3U8Thread(const std::shared_ptr<ThreadConfig> config, const s
 					parent_plugin->update_entry(*entry);
 
 					// special cases after parsing
-					for (int i = 0; i < parent_plugin->get_epg_parameters().size(); ++i)
+					switch (epg_id_source)
 					{
-						auto& epg_param = parent_plugin->get_epg_parameter(i);
-						if (epg_param.epg_url.empty()) continue;
-
-						switch (static_cast<epg_id_sources>(epg_param.get_epg_id_source()))
-						{
-							case epg_id_sources::enEpgId:
-								entry->set_epg_id(i, entry->get_epg_id());
-								break;
-							case epg_id_sources::enChannelId:
-								entry->set_epg_id(i, entry->get_id());
-								break;
-							case epg_id_sources::enChannelName:
-								entry->set_epg_id(i, entry->get_title());
-								break;
-							default:
-								break;
-						}
+						case epg_id_sources::enChannelId:
+							entry->set_epg_id(entry->get_id());
+							break;
+						case epg_id_sources::enChannelName:
+							entry->set_epg_id(entry->get_title());
+							break;
+						default:
+							break;
 					}
 
 					playlist->m_entries.emplace_back(entry);

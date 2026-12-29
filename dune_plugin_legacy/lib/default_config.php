@@ -1180,6 +1180,11 @@ class default_config extends dynamic_config
             if (!empty($catchup)) {
                 $pl_entries[$id][Stream_Params::CU_SOURCE] = $catchup;
             }
+
+            $tvg_id = $entry->getEntryAttribute('tvg-id');
+            if (!empty($tvg_id)) {
+                $pl_entries[$id][Stream_Params::TVG_ID] = $tvg_id;
+            }
         }
 
         hd_debug_print("Total entries:" . count($pl_entries) . ", mapped to ID $mapped");

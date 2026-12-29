@@ -425,13 +425,19 @@ class Starnet_Tv implements User_Input_Handler
                 }
                 $number = $num;
 
-                $epg_ids = array();
-                $epg_ids[] = (string)$xml_tv_channel->epg_id;
-                if (!empty($xml_tv_channel->tvg_id)) {
-                    $epg_ids[] = (string)$xml_tv_channel->tvg_id;
+                // order is a priority of search in the xmltv source
+                $epg_id = (string)$xml_tv_channel->epg_id;
+                if ($epg_id === '') {
+                    // channels lists before version 10
+                    $epg_id = (string)$xml_tv_channel->tvg_id;
                 }
-                $epg_ids[] = $channel_id;
-                $epg_ids[] = (string)$xml_tv_channel->caption;
+
+                $epg_ids = array();
+                if ($epg_id !== '') {
+                    $epg_ids[Epg_Manager_Json::ID_EPG] = $epg_id;
+                }
+                $epg_ids[Epg_Manager_Json::ID_CHANNEL] = (string)$channel_id;
+                $epg_ids[Epg_Manager_Json::ID_TITLE] = (string)$xml_tv_channel->caption;
                 $epg_ids = array_unique($epg_ids);
 
                 $protected = (int)$xml_tv_channel->protected && $enable_protected;

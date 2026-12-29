@@ -83,8 +83,7 @@ private:
 	BOOL m_bCmpTitle = TRUE;
 	BOOL m_bCmpIcon = TRUE;
 	BOOL m_bCmpArchive = TRUE;
-	BOOL m_bCmpEpg1 = TRUE;
-	BOOL m_bCmpEpg2 = TRUE;
+	BOOL m_bCmpEpg = TRUE;
 	int m_MaxThreads = 1;
 	int m_MaxCacheTTL = 24;
 	int m_ConnectTimeout = 10;

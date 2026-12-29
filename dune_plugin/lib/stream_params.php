@@ -14,5 +14,6 @@ class Stream_Params
     const /* (int)    */ CU_DURMIN               = 'cu_durmin';               // length of archive part used in flussonic types archive in minutes
     const /* (int)    */ CU_STOP                 = 'cu_stop';                 // end of archive part in unix timestamp
     const /* (int)    */ CU_SOURCE               = 'cu_source';               // catchup source
+    const /* (char*)  */ TVG_ID                  = 'tvg_id';                  // epg id from the playlist
     const /* (char*)  */ DUNE_PARAMS             = 'dune_params';             // additional dune params added to the end of the url
 }

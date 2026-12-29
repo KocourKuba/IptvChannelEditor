@@ -51,6 +51,8 @@ class Plugin_Constants
     // epg parameters
     const /* array */ EPG_CUSTOM_SOURCE = 'custom_epg_urls';
     const /* array */ EPG_PARAMS = 'epg_params';
+    const /* array */ EPG_PRESETS = 'epg_presets';
+    const /* (int) */ EPG_ID_SOURCE = 'epg_id_source';
 
     // server parameters
     const /* array */ SERVERS_LIST = 'servers_list';
@@ -75,6 +77,5 @@ class Plugin_Constants
 
     // not used in config
     const EPG_FIRST = 'first';
-    const EPG_SECOND = 'second';
     const EPG_INTERNAL = 'internal';
 }

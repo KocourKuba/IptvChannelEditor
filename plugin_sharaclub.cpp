@@ -83,7 +83,10 @@ void plugin_sharaclub::parse_account_info(TemplateParams& params)
 						domains_list.resize(1);
 					}
 					domains_list[0] = {"0", utils::get_json_string("listdomain", js_data)};
-					epg_params[0].epg_domain = utils::get_json_string("jsonEpgDomain", js_data);
+					if (!epg_params.empty())
+					{
+						epg_params[0].epg_domain = utils::get_json_string("jsonEpgDomain", js_data);
+					}
 				}
 			}
 			JSON_ALL_CATCH

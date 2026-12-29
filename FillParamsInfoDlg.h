@@ -66,6 +66,8 @@ protected:
 	afx_msg void OnBnClickedButtonRemove();
 	afx_msg void OnBnClickedButtonCopy();
 	afx_msg void OnBnClickedButtonFromPlaylist();
+	afx_msg void OnBnClickedButtonUp();
+	afx_msg void OnBnClickedButtonDown();
 	afx_msg void OnLvnItemchangedListInfo(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnGetMinMaxInfo(MINMAXINFO FAR* lpMMI);
 
@@ -80,10 +82,13 @@ public:
 protected:
 	std::wstring GetParamId(const CFillParamsInfoDlg::variantInfo& info);
 	std::wstring GetParamName(const variantInfo& info);
+	void MoveItem(int offset);
 
 	CEditableListCtrl m_wndListParams;
 	CButton m_wndAdd;
 	CButton m_wndRemove;
 	CButton m_wndCopy;
 	CButton m_wndPlaylist;
+	CButton m_wndUp;
+	CButton m_wndDown;
 };

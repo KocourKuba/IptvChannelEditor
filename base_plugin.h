@@ -104,11 +104,22 @@ public:
 	/// <summary>
 	/// returns compiled epg url for channel
 	/// </summary>
-	/// <param name="epg_idx">index of epg, primary/secondary</param>
+	/// <param name="epg_param">json EPG source</param>
 	/// <param name="epg_id">channel epg id</param>
 	/// <param name="for_time">date to request</param>
 	/// <returns>wstring</returns>
-	std::wstring compile_epg_url(int epg_idx, const std::wstring& epg_id, time_t for_time, const uri_stream* info, const TemplateParams& params);
+	std::wstring compile_epg_url(const EpgParameters& epg_param, const std::wstring& epg_id, time_t for_time, const uri_stream* info, const TemplateParams& params);
+
+	/// <summary>
+	/// download json EPG for the channel, req.url contains compiled url
+	/// </summary>
+	/// <returns>bool, req.error_message is set if failed</returns>
+	bool download_json_epg(utils::http_request& req, const EpgParameters& epg_param, const std::wstring& epg_id, time_t for_time, const uri_stream* info, TemplateParams& params);
+
+	/// <summary>
+	/// parse downloaded json EPG
+	/// </summary>
+	static EpgStorageItem parse_json_epg(const EpgParameters& epg_param, const nlohmann::json& parsed_json);
 
 	/// <summary>
 	/// get playable url

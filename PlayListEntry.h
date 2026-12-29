@@ -64,6 +64,9 @@ public:
 	auto get_category_w() const { return utils::utf8_to_utf16(category); }
 	void search_id(const std::wstring& search_tag);
 
+	/// epg id from the playlist tags, it can be different from the epg_id
+	const std::wstring& get_tvg_id() const { return tvg_id; }
+
 	m3u_entry& get_m3u_entry() { return m3uEntry; }
 	const m3u_entry& get_m3u_entry() const { return m3uEntry; }
 
@@ -83,6 +86,7 @@ protected:
 protected:
 	int channel_len = 0;
 	std::string category;
+	std::wstring tvg_id;
 	m3u_entry m3uEntry;
 	std::unique_ptr<Playlist>& playlist;
 };

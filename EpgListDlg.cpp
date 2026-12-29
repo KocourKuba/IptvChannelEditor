@@ -36,8 +36,6 @@ DEALINGS IN THE SOFTWARE.
 #define new DEBUG_NEW
 #endif
 
-constexpr int XMLTV_EPG = 2;
-
 // CIconsList dialog
 
 IMPLEMENT_DYNAMIC(CEpgListDlg, CDialogEx)
@@ -47,6 +45,7 @@ BEGIN_MESSAGE_MAP(CEpgListDlg, CDialogEx)
 	ON_NOTIFY(LVN_ITEMCHANGED, IDC_LIST_EPG, &CEpgListDlg::OnItemchangedList)
 	ON_NOTIFY(DTN_DATETIMECHANGE, IDC_DATETIMEPICKER, &CEpgListDlg::OnDtnDatetimechangeDatetimepicker)
 	ON_NOTIFY(NM_DBLCLK, IDC_LIST_EPG, &CEpgListDlg::OnNMDblclkListEpg)
+	ON_BN_CLICKED(IDC_BUTTON_EPG_JSON, &CEpgListDlg::OnBnClickedButtonJson)
 	ON_MESSAGE(WM_EPG_IMAGE_LOADED, &CEpgListDlg::OnEpgImageLoaded)
 END_MESSAGE_MAP()
 
@@ -83,9 +82,16 @@ BOOL CEpgListDlg::OnInitDialog()
 	m_wndEpgList.AutoSaveColumns(REG_EPG_COLUMNS_WIDTH);
 	m_wndEpgImage.SetBitmap(nullptr);
 
-	m_day.SetTime(COleDateTime::GetCurrentTime());
+	if (auto parentDlg = DYNAMIC_DOWNCAST(CIPTVChannelEditorDlg, GetParent()); !m_plugin && parentDlg)
+	{
+		m_plugin = parentDlg->GetPlugin();
+	}
+	GetDlgItem(IDC_BUTTON_EPG_JSON)->ShowWindow(m_show_json ? SW_SHOW : SW_HIDE);
 
-	FillList(COleDateTime::GetCurrentTime());
+	const auto& start_time = m_start_time ? COleDateTime(m_start_time) : COleDateTime::GetCurrentTime();
+	m_day.SetTime(start_time);
+
+	FillList(start_time);
 
 	m_wndEpgList.SetFocus();
 
@@ -96,7 +102,7 @@ BOOL CEpgListDlg::OnInitDialog()
 void CEpgListDlg::FillList(const COleDateTime& sel_time)
 {
 	auto parentDlg = DYNAMIC_DOWNCAST(CIPTVChannelEditorDlg, GetParent());
-	if (!parentDlg || !m_info)
+	if (!m_info || !m_plugin || (!m_load_epg && !parentDlg))
 	{
 		return;
 	}
@@ -117,75 +123,27 @@ void CEpgListDlg::FillList(const COleDateTime& sel_time)
 
 	int i = 0;
 	int current_idx = -1;
-	std::wstring channel_info_url;
-	const auto epg_idx = parentDlg->GetEpgIdx();
-	if (epg_idx == XMLTV_EPG)
+
+	CWaitCursor cur;
+	if (m_load_epg)
 	{
-		m_csEpgUrl = m_xmltv_source.c_str();
+		const auto& result = m_load_epg(start_time);
+		m_csEpgUrl = result.url.c_str();
+		m_epgChannelMap = result.epg;
 	}
 	else
 	{
-		auto epg_id = parentDlg->GetEpgId(m_info, epg_idx);
-		m_csEpgUrl = parentDlg->GetPlugin()->compile_epg_url(epg_idx, epg_id, start_time, m_info, m_params).c_str();
-	}
-
-	bool found = false;
-	std::vector<std::wstring> ids;
-	if (epg_idx != XMLTV_EPG)
-	{
-		ids.emplace_back(m_info->get_epg_id(epg_idx));
-		ids.emplace_back(utils::wstring_tolower_l_copy(m_info->get_title()));
-	}
-	else
-	{
-		const auto& epg_ids = m_info->get_epg_ids();
-		for (const auto& val : epg_ids)
+		const auto& result = parentDlg->FindEpg(m_info, now);
+		if (result.source.is_xmltv)
 		{
-			if (!val.empty())
-			{
-				ids.emplace_back(utils::wstring_tolower_l_copy(val));
-			}
+			m_csEpgUrl = result.source.url.c_str();
 		}
-		ids.emplace_back(utils::wstring_tolower_l_copy(m_info->get_title()));
-		ids.emplace_back(utils::wstring_tolower_l_copy(m_info->get_id()));
-	}
-
-	m_epgChannelMap.clear();
-
-	std::shared_lock<std::shared_mutex> lk(parentDlg->GetEpgCacheMutex());
-	const auto& epg_cache = parentDlg->GetEpgCache();
-	std::wstring found_id;
-	for (const auto& epg_id : ids)
-	{
-		if (!found_id.empty() || epg_id.empty()) continue;
-
-		std::wstring alias = epg_id;
-		if (m_epg_aliases)
+		else
 		{
-			if (const auto& pair = m_epg_aliases->find(epg_id); pair != m_epg_aliases->end())
-			{
-				alias = pair->second;
-			}
+			m_csEpgUrl = m_plugin->compile_epg_url(result.source.params, result.epg_id, start_time, m_info, m_params).c_str();
 		}
-
-		if (const auto& it = epg_cache.at(epg_idx).find(alias); it != epg_cache.at(epg_idx).end())
-		{
-			for (auto& epg_pair : it->second)
-			{
-				if (epg_pair.second->time_start <= now && now <= epg_pair.second->time_end)
-				{
-					found_id = alias;
-					break;
-				}
-			}
-		}
+		m_epgChannelMap = result.epg;
 	}
-
-	if (!found_id.empty() && epg_cache.at(epg_idx).contains(found_id))
-	{
-		m_epgChannelMap = epg_cache.at(epg_idx).at(found_id);
-	}
-	lk.unlock();
 
 	if (!m_epgChannelMap.empty())
 	{
@@ -243,10 +201,7 @@ void CEpgListDlg::OnItemchangedList(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	do
 	{
-		if (m_epgChannelMap.empty()) break;
-
-		auto parentDlg = DYNAMIC_DOWNCAST(CIPTVChannelEditorDlg, GetParent());
-		if (!parentDlg) break;
+		if (m_epgChannelMap.empty() || !m_plugin) break;
 
 		NM_LISTVIEW* pNMListView = (NM_LISTVIEW*)pNMHDR;
 		if (!(pNMListView->uChanged & LVIF_STATE) || !(pNMListView->uNewState & LVIS_SELECTED)) break;
@@ -268,7 +223,10 @@ void CEpgListDlg::OnItemchangedList(NMHDR* pNMHDR, LRESULT* pResult)
 		LoadEpgImage(utils::utf8_to_utf16(epg_pair->second->img));
 
 		m_params.shift_back = (int)start_pair->second.first;
-		m_csArchiveUrl = parentDlg->GetPlugin()->get_play_stream(m_params, m_info).c_str();
+		if (m_use_archive)
+		{
+			m_csArchiveUrl = m_plugin->get_play_stream(m_params, m_info).c_str();
+		}
 		UpdateData(FALSE);
 	} while (false);
 
@@ -319,6 +277,14 @@ void CEpgListDlg::LoadEpgImage(const std::wstring& url)
 				}).detach();
 }
 
+void CEpgListDlg::OnBnClickedButtonJson()
+{
+	if (m_show_json)
+	{
+		m_show_json();
+	}
+}
+
 LRESULT CEpgListDlg::OnEpgImageLoaded(WPARAM wParam, LPARAM lParam)
 {
 	std::unique_ptr<std::pair<std::wstring, std::shared_ptr<CImage>>> result((std::pair<std::wstring, std::shared_ptr<CImage>>*)lParam);
@@ -360,6 +326,7 @@ void CEpgListDlg::OnNMDblclkListEpg(NMHDR* pNMHDR, LRESULT* pResult)
 {
 	LPNMITEMACTIVATE pNMItemActivate = reinterpret_cast<LPNMITEMACTIVATE>(pNMHDR);
 	*pResult = 0;
+	if (!m_info || !m_plugin || !m_use_archive) return;
 
 	int time_shift = m_info->get_time_shift_hours() * 3600 + m_info->get_time_shift_mins() * 60;
 	if (const auto& start_pair = m_idx_map.find(pNMItemActivate->iItem); start_pair != m_idx_map.end())
@@ -369,10 +336,9 @@ void CEpgListDlg::OnNMDblclkListEpg(NMHDR* pNMHDR, LRESULT* pResult)
 
 		m_params.shift_back = (int)shifted_start;
 		bool isArchive = (_time32(nullptr) - shifted_end) > 0 && shifted_start > (_time32(nullptr) - m_info->get_archive_days() * 86400);
-		auto parentDlg = DYNAMIC_DOWNCAST(CIPTVChannelEditorDlg, GetParent());
-		if (isArchive && parentDlg)
+		if (isArchive)
 		{
-			const auto& url = parentDlg->GetPlugin()->get_play_stream(m_params, m_info);
+			const auto& url = m_plugin->get_play_stream(m_params, m_info);
 
 			TRACE(L"\nTest URL: %s\n", url.c_str());
 

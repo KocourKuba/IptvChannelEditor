@@ -10,6 +10,11 @@ class dynamic_config
     protected $features = array();
     protected $stream_parameters = array();
     protected $epg_parser_parameters = array();
+
+    /**
+     * @var array
+     */
+    protected $epg_presets = array();
     protected $vod_templates = array();
     protected $servers = array();
     protected $devices = array();
@@ -58,9 +63,16 @@ class dynamic_config
         }
 
         foreach ($this->get_parameter(Plugin_Constants::EPG_PARAMS, array()) as $epg) {
-            $param_idx = $epg[Epg_Manager_Json::EPG_PARAM];
+            // unique name of the source
+            $param_idx = safe_get_value($epg, Epg_Manager_Json::EPG_PRESET);
+            if (empty($param_idx)) {
+                $param_idx = safe_get_value($epg, Epg_Manager_Json::EPG_PARAM);
+            }
             $this->epg_parser_parameters[$param_idx] = $epg;
         }
+
+        // names of json sources in the order of priority
+        $this->epg_presets = $this->get_parameter(Plugin_Constants::EPG_PRESETS, array_keys($this->epg_parser_parameters));
 
         $this->features[Plugin_Constants::EPG_CUSTOM_SOURCE] = $this->get_parameter(Plugin_Constants::EPG_CUSTOM_SOURCE, array());
 
@@ -142,6 +154,35 @@ class dynamic_config
     }
 
     /**
+     * Type of the EPG ID stored in the channels list
+     *
+     * @return int
+     */
+    public function get_main_epg_id_source()
+    {
+        $main = reset($this->epg_parser_parameters);
+        $default = isset($main[Epg_Manager_Json::EPG_ID_SOURCE]) ? $main[Epg_Manager_Json::EPG_ID_SOURCE] : 0;
+        return (int)$this->get_parameter(Plugin_Constants::EPG_ID_SOURCE, $default);
+    }
+
+    /**
+     * Names of json EPG sources in the order of priority
+     *
+     * @return array
+     */
+    public function get_epg_presets()
+    {
+        $presets = array();
+        foreach ($this->epg_presets as $preset) {
+            if (!empty($this->epg_parser_parameters[$preset][Epg_Manager_Json::EPG_URL])) {
+                $presets[] = $preset;
+            }
+        }
+
+        return $presets;
+    }
+
+    /**
      * @param string $type
      * @return array|null
      */
@@ -167,7 +208,12 @@ class dynamic_config
      */
     public function set_epg_parameter($type, $param, $val)
     {
-        $this->epg_parser_parameters[$type][$param] = $val;
+        // sources are stored by the unique name, 'first' is only the mark of the main source
+        foreach ($this->epg_parser_parameters as $key => $epg) {
+            if (safe_get_value($epg, Epg_Manager_Json::EPG_PARAM) === $type) {
+                $this->epg_parser_parameters[$key][$param] = $val;
+            }
+        }
     }
 
     /**

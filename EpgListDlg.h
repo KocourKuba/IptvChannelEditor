@@ -31,6 +31,15 @@ DEALINGS IN THE SOFTWARE.
 
 #define WM_EPG_IMAGE_LOADED (WM_USER + 302)
 
+/// <summary>
+/// EPG received from the tested source
+/// </summary>
+struct EpgListData
+{
+	std::wstring url;
+	EpgStorageItem epg;
+};
+
 // Data object handling class
 class CEpgListDlg : public CDialogEx
 {
@@ -67,14 +76,23 @@ protected:
 	afx_msg void OnItemchangedList(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnDtnDatetimechangeDatetimepicker(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnNMDblclkListEpg(NMHDR* pNMHDR, LRESULT* pResult);
+	afx_msg void OnBnClickedButtonJson();
 	afx_msg LRESULT OnEpgImageLoaded(WPARAM wParam, LPARAM lParam);
 
 public:
 	TemplateParams m_params;
-	const uri_stream* m_info = nullptr;
-	const EpgAliases* m_epg_aliases = nullptr;
+	uri_stream* m_info = nullptr;
 
-	std::wstring m_xmltv_source;
+	// plugin of the main window is used if it is not set
+	std::shared_ptr<base_plugin> m_plugin;
+	// returns EPG of the tested source for the day. EPG of the main window is used if it is not set
+	std::function<EpgListData(time_t)> m_load_epg;
+	// show received json of the tested source
+	std::function<void()> m_show_json;
+	// time selected on open, 0 - now
+	time_t m_start_time = 0;
+	// test without channel, archive link can't be made
+	bool m_use_archive = true;
 
 protected:
 	CListCtrlEx m_wndEpgList;

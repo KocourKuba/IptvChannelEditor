@@ -143,10 +143,8 @@ public:
 	const std::wstring& get_description() const { return description; }
 	void set_description(const std::wstring& val) { description = val; }
 
-	std::wstring get_epg_id(int idx = 0) const { return epg_id[idx]; }
-	void set_epg_id(int idx, const std::wstring& val) { epg_id[idx] = val; }
-
-	std::array<std::wstring, 2> get_epg_ids() const { return epg_id; }
+	const std::wstring& get_epg_id() const { return epg_id; }
+	void set_epg_id(const std::wstring& val) { epg_id = val; }
 
 	int get_adult() const { return adult; }
 	void set_adult(int val) { adult = val; }
@@ -247,7 +245,7 @@ protected:
 	CatchupType catchup = CatchupType::cu_not_set;
 	std::string catchup_source;
 	std::wstring description;
-	std::array<std::wstring, 2> epg_id; // epg id
+	std::wstring epg_id; // epg id
 	int time_shift_hours = 0;
 	int time_shift_mins = 0;
 	int adult = 0;

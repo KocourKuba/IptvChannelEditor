@@ -2,14 +2,14 @@
   "config_version": "10.0",
   "epg_presets": {
     "cbilling": {
-      "epg_url": "{API}/epg/{EPG_ID}/?date=",
+      "epg_url": "{API_URL}/epg/{EPG_ID}/?date=",
       "epg_name": "name",
       "epg_desc": "descr",
       "epg_start": "time",
       "epg_end": "time_to"
     },
     "itvlive": {
-      "epg_url": "{API}/epg/{EPG_ID}",
+      "epg_url": "{API_URL}/epg/{EPG_ID}",
       "epg_root": "res",
       "epg_name": "title",
       "epg_desc": "desc",
@@ -17,20 +17,30 @@
       "epg_end": "stopTime"
     },
     "korona": {
-      "epg_url": "{API}/xapi10/epg/{EPG_ID}",
+      "epg_url": "{API_URL}/xapi10/epg/{EPG_ID}",
       "epg_auth": "Authorization: Bearer {TOKEN}",
       "epg_desc": "info",
       "epg_name": "title",
       "epg_root": "data",
-      "epg_start": "start"
+      "epg_start": "start",
+      "private": true
     },
     "ottclub": {
-      "epg_url": "{API}/api/channel/{EPG_ID}",
+      "epg_url": "{API_URL}/api/channel/{EPG_ID}",
       "epg_root": "epg_data",
       "epg_name": "name",
       "epg_desc": "descr",
       "epg_start": "time",
       "epg_end": "time_to"
+    },
+    "proiptv": {
+      "epg_url": "http://epg.proiptv.info/{PROVIDER}/epg/{EPG_ID}.json",
+      "epg_root": "epg_data",
+      "epg_name": "name",
+      "epg_desc": "descr",
+      "epg_start": "time",
+      "epg_end": "time_to",
+      "epg_icon": "icon"
     },
     "propg.net": {
       "epg_url": "http://epg.propg.net/{EPG_ID}/epg2/{YEAR}-{MONTH}-{DAY}",
@@ -47,20 +57,29 @@
       "epg_end": "time_to"
     },
     "sharavoz": {
-      "epg_url": "{API}/program?epg={EPG_ID}&date=",
+      "epg_url": "{API_URL}/program?epg={EPG_ID}&date=",
       "epg_root": "epg_data",
       "epg_name": "name",
       "epg_desc": "descr",
       "epg_start": "time",
       "epg_end": "time_to"
     },
+    "shurik": {
+      "epg_url": "http://json.is-a-player.com/epg-server/epg_enigma?id={EPG_ID}",
+      "epg_root": "data",
+      "epg_name": "title",
+      "epg_desc": "description",
+      "epg_start": "begin",
+      "epg_end": "end"
+    },
     "tvclub": {
-      "epg_url": "{API}/epg?token={TOKEN}&channels={EPG_ID}&time={TIMESTAMP}&period=24",
+      "epg_url": "{API_URL}/epg?token={TOKEN}&channels={EPG_ID}&time={TIMESTAMP}&period=24",
       "epg_root": "epg|channels|[0]|epg",
       "epg_name": "text",
       "epg_desc": "description",
       "epg_start": "start",
-      "epg_end": "end"
+      "epg_end": "end",
+      "private": true
     },
     "tvteam": {
       "epg_url": "http://team.ga/{EPG_ID}.json",
@@ -71,12 +90,13 @@
       "epg_end": "time_to"
     },
     "vidok": {
-      "epg_url": "{API}/epg2?cid={EPG_ID}&token={TOKEN}",
+      "epg_url": "{API_URL}/epg2?cid={EPG_ID}&token={TOKEN}",
       "epg_root": "epg",
       "epg_name": "title",
       "epg_desc": "description",
       "epg_start": "start",
-      "epg_end": "end"
+      "epg_end": "end",
+      "private": true
     }
   },
   "image_libs": [
@@ -168,18 +188,11 @@
   "plugins": {
     "101film": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/smile/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "smile"
+        }
       ],
       "name": "101film",
       "playlist_templates": [
@@ -242,18 +255,10 @@
     },
     "2tv": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvonline/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvonline"
         }
       ],
       "name": "2tv",
@@ -315,18 +320,10 @@
     },
     "allwaytv": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/edem/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "edem"
         }
       ],
       "name": "allwaytv",
@@ -347,8 +344,7 @@
           "uri_arc_template": "{LIVE_URL}?utc={START}&lutc={NOW}",
           "uri_template": "{SCHEME}://allway.tv/iptv/users/{LOGIN}/{ID}.m3u8"
         },
-        {
-        }
+        {}
       ],
       "title": "Allway TV"
     },
@@ -363,8 +359,6 @@
           "epg_end": "time_to",
           "epg_name": "name",
           "epg_start": "time"
-        },
-        {
         }
       ],
       "name": "antifriz.tv",
@@ -407,18 +401,10 @@
     },
     "bcumedia": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/bcumedia/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "bcumedia"
         }
       ],
       "name": "bcumedia",
@@ -462,18 +448,11 @@
     },
     "bittv": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/yosso/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "yosso"
+        }
       ],
       "name": "bittv",
       "playlist_templates": [
@@ -494,8 +473,7 @@
           "uri_arc_template": "{SCHEME}://{DOMAIN}/{ID}/index-{START}-{DURATION}.m3u8?token={TOKEN}",
           "uri_template": "{SCHEME}://{DOMAIN}/{ID}/index.m3u8?token={TOKEN}"
         },
-        {
-        }
+        {}
       ],
       "title": "BitTV"
     },
@@ -511,8 +489,6 @@
           "epg_end": "time_to",
           "epg_name": "name",
           "epg_start": "time"
-        },
-        {
         }
       ],
       "name": "cbillingtv",
@@ -591,18 +567,10 @@
     "edem": {
       "access_type": "ottkey",
       "class_name": "edem_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/edem/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "edem"
         }
       ],
       "name": "iedem.tv",
@@ -718,18 +686,11 @@
     },
     "filmax": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/gabbarit/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "gabbarit"
+        }
       ],
       "name": "filmax",
       "playlist_templates": [
@@ -787,25 +748,16 @@
           "uri_arc_template": "{SCHEME}://{DOMAIN}/{INT_ID}/{VAR1}-{START}-{DURATION}.m3u8?token={TOKEN}",
           "uri_template": "{SCHEME}://{DOMAIN}/{INT_ID}/{VAR1}.m3u8?token={TOKEN}"
         },
-        {
-        }
+        {}
       ],
       "title": "Filmax TV"
     },
     "fox": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/fox/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "fox"
         }
       ],
       "name": "fox-fun.tv",
@@ -857,18 +809,10 @@
           "name": "sprintplay.ru"
         }
       ],
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/glanz/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "glanz"
         }
       ],
       "name": "glanz.tv",
@@ -932,8 +876,7 @@
           "epg_end": "time_to",
           "epg_name": "name",
           "epg_start": "time"
-        },
-        {}
+        }
       ],
       "name": "ipstream",
       "playlist_templates": [
@@ -981,18 +924,10 @@
           "name": "https://smotrim.uno"
         }
       ],
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvonline/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvonline"
         }
       ],
       "name": "iptvbest",
@@ -1057,18 +992,11 @@
     },
     "iptvcinema": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "iptvcinema"
+        }
       ],
       "name": "iptvcinema",
       "playlist_templates": [
@@ -1101,18 +1029,10 @@
     "iptvonline": {
       "access_type": "login",
       "class_name": "iptvonline_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvonline/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvonline"
         }
       ],
       "name": "iptvonline",
@@ -1166,18 +1086,10 @@
     },
     "iptvplay": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvcinema"
         }
       ],
       "name": "iptvplay",
@@ -1198,8 +1110,7 @@
           "uri_arc_template": "{SCHEME}://{DOMAIN}/{ID}/video-{START}-{DURATION}.m3u8?token={TOKEN}",
           "uri_template": "{SCHEME}://{DOMAIN}/{ID}/video.m3u8?token={TOKEN}"
         },
-        {
-        }
+        {}
       ],
       "title": "IPTV Play"
     },
@@ -1216,8 +1127,7 @@
           "epg_name": "title",
           "epg_root": "res",
           "epg_start": "startTime"
-        },
-        {}
+        }
       ],
       "name": "itv-live.tv",
       "playlist_templates": [
@@ -1261,18 +1171,11 @@
           "name": "klitv.pro"
         }
       ],
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/klimedia/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "klimedia"
+        }
       ],
       "name": "klimedia",
       "playlist_templates": [
@@ -1320,8 +1223,6 @@
           "epg_root": "data",
           "epg_start": "start",
           "epg_id_source": 1
-        },
-        {
         }
       ],
       "playlist_templates": [
@@ -1369,18 +1270,11 @@
     },
     "lightiptv": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/lightiptv/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "lightiptv"
+        }
       ],
       "name": "lightiptv",
       "playlist_templates": [
@@ -1461,18 +1355,11 @@
     },
     "mymagic": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/mymagic/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "mymagic"
+        }
       ],
       "name": "mymagic",
       "playlist_templates": [
@@ -1541,18 +1428,11 @@
     },
     "nasharu": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "iptvcinema"
+        }
       ],
       "name": "nasharu",
       "playlist_templates": [
@@ -1586,18 +1466,10 @@
     },
     "onecent": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvcinema"
         }
       ],
       "name": "onecent.tv",
@@ -1634,8 +1506,6 @@
           "epg_end": "stop",
           "epg_name": "epg",
           "epg_start": "start"
-        },
-        {
         }
       ],
       "name": "oneott.tv",
@@ -1677,8 +1547,6 @@
           "epg_name": "name",
           "epg_root": "epg_data",
           "epg_start": "time"
-        },
-        {
         }
       ],
       "name": "oneusd.tv",
@@ -1768,8 +1636,7 @@
           "epg_name": "name",
           "epg_root": "epg_data",
           "epg_start": "time"
-        },
-        {}
+        }
       ],
       "name": "ottclub",
       "playlist_templates": [
@@ -1796,18 +1663,10 @@
     },
     "ottpub": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvonline/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvonline"
         }
       ],
       "name": "ottpub",
@@ -1879,18 +1738,11 @@
     },
     "peaktv": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/yosso/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "yosso"
+        }
       ],
       "name": "peaktv",
       "playlist_templates": [
@@ -1910,8 +1762,7 @@
           "uri_arc_template": "{SCHEME}://{DOMAIN}/balancer/{ID}/{TOKEN}/{VAR1}-{START}-{DURATION}.m3u8",
           "uri_template": "{SCHEME}://{DOMAIN}/balancer/{ID}/{TOKEN}/index.m3u8"
         },
-        {
-        }
+        {}
       ],
       "title": "Peak TV"
     },
@@ -1933,8 +1784,6 @@
           "epg_root": "data",
           "epg_start": "start",
           "epg_id_source": 1
-        },
-        {
         }
       ],
       "playlist_templates": [
@@ -1982,18 +1831,10 @@
     },
     "ping": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/fox/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "fox"
         }
       ],
       "name": "ping.tv",
@@ -2034,10 +1875,6 @@
     },
     "reflextv": {
       "access_type": "pin",
-      "epg_params": [
-        {},
-        {}
-      ],
       "name": "reflextv",
       "playlist_templates": [
         {
@@ -2076,8 +1913,7 @@
           "epg_end": "time_to",
           "epg_name": "name",
           "epg_start": "time"
-        },
-        {}
+        }
       ],
       "name": "russkoetv",
       "playlist_templates": [
@@ -2142,17 +1978,11 @@
       ],
       "title": "RU TV",
       "vod_engine": "M3U",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/rutv/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "rutv"
+        }
       ],
       "vod_templates": [
         {
@@ -2175,18 +2005,11 @@
     "satq": {
       "access_type": "pin",
       "name": "satq",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvcinema/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "iptvcinema"
+        }
       ],
       "playlist_templates": [
         {
@@ -2284,8 +2107,7 @@
           "epg_end": "time_to",
           "epg_name": "name",
           "epg_start": "time"
-        },
-        {}
+        }
       ],
       "name": "sharaclub.tv",
       "playlist_templates": [
@@ -2328,18 +2150,11 @@
     },
     "sharatv": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/sharatv/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "sharatv"
+        }
       ],
       "name": "shara.tv",
       "playlist_templates": [
@@ -2372,19 +2187,11 @@
     "sharavoz": {
       "access_type": "pin",
       "class_name": "sharavoz_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/sharavoz/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon",
+          "name": "proiptv",
+          "alias": "sharavoz",
           "epg_id_source": 1
-        },
-        {
         }
       ],
       "name": "sharavoz.tv",
@@ -2492,19 +2299,11 @@
     "sharavozpro": {
       "access_type": "pin",
       "class_name": "sharavoz_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/sharavoz/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon",
+          "name": "proiptv",
+          "alias": "sharavoz",
           "epg_id_source": 1
-        },
-        {
         }
       ],
       "name": "sharavoz.pro",
@@ -2555,8 +2354,7 @@
           "epg_name": "epg",
           "epg_start": "start",
           "epg_id_source": 1
-        },
-        {}
+        }
       ],
       "name": "shura.tv",
       "playlist_templates": [
@@ -2583,17 +2381,10 @@
       "access_type": "pin",
       "balance_support": true,
       "class_name": "shuriktv_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://json.is-a-player.com/epg-server/epg_enigma?id={EPG_ID}",
-          "epg_desc": "description",
-          "epg_end": "end",
-          "epg_name": "title",
-          "epg_root": "data",
-          "epg_start": "begin"
-        },
-        {}
+          "name": "shurik"
+        }
       ],
       "name": "shuriktv",
       "playlist_templates": [
@@ -2630,14 +2421,13 @@
       "epg_params": [
         {
           "epg_param": "first",
+          "epg_preset": "tvteam",
           "epg_url": "http://{API_DOMAIN_ID}/{EPG_ID}.json",
           "epg_desc": "descr",
           "epg_end": "time_to",
           "epg_name": "name",
           "epg_root": "epg_data",
           "epg_start": "time"
-        },
-        {
         }
       ],
       "playlist_templates": [
@@ -2682,25 +2472,17 @@
           "uri_arc_template": "{SCHEME}://{DOMAIN}/stream/{ID}/{TOKEN}/mono-{START}-{DURATION}.m3u8",
           "uri_template": "{SCHEME}://{DOMAIN}/stream/{ID}/{TOKEN}/mono.m3u8"
         },
-        {
-        }
+        {}
       ],
       "title": "Skaz TV"
     },
     "smile": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/smile/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "smile"
+        }
       ],
       "name": "smiletv",
       "playlist_templates": [
@@ -2781,8 +2563,7 @@
           "uri_arc_template": "{CH_CATCHUP}",
           "uri_template": "{SCHEME}://{DOMAIN}:{PORT}/live/{ID}?token={TOKEN}"
         },
-        {
-        }
+        {}
       ],
       "title": "Top IPTV"
     },
@@ -2790,17 +2571,11 @@
       "access_type": "login",
       "balance_support": true,
       "class_name": "ttv_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/ttv/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "ttv"
+        }
       ],
       "name": "ttv",
       "playlist_templates": [
@@ -2850,18 +2625,10 @@
     "tvboom": {
       "access_type": "login",
       "name": "tvboom",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/gabbarit/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "gabbarit"
         }
       ],
       "playlist_templates": [
@@ -2899,8 +2666,7 @@
           "uri_arc_template": "{SCHEME}://{SERVER_ID}/{ID}/index-{START}-{DURATION}.m3u8?token={TOKEN}",
           "uri_template": "{SCHEME}://{SERVER_ID}/{ID}/index.m3u8?token={TOKEN}"
         },
-        {
-        }
+        {}
       ],
       "title": "TV Boom"
     },
@@ -2917,8 +2683,7 @@
           "epg_name": "text",
           "epg_root": "epg|channels|[0]|epg",
           "epg_start": "start"
-        },
-        {}
+        }
       ],
       "name": "tv_club",
       "playlist_templates": [
@@ -2952,18 +2717,10 @@
     "tvizi": {
       "access_type": "login",
       "class_name": "tvizi_config",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/iptvonline/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "iptvonline"
         }
       ],
       "name": "tvizi",
@@ -3018,8 +2775,6 @@
           "epg_name": "name",
           "epg_root": "epg_data",
           "epg_start": "time"
-        },
-        {
         }
       ],
       "name": "tv.team",
@@ -3109,18 +2864,10 @@
     "uspeh": {
       "access_type": "pin",
       "balance_support": false,
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/uspeh/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "uspeh"
         }
       ],
       "name": "uspeh.tv",
@@ -3160,18 +2907,10 @@
     },
     "velestore": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/yosso/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "yosso"
         }
       ],
       "name": "velestore",
@@ -3214,8 +2953,7 @@
           "epg_name": "title",
           "epg_root": "epg",
           "epg_start": "start"
-        },
-        {}
+        }
       ],
       "name": "vidok.tv",
       "playlist_templates": [
@@ -3243,18 +2981,11 @@
     },
     "viplime": {
       "access_type": "pin",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/viplime/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {}
+          "name": "proiptv",
+          "alias": "viplime"
+        }
       ],
       "name": "viplime.fun.tv",
       "playlist_templates": [
@@ -3319,18 +3050,10 @@
     "vivamax": {
       "access_type": "pin",
       "balance_support": false,
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/vivamax/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "vivamax"
         }
       ],
       "name": "vivamax",
@@ -3377,18 +3100,10 @@
     },
     "yosso": {
       "access_type": "login",
-      "epg_params": [
+      "epg_presets": [
         {
-          "epg_param": "first",
-          "epg_url": "http://epg.proiptv.info/yosso/epg/{EPG_ID}.json",
-          "epg_desc": "descr",
-          "epg_end": "time_to",
-          "epg_name": "name",
-          "epg_root": "epg_data",
-          "epg_start": "time",
-          "epg_icon": "icon"
-        },
-        {
+          "name": "proiptv",
+          "alias": "yosso"
         }
       ],
       "name": "yossotv",

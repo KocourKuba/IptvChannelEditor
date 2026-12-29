@@ -44,6 +44,8 @@ BEGIN_MESSAGE_MAP(CFillParamsInfoDlg, CDialogEx)
 	ON_NOTIFY(LVN_ITEMCHANGED, IDC_LIST_INFO, &CFillParamsInfoDlg::OnLvnItemchangedListInfo)
 	ON_BN_CLICKED(IDC_BUTTON_COPY, &CFillParamsInfoDlg::OnBnClickedButtonCopy)
 	ON_BN_CLICKED(IDC_BUTTON_PLAYLIST, &CFillParamsInfoDlg::OnBnClickedButtonFromPlaylist)
+	ON_BN_CLICKED(IDC_BUTTON_MOVE_UP, &CFillParamsInfoDlg::OnBnClickedButtonUp)
+	ON_BN_CLICKED(IDC_BUTTON_MOVE_DOWN, &CFillParamsInfoDlg::OnBnClickedButtonDown)
 END_MESSAGE_MAP()
 
 
@@ -61,6 +63,8 @@ void CFillParamsInfoDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_BUTTON_REMOVE, m_wndRemove);
 	DDX_Control(pDX, IDC_BUTTON_COPY, m_wndCopy);
 	DDX_Control(pDX, IDC_BUTTON_PLAYLIST, m_wndPlaylist);
+	DDX_Control(pDX, IDC_BUTTON_MOVE_UP, m_wndUp);
+	DDX_Control(pDX, IDC_BUTTON_MOVE_DOWN, m_wndDown);
 }
 
 // FillParamsInfo message handlers
@@ -80,6 +84,13 @@ BOOL CFillParamsInfoDlg::OnInitDialog()
 	if (!m_plugin)
 	{
 		m_wndPlaylist.ShowWindow(SW_HIDE);
+	}
+
+	// order is important only for EPG sources
+	if (m_type != DynamicParamsType::enEpgLinks)
+	{
+		m_wndUp.ShowWindow(SW_HIDE);
+		m_wndDown.ShowWindow(SW_HIDE);
 	}
 
 	CString csID;
@@ -145,6 +156,8 @@ BOOL CFillParamsInfoDlg::OnInitDialog()
 	m_wndAdd.EnableWindow(!m_readonly && !m_fixed);
 	m_wndRemove.EnableWindow(FALSE);
 	m_wndCopy.EnableWindow(FALSE);
+	m_wndUp.EnableWindow(FALSE);
+	m_wndDown.EnableWindow(FALSE);
 
 	GetDlgItem(IDOK)->EnableWindow(!m_readonly);
 
@@ -245,6 +258,9 @@ void CFillParamsInfoDlg::OnBnClickedButtonRemove()
 		m_wndListParams.DeleteItem(idx);
 	}
 
+	// first column of the links is a name entered by user
+	if (m_type == DynamicParamsType::enEpgLinks || m_type == DynamicParamsType::enLinks) return;
+
 	int cnt = m_wndListParams.GetItemCount();
 	for (int i = 0; i < cnt; i++)
 	{
@@ -265,6 +281,37 @@ void CFillParamsInfoDlg::OnBnClickedButtonCopy()
 		m_wndListParams.InsertItem(cnt, std::to_wstring(cnt).c_str(), 0);
 		m_wndListParams.SetItemText(cnt, 1, GetParamName(item).c_str());
 	}
+}
+
+void CFillParamsInfoDlg::MoveItem(int offset)
+{
+	const int idx = m_wndListParams.GetNextItem(-1, LVNI_SELECTED);
+	const int new_idx = idx + offset;
+	if (idx < 0 || new_idx < 0 || new_idx >= m_wndListParams.GetItemCount()) return;
+
+	// edited text is stored only in the list control until OK is pressed
+	for (int col = 0; col < 2; ++col)
+	{
+		const CString text = m_wndListParams.GetItemText(idx, col);
+		const CString new_text = m_wndListParams.GetItemText(new_idx, col);
+		m_wndListParams.SetItemText(idx, col, new_text);
+		m_wndListParams.SetItemText(new_idx, col, text);
+	}
+	std::swap(m_paramsList[idx], m_paramsList[new_idx]);
+
+	m_wndListParams.SetItemState(idx, 0, LVIS_SELECTED | LVIS_FOCUSED);
+	m_wndListParams.SetItemState(new_idx, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+	m_wndListParams.EnsureVisible(new_idx, FALSE);
+}
+
+void CFillParamsInfoDlg::OnBnClickedButtonUp()
+{
+	MoveItem(-1);
+}
+
+void CFillParamsInfoDlg::OnBnClickedButtonDown()
+{
+	MoveItem(1);
 }
 
 void CFillParamsInfoDlg::OnBnClickedButtonFromPlaylist()
@@ -294,6 +341,8 @@ void CFillParamsInfoDlg::OnLvnItemchangedListInfo(NMHDR* pNMHDR, LRESULT* pResul
 		BOOL enable = (!m_readonly && pNMLV->uNewState & LVIS_SELECTED);
 		m_wndRemove.EnableWindow(enable && !m_fixed);
 		m_wndCopy.EnableWindow(enable && !m_fixed);
+		m_wndUp.EnableWindow(enable && pNMLV->iItem > 0);
+		m_wndDown.EnableWindow(enable && pNMLV->iItem + 1 < m_wndListParams.GetItemCount());
 	}
 
 	*pResult = 0;

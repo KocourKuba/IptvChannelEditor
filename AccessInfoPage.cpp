@@ -35,7 +35,6 @@ DEALINGS IN THE SOFTWARE.
 
 #include "PluginConfigPage.h"
 #include "PluginConfigPageTV.h"
-#include "PluginConfigPageEPG.h"
 #include "PluginConfigPageVOD.h"
 #include "UtilsLib\inet_utils.h"
 
@@ -1391,15 +1390,11 @@ void CAccessInfoPage::OnBnClickedButtonEditConfig()
 	auto pDlgCfgTV = std::make_unique<CPluginConfigPageTV>();
 	pDlgCfgTV->m_psp.dwFlags &= ~PSP_HASHELP;
 
-	auto pDlgCfgEPG = std::make_unique<CPluginConfigPageEPG>();
-	pDlgCfgEPG->m_psp.dwFlags &= ~PSP_HASHELP;
-
 	auto pDlgCfgVOD = std::make_unique<CPluginConfigPageVOD>();
 	pDlgCfgVOD->m_psp.dwFlags &= ~PSP_HASHELP;
 
 	pSheet->AddPage(pDlgCfg.get());
 	pSheet->AddPage(pDlgCfgTV.get());
-	pSheet->AddPage(pDlgCfgEPG.get());
 	pSheet->AddPage(pDlgCfgVOD.get());
 
 	if (pSheet->DoModal() == IDOK)

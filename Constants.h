@@ -27,15 +27,14 @@ DEALINGS IN THE SOFTWARE.
 #pragma once
 
 constexpr auto APP_SETTINGS = L"Application";
-constexpr auto CHANNELS_LIST_VERSION = 9;
+constexpr auto CHANNELS_LIST_VERSION = 10;
 constexpr auto PACK_DLL = L"7z.dll";
 
 constexpr auto CMP_FLAG_TITLE          = 0x01;
 constexpr auto CMP_FLAG_ICON           = 0x02;
 constexpr auto CMP_FLAG_ARCHIVE        = 0x04;
-constexpr auto CMP_FLAG_EPG1           = 0x08;
-constexpr auto CMP_FLAG_EPG2           = 0x10;
-constexpr auto CMP_FLAG_ALL            = CMP_FLAG_TITLE | CMP_FLAG_ICON | CMP_FLAG_ARCHIVE | CMP_FLAG_EPG1 | CMP_FLAG_EPG2;
+constexpr auto CMP_FLAG_EPG            = 0x08;
+constexpr auto CMP_FLAG_ALL            = CMP_FLAG_TITLE | CMP_FLAG_ICON | CMP_FLAG_ARCHIVE | CMP_FLAG_EPG;
 
 constexpr auto REG_WINDOW_POS		     = _T("WindowPos");
 constexpr auto REG_ICON_WINDOW_POS	     = _T("IconsWindowPos");
@@ -46,11 +45,14 @@ constexpr auto REG_VOD_WINDOW_POS	     = _T("VodWindowPos");
 constexpr auto REG_ACC_WINDOW_POS	     = _T("AccountWindowPos");
 constexpr auto REG_PLUGIN_CFG_WINDOW_POS = _T("PluginConfigWindowPos");
 constexpr auto REG_FILL_INFO_WINDOW_POS	 = _T("FillInfoWindowPos");
+constexpr auto REG_EPG_SOURCES_WINDOW_POS = _T("EpgSourcesWindowPos");
+constexpr auto REG_EPG_SOURCE_WINDOW_POS = _T("EpgSourceWindowPos");
 
 // app
 constexpr auto REG_NEXT_UPDATE         = _T("NextUpdate");
 constexpr auto REG_AVAIL_UPDATE        = _T("AvailableUpdate");
-constexpr auto REG_DUNE_IP             = _T("DuneIP");
+constexpr auto REG_EPG_OWN_SOURCES     = _T("EpgOwnSources");
+constexpr auto REG_EPG_SERVERS         = _T("EpgServers");
 
 // settings dialog
 constexpr auto REG_PLAYER              = _T("Player");
@@ -105,6 +107,7 @@ constexpr auto REG_DEVICE_ID           = _T("DeviceID");
 constexpr auto REG_PROFILE_ID          = _T("ProfileID");
 constexpr auto REG_QUALITY_ID          = _T("QualityID");
 constexpr auto REG_CUSTOM_XMLTV_SOURCE = _T("CustomXmltSource");
+constexpr auto REG_JSON_SOURCES        = _T("JsonSources");
 
 constexpr auto REG_FILTER_STRING_S     = _T("FilterString");
 constexpr auto REG_FILTER_STRING_H     = _T("FilterStringHide");
@@ -126,8 +129,7 @@ constexpr auto REG_PLUGIN_SUFFIX       = _T("PluginSuffix");
 constexpr auto REG_ACCOUNT_DATA        = _T("AccountData");
 constexpr auto REG_ACTIVE_ACCOUNT      = _T("ActiveAccount");
 constexpr auto REG_ACTIVE_CH_LIST      = _T("ActiveChannelsList");
-constexpr auto REG_EPG_ID_IDX          = _T("EpgIdIdx");
-constexpr auto REG_EPG_SOURCE_IDX      = _T("EpgSourceIdx");
+constexpr auto REG_EPG_SOURCE          = _T("EpgSource");
 constexpr auto REG_HIGHLIGHT_STREAM    = _T("HighlightStream");
 constexpr auto REG_VOD_TOKENS          = _T("VodTokens");
 
@@ -165,7 +167,7 @@ constexpr auto REPL_NOW                = L"{NOW}";           // EPG archive curr
 constexpr auto REPL_DATE               = L"{DATE}";          // EPG date (set by format)
 constexpr auto REPL_TIMESTAMP          = L"{TIMESTAMP}";     // EPG time, unix timestamp (set by format)
 constexpr auto REPL_OFFSET             = L"{OFFSET}";        // EPG archive current time (unix timestamp)
-constexpr auto REPL_DUNE_IP            = L"{DUNE_IP}";       // dune IP address. Useful for using My EPG Server plugin
+constexpr auto REPL_PROVIDER           = L"{PROVIDER}";      // provider id on the EPG server (set in EPG source)
 
 constexpr auto REPL_DURATION           = L"{DURATION}";      // archive duration (in second) in flussonic archive
 constexpr auto REPL_STOP               = L"{STOP}";          // archive end time (unix timestamp)
