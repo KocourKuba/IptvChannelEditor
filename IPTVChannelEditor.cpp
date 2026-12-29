@@ -234,6 +234,7 @@ BOOL CIPTVChannelEditorApp::InitInstance()
 #ifndef _DEBUG
 	SetupExceptionHandler();
 	BT_SetTerminate(); // set_terminate() must be called from every thread
+	BT_SetCrtHandlers(); // abort(), invalid CRT parameters, pure virtual calls
 #endif // _DEBUG
 
 	CCommandLineInfoEx cmdInfo;

@@ -65,7 +65,6 @@ copy "%BUILD_PATH%\%BUILD_NAME%RUS.dll"					"%build_pkg%" >nul
 copy "%BUILD_PATH%\Updater.exe"							"%build_pkg%" >nul
 copy "%ROOT%%DLL_PATH%\7z.dll"							"%build_pkg%" >nul
 copy "%ROOT%BugTrap\bin\%BUGTRAP%.dll"					"%build_pkg%" >nul
-copy "%ROOT%BugTrap\pkg\dbghelp.dll"					"%build_pkg%" >nul
 copy "%ROOT%defaults_%MAJOR%.%MINOR%.json"				"%build_pkg%" >nul
 copy "%ROOT%readme.md"									"%build_pkg%" >nul
 copy "%ROOT%changelog.md"					"%build_pkg%" >nul
@@ -95,7 +94,6 @@ call :add_node %BUILD_NAME%RUS.dll
 call :add_node Updater.exe
 call :add_node 7z.dll
 call :add_node %BUGTRAP%.dll
-call :add_node dbghelp.dll
 call :add_node changelog.md
 call :add_node Readme.md
 call :add_node defaults_%MAJOR%.%MINOR%.json
@@ -111,7 +109,6 @@ echo %BUILD_NAME%RUS.dll			>>packing.lst
 echo Updater.exe					>>packing.lst
 echo 7z.dll 						>>packing.lst
 echo %BUGTRAP%.dll					>>packing.lst
-echo dbghelp.dll					>>packing.lst
 echo changelog.md					>>packing.lst
 echo Readme.md						>>packing.lst
 echo defaults_%MAJOR%.%MINOR%.json	>>packing.lst
