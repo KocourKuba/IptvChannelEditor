@@ -16,15 +16,6 @@
       "epg_start": "startTime",
       "epg_end": "stopTime"
     },
-    "korona": {
-      "epg_url": "{API_URL}/xapi10/epg/{EPG_ID}",
-      "epg_auth": "Authorization: Bearer {TOKEN}",
-      "epg_desc": "info",
-      "epg_name": "title",
-      "epg_root": "data",
-      "epg_start": "start",
-      "private": true
-    },
     "ottclub": {
       "epg_url": "{API_URL}/api/channel/{EPG_ID}",
       "epg_root": "epg_data",
@@ -186,73 +177,6 @@
     }
   ],
   "plugins": {
-    "101film": {
-      "access_type": "login",
-      "epg_presets": [
-        {
-          "name": "proiptv",
-          "alias": "smile"
-        }
-      ],
-      "name": "101film",
-      "playlist_templates": [
-        {
-          "name": "Standard",
-          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>[^\\/]+)\\/(?<token>.+)$/",
-          "pl_parse_regex": "/^https?:\\/\\/.*\\/(?<login>.+)\\/(?<password>.+)\\/.*$/",
-          "pl_template": "http://pl.101film.org/{LOGIN}/{PASSWORD}/tv.m3u?srv={SERVER_ID}",
-          "tag_id_match": "CUID"
-        }
-      ],
-      "provider_url": "http://101film.org/",
-      "servers_list": [
-        {
-          "id": "0",
-          "name": "Auto Select"
-        },
-        {
-          "id": "1",
-          "name": "Server CZ"
-        },
-        {
-          "id": "2",
-          "name": "Server DE"
-        },
-        {
-          "id": "3",
-          "name": "Server NL"
-        },
-        {
-          "id": "4",
-          "name": "Server RU"
-        }
-      ],
-      "static_servers": true,
-      "streams_config": [
-        {
-          "cu_type": "shift",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "hls",
-          "uri_arc_template": "{LIVE_URL}?utc={START}&lutc={NOW}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{TOKEN}"
-        },
-        {}
-      ],
-      "title": "101film",
-      "vod_engine": "M3U",
-      "vod_templates": [
-        {
-          "name": "Standard",
-          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
-          "pl_template": "http://pl.101film.org/{LOGIN}/{PASSWORD}/vodall.m3u?srv={SERVER_ID}"
-        },
-        {
-          "name": "No Adults",
-          "parse_regex_title": "/^(?<title>.+) \\((?:(?<country>(?:[^()]|\\([^()]*\\))+) )?(?<year>\\d{4})\\)$/",
-          "pl_template": "http://pl.101film.org/{LOGIN}/{PASSWORD}/vod.m3u?srv={SERVER_ID}"
-        }
-      ]
-    },
     "2tv": {
       "access_type": "pin",
       "epg_presets": [
@@ -317,36 +241,6 @@
           "pl_template": "https://pptt.fun/mk/{PASSWORD}/playlist.m3u8"
         }
       ]
-    },
-    "allwaytv": {
-      "access_type": "login",
-      "epg_presets": [
-        {
-          "name": "proiptv",
-          "alias": "edem"
-        }
-      ],
-      "name": "allwaytv",
-      "playlist_templates": [
-        {
-          "name": "Standard",
-          "parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/users\\/(?<login>.+)\\/(?<id>.+)\\.m3u8$/",
-          "pl_parse_regex": "/^(?<scheme>https?):\\/\\/.+\\/iptv\\/users\\/(?<login>.+)\\/playlist\\.m3u$/",
-          "pl_template": "https://allway.tv/iptv/users/{LOGIN}/playlist.m3u"
-        }
-      ],
-      "provider_url": "https://www.allway.tv/",
-      "streams_config": [
-        {
-          "cu_type": "shift",
-          "dune_params": "hls_forced_type:event,psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "hls",
-          "uri_arc_template": "{LIVE_URL}?utc={START}&lutc={NOW}",
-          "uri_template": "{SCHEME}://allway.tv/iptv/users/{LOGIN}/{ID}.m3u8"
-        },
-        {}
-      ],
-      "title": "Allway TV"
     },
     "antifriz": {
       "access_type": "pin",
@@ -770,7 +664,7 @@
           "tag_id_match": "CUID"
         }
       ],
-      "provider_url": "http://info.fox-tv.fun/",
+      "provider_url": "https://fox-tv.fun/",
       "streams_config": [
         {
           "cu_type": "shift",
@@ -830,7 +724,7 @@
           "pl_template": "http://pl.{DOMAIN_ID}/get.php?username={LOGIN}&password={PASSWORD}&type=m3u&output=hls&censored=0"
         }
       ],
-      "provider_url": "http://ottg.cc/",
+      "provider_url": "https://ottg.tv/",
       "static_domains": true,
       "streams_config": [
         {
@@ -1205,69 +1099,6 @@
       ],
       "title": "KLI Media"
     },
-    "korona": {
-      "access_type": "login",
-      "class_name": "korona_config",
-      "name": "korona",
-      "title": "Korona",
-      "provider_api_url": "http://dev.korona-tv.top/api",
-      "provider_url": "https://korona-tv.top/",
-      "epg_params": [
-        {
-          "epg_param": "first",
-          "epg_domain": "http://dev.korona-tv.top/api",
-          "epg_url": "{EPG_DOMAIN}/xapi10/epg/{EPG_ID}",
-          "epg_auth": "Authorization: Bearer {TOKEN}",
-          "epg_desc": "info",
-          "epg_name": "title",
-          "epg_root": "data",
-          "epg_start": "start",
-          "epg_id_source": 1
-        }
-      ],
-      "playlist_templates": [
-        {
-          "name": "Standard",
-          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<var1>.+)\\/index.m3u8$/",
-          "pl_parse_regex": "/^https?:\\/\\/.+\\/.+\\/(?<login>.+)\\/.+\\/(?<password>.+)$/",
-          "pl_template": "http://pl.korona-tv.top/{QUALITY_ID}/{SERVER_ID}/{LOGIN}/{PASSWORD}/multihls.m3u8",
-          "tag_id_match": "CUID"
-        }
-      ],
-      "streams_config": [
-        {
-          "cu_type": "shift",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "hls",
-          "uri_arc_template": "{LIVE_URL}&utc={START}&lutc={NOW}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{VAR1}/index.m3u8"
-        },
-        {
-          "cu_type": "shift",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "mpeg",
-          "uri_arc_template": "{LIVE_URL}&utc={START}&lutc={NOW}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{VAR1}"
-        }
-      ],
-      "qualities_list": [
-        {
-          "id": "0",
-          "name": "Medium"
-        },
-        {
-          "id": "1",
-          "name": "High"
-        }
-      ],
-      "vod_engine": "Json",
-      "vod_templates": [
-        {
-          "name": "Standard",
-          "pl_template": "{API_URL}/xapi10"
-        }
-      ]
-    },
     "lightiptv": {
       "access_type": "pin",
       "epg_presets": [
@@ -1323,7 +1154,7 @@
           "tag_id_match": "CUID"
         }
       ],
-      "provider_url": "http://mymagic.tv/",
+      "provider_url": "https://mymagic.tv/",
       "qualities_list": [
         {
           "id": "0",
@@ -1599,7 +1430,7 @@
           "pl_template": "{DOMAIN_ID}/playlist/{PASSWORD}/m3u"
         }
       ],
-      "provider_url": "https://www.ottclub.cc/",
+      "provider_url": "https://www.ottclub.tv/",
       "static_domains": true,
       "streams_config": [
         {
@@ -1718,69 +1549,6 @@
       ],
       "title": "Peak TV"
     },
-    "piktv": {
-      "access_type": "login",
-      "class_name": "piktv_config",
-      "name": "piktv",
-      "title": "PikTV",
-      "provider_api_url": "http://stb.piktv.top/api",
-      "provider_url": "http://pa.piktv.top/",
-      "epg_params": [
-        {
-          "epg_param": "second",
-          "epg_domain": "http://stb.piktv.top/api",
-          "epg_url": "{EPG_DOMAIN}/xapi10/epg/{EPG_ID}",
-          "epg_auth": "Authorization: Bearer {TOKEN}",
-          "epg_desc": "info",
-          "epg_name": "title",
-          "epg_root": "data",
-          "epg_start": "start",
-          "epg_id_source": 1
-        }
-      ],
-      "playlist_templates": [
-        {
-          "name": "Standard",
-          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<var1>.+)\\/index.m3u8$/",
-          "pl_parse_regex": "/^https?:\\/\\/.+\\/.+\\/(?<login>.+)\\/.+\\/(?<password>.+)$/",
-          "pl_template": "http://pl.piktv.top/{QUALITY_ID}/{SERVER_ID}/{LOGIN}/{PASSWORD}/multihls.m3u8",
-          "tag_id_match": "CUID"
-        }
-      ],
-      "streams_config": [
-        {
-          "cu_type": "shift",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "hls",
-          "uri_arc_template": "{LIVE_URL}&utc={START}&lutc={NOW}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{VAR1}/index.m3u8"
-        },
-        {
-          "cu_type": "shift",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "mpeg",
-          "uri_arc_template": "{LIVE_URL}&utc={START}&lutc={NOW}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{VAR1}"
-        }
-      ],
-      "qualities_list": [
-        {
-          "id": "0",
-          "name": "Medium"
-        },
-        {
-          "id": "1",
-          "name": "High"
-        }
-      ],
-      "vod_engine": "none",
-      "vod_templates": [
-        {
-          "name": "Standard",
-          "pl_template": "{API_URL}/xapi10"
-        }
-      ]
-    },
     "ping": {
       "access_type": "login",
       "epg_presets": [
@@ -1824,36 +1592,6 @@
           "pl_template": "http://pl.ping-tv.com/{LOGIN}/{PASSWORD}/vod.m3u"
         }
       ]
-    },
-    "reflextv": {
-      "access_type": "pin",
-      "name": "reflextv",
-      "playlist_templates": [
-        {
-          "name": "Standard",
-          "parse_regex": "/^(?<scheme>https?):\\/\\/(?<domain>.+)\\/(?<id>.+)\\/(?<var1>.+)?\\?token=(?<token>.+)$/",
-          "pl_parse_regex": "/^https?:\\/\\/playlist\\/hls\\/(?<password>.+)\\.m3u?$/",
-          "pl_template": "https://reflextv.ru/playlist/hls/{PASSWORD}.m3u"
-        }
-      ],
-      "provider_url": "https://reflextv.ru/",
-      "streams_config": [
-        {
-          "cu_type": "flussonic",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "hls",
-          "uri_arc_template": "{SCHEME}://{DOMAIN}/{ID}/index-{START}-{DURATION}.m3u8?token={TOKEN}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{ID}/{VAR1}?token={TOKEN}"
-        },
-        {
-          "cu_type": "flussonic",
-          "dune_params": "psi_opt:2,ss_for_http_ts:1,keep_pic:0",
-          "stream_type": "mpeg",
-          "uri_arc_template": "{SCHEME}://{DOMAIN}/{ID}/archive-{START}-{DURATION}.ts?token={TOKEN}",
-          "uri_template": "{SCHEME}://{DOMAIN}/{ID}/{VAR1}?token={TOKEN}"
-        }
-      ],
-      "title": "Reflex TV"
     },
     "russkoetv": {
       "access_type": "pin",
@@ -2117,7 +1855,7 @@
           "pl_template": "http://tvfor.pro/g/{LOGIN}:{PASSWORD}/1/playlist.m3u"
         }
       ],
-      "provider_url": "https://shara-tv.org/",
+      "provider_url": "https://shara-tv.com/",
       "streams_config": [
         {
           "cu_type": "shift",
@@ -2684,7 +2422,7 @@
           "pl_template": "{API_URL}/playlist/m3u8"
         }
       ],
-      "provider_url": "https://tvizi.online//",
+      "provider_url": "https://tvizi.net/",
       "provider_api_url": "https://see-tv.eu/api/v4",
       "streams_config": [
         {
@@ -3018,7 +2756,7 @@
         }
       ],
       "provider_api_url": "https://pl.vivamax.pro",
-      "provider_url": "https://t.me/vivamax_portal",
+      "provider_url": "https://vivamax.pro/",
       "streams_config": [
         {
           "cu_duration": 10800,

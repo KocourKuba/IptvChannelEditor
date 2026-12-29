@@ -32,11 +32,8 @@ DEALINGS IN THE SOFTWARE.
 #include "plugin_ipstream.h"
 #include "plugin_iptvonline.h"
 #include "plugin_itv.h"
-#include "plugin_kineskop.h"
-#include "plugin_korona.h"
 #include "plugin_oneott.h"
 #include "plugin_ottclub.h"
-#include "plugin_piktv.h"
 #include "plugin_sharaclub.h"
 #include "plugin_sharavoz.h"
 #include "plugin_sharavozpro.h"
@@ -60,11 +57,8 @@ constexpr const char* const glanz = "glanz";
 constexpr const char* const ipstream = "ipstream";
 constexpr const char* const iptvonline = "iptvonline";
 constexpr const char* const itv = "itv";
-constexpr const char* const kineskop = "kineskop";
-constexpr const char* const korona = "korona";
 constexpr const char* const oneott = "oneott";
 constexpr const char* const ottclub = "ottclub";
-constexpr const char* const piktv = "piktv";
 constexpr const char* const sharaclub = "sharaclub";
 constexpr const char* const sharavoz = "sharavoz";
 constexpr const char* const sharavozpro = "sharavozpro";
@@ -116,14 +110,6 @@ std::shared_ptr<base_plugin> PluginFactory::create_plugin(const std::string& typ
 	{
 		plugin = std::make_shared<plugin_itv>();
 	}
-	else if (type == kineskop)
-	{
-		plugin = std::make_shared<plugin_kineskop>();
-	}
-	else if (type == korona)
-	{
-		plugin = std::make_shared<plugin_korona>();
-	}
 	else if (type == oneott)
 	{
 		plugin = std::make_shared<plugin_oneott>();
@@ -131,10 +117,6 @@ std::shared_ptr<base_plugin> PluginFactory::create_plugin(const std::string& typ
 	else if (type == ottclub)
 	{
 		plugin = std::make_shared<plugin_ottclub>();
-	}
-	else if (type == piktv)
-	{
-		plugin = std::make_shared<plugin_piktv>();
 	}
 	else if (type == sharaclub)
 	{
